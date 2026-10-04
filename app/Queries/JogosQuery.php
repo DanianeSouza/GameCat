@@ -49,7 +49,7 @@ class JogosQuery
 
         $pesquisa = trim((string) ($filtros['search'] ?? ''));
         if (mb_strlen($pesquisa) >= self::MIN_LETRAS_PESQUISA) {
-            Pesquisa::comecaPor($consulta, 'jogos.nome', $pesquisa);
+            Pesquisa::contem($consulta, 'jogos.nome', $pesquisa); // igual às sugestões: em qualquer parte do nome
         }
 
         // Filtros de igualdade: só se aplicam os que vierem preenchidos

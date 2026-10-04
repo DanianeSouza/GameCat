@@ -14,15 +14,28 @@
                 'nome' => 'orbitas',
                 'classes' => 'absolute inset-y-0 right-0 hidden w-3/5 md:block [mask-image:linear-gradient(to_left,black_55%,transparent)]',
             ])
-            <div class="relative">
+            <div class="relative z-10">
                 <h1 class="page-title flex items-center gap-3">
                     <i data-lucide="{{ $icone }}" class="h-9 w-9 text-primary"></i> {{ $nome }}
                 </h1>
                 <p class="page-subtitle">{{ $jogos->total() }} {{ $jogos->total() == 1 ? 'jogo' : 'jogos' }}</p>
             </div>
-            <a href="{{ route('jogos.index', ['familia' => $familia]) }}" class="btn-secondary relative self-start bg-black/30 backdrop-blur-md md:self-auto">
-                <i data-lucide="funnel" class="h-4 w-4"></i> Filtrar no catálogo
-            </a>
+            <div class="relative z-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+                {{-- Pesquisa só nos jogos desta família (e da plataforma escolhida, se houver) --}}
+                <form action="{{ route('plataformas.show', $familia) }}" method="get" class="field-search w-full sm:w-72" role="search">
+                    <i data-lucide="search"></i>
+                    <label for="pesquisa-familia" class="sr-only">Pesquisar jogos de {{ $nome }}</label>
+                    <input id="pesquisa-familia" type="search" name="search" value="{{ request('search') }}"
+                        placeholder="Pesquisar" class="field-input" minlength="2" autocomplete="off"
+                        data-sugestoes="jogos" data-sugestoes-familia="{{ $familia }}" title="Escreve pelo menos 2 letras">
+                    @if (request('plataforma'))
+                        <input type="hidden" name="plataforma" value="{{ request('plataforma') }}">
+                    @endif
+                </form>
+                <a href="{{ route('jogos.index', ['familia' => $familia]) }}" class="btn-secondary h-10 shrink-0 py-0">
+                    <i data-lucide="funnel" class="h-4 w-4"></i> Filtrar no catálogo
+                </a>
+            </div>
         </header>
 
         {{-- Plataformas da família (ex.: PS5, PS4): escolher uma filtra a grelha --}}
@@ -47,7 +60,7 @@
             @empty
                 <p class="empty-state sm:col-span-2 lg:col-span-3 xl:col-span-4">
                     <i data-lucide="search-x" class="h-6 w-6"></i>
-                    Ainda não há jogos para {{ $nome }}.
+                    {{ request('search') ? 'Nenhum jogo de '.$nome.' com esse nome.' : 'Ainda não há jogos para '.$nome.'.' }}
                 </p>
             @endforelse
         </div>

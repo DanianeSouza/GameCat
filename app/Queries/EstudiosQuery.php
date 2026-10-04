@@ -17,7 +17,7 @@ class EstudiosQuery
 {
     /**
      * Lista paginada (12 por página: 3-4 linhas de cartões) com o número
-     * de jogos de cada estúdio e pesquisa pelo início do nome.
+     * de jogos de cada estúdio e pesquisa em qualquer parte do nome.
      */
     public function listar(?string $pesquisa, int $porPagina = 18): LengthAwarePaginator
     {
@@ -25,7 +25,7 @@ class EstudiosQuery
 
         $pesquisa = trim((string) $pesquisa);
         if (mb_strlen($pesquisa) >= JogosQuery::MIN_LETRAS_PESQUISA) {
-            Pesquisa::comecaPor($consulta, 'estudios.nome', $pesquisa);
+            Pesquisa::contem($consulta, 'estudios.nome', $pesquisa);
         }
 
         $estudios = $consulta->orderBy('estudios.nome')->paginate($porPagina)->withQueryString();

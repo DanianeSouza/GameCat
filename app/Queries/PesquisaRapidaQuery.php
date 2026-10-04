@@ -84,12 +84,12 @@ class PesquisaRapidaQuery
 
     /**
      * Sugestões enquanto se escreve nas caixas de pesquisa das listas
-     * (catálogo, estúdios, editoras): a partir de MIN_LETRAS, até 6 nomes,
+     * (catálogo, estúdios, editoras, plataformas): a partir de MIN_LETRAS, até 6 nomes,
      * os que começam pelo texto primeiro.
      *
      * @return list<array{nome: string, detalhe: string, url: string, capa: ?string}>
      */
-    public function sugerir(string $tipo, string $texto): array
+    public function sugerir(string $tipo, string $texto, ?string $familia = null): array
     {
         $texto = trim($texto);
         if (mb_strlen($texto) < self::MIN_LETRAS) {
@@ -126,8 +126,25 @@ class PesquisaRapidaQuery
                 ])->all();
         }
 
+        if ($tipo === 'plataformas') {
+            return app(PlataformasQuery::class)->procurar($texto, self::MAX_JOGOS)
+                ->map(fn ($plataforma) => [
+                    'nome' => $plataforma->nome,
+                    'detalhe' => \App\Support\Plataformas::nome($plataforma->familia) . ' · ' . $plataforma->total . ' ' . ($plataforma->total == 1 ? 'jogo' : 'jogos'),
+                    'url' => route('plataformas.show', [$plataforma->familia, 'plataforma' => $plataforma->slug]),
+                    'capa' => null,
+                ])->all();
+        }
+
         $consulta = $this->consultaJogos();
         Pesquisa::contem($consulta, 'jogos.nome', $texto);
+        // Na página de uma família (ex.: PlayStation), só os jogos dessa família
+        if ($familia) {
+            $consulta->whereExists(fn ($sub) => $sub->from('jogo_plataforma')
+                ->join('plataformas', 'plataformas.id', 'jogo_plataforma.plataforma_id')
+                ->whereColumn('jogo_plataforma.jogo_id', 'jogos.id')
+                ->where('plataformas.familia', $familia));
+        }
 
         return $consulta->orderByRaw(...$primeiroOsQueComecam('jogos.nome'))->orderBy('jogos.nome')->limit(self::MAX_JOGOS)->get()
             ->map(fn ($jogo) => [

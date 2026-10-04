@@ -17,14 +17,48 @@
                 <h1 class="page-title">Joga <span class="texto-destaque">onde quiseres</span></h1>
                 <p class="page-subtitle">Explora o catálogo por plataforma: telemóvel, computador ou consola.</p>
             </div>
-            @can('gerir-catalogo')
-                <div class="relative z-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <div class="relative z-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+                <form action="{{ route('plataformas.index') }}" method="get" class="field-search w-full sm:w-72" role="search">
+                    <i data-lucide="search"></i>
+                    <label for="pesquisa-plataformas" class="sr-only">Pesquisar plataformas</label>
+                    <input id="pesquisa-plataformas" type="search" name="search" value="{{ $pesquisa }}"
+                        placeholder="Pesquisar" class="field-input" minlength="2" autocomplete="off" data-sugestoes="plataformas"
+                        title="Escreve pelo menos 2 letras">
+                </form>
+                @can('gerir-catalogo')
                     <a href="{{ route('plataformas.create') }}" class="btn-primary h-10 shrink-0 py-0">
                         <i data-lucide="plus" class="h-4 w-4"></i> Nova plataforma
                     </a>
-                </div>
-            @endcan
+                @endcan
+            </div>
         </header>
+
+        {{-- Resultados da pesquisa: as plataformas concretas (PS5, Switch...) que levam à grelha filtrada --}}
+        @if ($encontradas !== null)
+            <section class="space-y-3" aria-labelledby="titulo-encontradas">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 id="titulo-encontradas" class="section-title">
+                        {{ $encontradas->count() }} {{ $encontradas->count() == 1 ? 'plataforma' : 'plataformas' }} para «{{ $pesquisa }}»
+                    </h2>
+                    <a href="{{ route('plataformas.index') }}" class="link-muted"><i data-lucide="x" class="h-3.5 w-3.5"></i> Limpar</a>
+                </div>
+                @if ($encontradas->isNotEmpty())
+                    <ul class="flex flex-wrap gap-2">
+                        @foreach ($encontradas as $plataforma)
+                            <li>
+                                <a href="{{ route('plataformas.show', [$plataforma->familia, 'plataforma' => $plataforma->slug]) }}"
+                                    class="chip px-3 py-1.5 hover:border-primary/50 hover:text-foreground">
+                                    {{ $plataforma->nome }}
+                                    <span class="text-muted-foreground">· {{ \App\Support\Plataformas::nome($plataforma->familia) }} · {{ $plataforma->total }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="empty-state"><i data-lucide="search-x" class="h-6 w-6"></i> Nenhuma plataforma com esse nome.</p>
+                @endif
+            </section>
+        @endif
 
         @forelse (\App\Support\Plataformas::SECCOES as $seccao => $nomeSeccao)
             @continue(! $porSeccao->has($seccao))
@@ -51,7 +85,7 @@
         @empty
         @endforelse
 
-        @if ($familias->isEmpty())
+        @if ($familias->isEmpty() && $encontradas === null)
             <p class="empty-state">
                 <i data-lucide="gamepad-2" class="h-6 w-6"></i>
                 Ainda não há jogos no catálogo. Importa-os com <code>php artisan jogos:importar</code>.

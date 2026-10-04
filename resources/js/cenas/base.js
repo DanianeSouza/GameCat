@@ -50,7 +50,8 @@ export function criarCena(elemento, { iniciar, desenhar }) {
     let tempo = 0;
 
     function ciclo(agora) {
-        const dt = Math.min((agora - anterior) / 1000, 1 / 20);
+        // Nunca negativo: o 1.º frame pode chegar com um tempo anterior ao do arranque
+        const dt = Math.max(0, Math.min((agora - anterior) / 1000, 1 / 20));
         anterior = agora;
         tempo += dt;
         desenhar(ctx, cena, dt, tempo);

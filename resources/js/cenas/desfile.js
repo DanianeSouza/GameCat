@@ -87,7 +87,7 @@ export default function montar(elemento) {
 
     function iniciar(cena) {
         const { largura, altura } = cena;
-        s = Math.max(3, Math.round(altura / 110));
+        s = Math.min(8, Math.max(4, Math.round(altura / 80))); // gato e blocos bem à vista
         chao = altura - s * 6;
         velocidade = s * 32;
         gravidade = s * 520;
@@ -110,10 +110,10 @@ export default function montar(elemento) {
 
         if (!objetos.length) {
             const tipos = Object.keys(OBJETOS);
-            objetos = Array.from({ length: Math.max(8, Math.round(largura / 90)) }, () => ({
+            objetos = Array.from({ length: Math.max(12, Math.round(largura / 60)) }, () => ({
                 tipo: tipos[Math.floor(Math.random() * tipos.length)],
                 x: aleatorio(0, largura), y: aleatorio(0, altura), v: aleatorio(8, 22), fase: aleatorio(0, Math.PI * 2),
-                alfa: aleatorio(0.25, 0.55), escala: Math.random() < 0.3 ? 2 : 1, dx: 0,
+                alfa: aleatorio(0.4, 0.8), escala: Math.random() < 0.4 ? 2 : 1, dx: 0,
             }));
         }
     }
@@ -135,7 +135,7 @@ export default function montar(elemento) {
             const fator = camada === 0 ? 0.15 : 0.35;
             const deslocado = (desvio * fator) % passo;
             const inicio = Math.floor((desvio * fator) / passo);
-            ctx.fillStyle = camada === 0 ? rgba('#1b2246', 0.55) : rgba('#263060', 0.6);
+            ctx.fillStyle = camada === 0 ? rgba('#1b2246', 0.8) : rgba('#2a3570', 0.85);
             for (let i = 0; i * passo - deslocado < largura + passo; i++) {
                 const h = degraus[(inicio + i) % degraus.length];
                 ctx.fillRect(Math.round(i * passo - deslocado), chao - h, passo, h);
@@ -221,7 +221,7 @@ export default function montar(elemento) {
             }
         }
         gato.passo += dt * 10;
-        const pernas = gato.noChao ? PERNAS[Math.floor(gato.passo) % 2] : PERNAS_SALTO;
+        const pernas = gato.noChao ? PERNAS[Math.floor(gato.passo) & 1] : PERNAS_SALTO;
         sprite(ctx, [...GATO, ...pernas], gato.x, gato.y, s, COR_GATO);
 
         // Moedas que saltam do bloco, com "+1"

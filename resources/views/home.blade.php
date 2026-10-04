@@ -6,28 +6,38 @@
     @php
         $utilizador = auth()->user();
         // Mosaicos do "Para onde vamos?": cada um leva a uma parte do site e tem a
-        // sua animação (as mesmas cenas dos cabeçalhos dessas páginas)
+        // animação do cabeçalho dessa página (catálogo = arcada, estúdios = globo...)
+        $globo = [
+            'background' => 'transparent', 'baseColor' => '#FF8BE6', 'phrase' => 'gamecatestudiosdetodoomundo',
+            'density' => 80, 'glyphSize' => 80, 'speed' => 60, 'hover' => 0,
+            'globe' => ['radius' => 110], 'pointer' => ['light' => 140, 'zoom' => 100, 'pins' => 0],
+        ];
+        $saturno = [
+            'coreColor' => '#4D8DFF', 'ringColor' => '#FF3EC9', 'density' => 10, 'particleSize' => 14,
+            'glow' => 18, 'tilt' => 28, 'roll' => -30, 'spinSpeed' => 5, 'sizePercent' => 90,
+        ];
         $mosaicos = [
             ['rota' => route('jogos.index'), 'titulo' => 'Catálogo de jogos', 'texto' => 'Pesquisa, filtra e compara '.$totalJogos.' jogos.',
                 'animacao' => 'arcade', 'icone' => 'gamepad-2', 'classes' => 'sm:col-span-2 lg:row-span-2', 'grande' => true],
             ['rota' => route('plataformas.index'), 'titulo' => 'Plataformas', 'texto' => 'Mobile, PC e consolas.',
                 'animacao' => 'orbitas', 'icone' => 'layers', 'classes' => 'sm:col-span-2'],
             ['rota' => route('estudios.index'), 'titulo' => 'Estúdios', 'texto' => $totalEstudios.' criadores para seguir.',
-                'animacao' => 'constelacao', 'icone' => 'building', 'classes' => ''],
+                'animacao' => 'globo', 'props' => $globo, 'icone' => 'building', 'classes' => ''],
+            // As editoras têm as capas a deslizar (como no cabeçalho delas)
             ['rota' => route('editoras.index'), 'titulo' => 'Editoras', 'texto' => 'Quem publica os jogos.',
-                'animacao' => 'hiperespaco', 'icone' => 'briefcase', 'classes' => ''],
+                'capas' => true, 'icone' => 'briefcase', 'classes' => ''],
             ['rota' => route('descanso'), 'titulo' => 'Zona de descanso', 'texto' => 'Mini jogos, rankings e um gato a dormir.',
                 'animacao' => 'sono', 'icone' => 'coffee', 'classes' => 'sm:col-span-2'],
             $utilizador
                 ? ['rota' => route('estatisticas'), 'titulo' => 'Estatísticas', 'texto' => 'O catálogo em números.',
                     'animacao' => 'grafico', 'icone' => 'chart-column', 'classes' => '']
                 : ['rota' => route('register'), 'titulo' => 'Criar conta', 'texto' => 'Reviews, favoritos e rankings.',
-                    'animacao' => 'grafico', 'icone' => 'user-plus', 'classes' => ''],
+                    'animacao' => 'hiperespaco', 'icone' => 'user-plus', 'classes' => ''],
             $utilizador
                 ? ['rota' => route('dashboard'), 'titulo' => 'O meu painel', 'texto' => 'Favoritos, reviews e conquistas.',
-                    'animacao' => 'lago', 'icone' => 'layout-dashboard', 'classes' => '']
+                    'animacao' => 'constelacao', 'icone' => 'layout-dashboard', 'classes' => '']
                 : ['rota' => route('login'), 'titulo' => 'Entrar', 'texto' => 'Já tens conta? Bem-vindo de volta.',
-                    'animacao' => 'lago', 'icone' => 'log-in', 'classes' => ''],
+                    'animacao' => 'saturno', 'props' => $saturno, 'icone' => 'log-in', 'classes' => ''],
         ];
     @endphp
 
@@ -38,7 +48,7 @@
         <header class="heroi relative isolate overflow-hidden rounded-3xl border border-border bg-card-solid">
             @include('partials.animacao', [
                 'nome' => 'desfile',
-                'classes' => 'absolute inset-0 [mask-image:linear-gradient(to_left,black_50%,rgb(0_0_0/0.12)_85%)]',
+                'classes' => 'absolute inset-0 [mask-image:linear-gradient(to_left,black_55%,rgb(0_0_0/0.2)_90%)]',
             ])
             <div class="relative z-10 flex min-h-[30rem] flex-col justify-between gap-10 p-6 pb-24 md:min-h-[34rem] md:p-12">
                 <div class="max-w-2xl">
@@ -88,7 +98,11 @@
             <div class="mosaico-inicio">
                 @foreach ($mosaicos as $mosaico)
                     <a href="{{ $mosaico['rota'] }}" @class(['mosaico-inicio__item group', $mosaico['classes'], 'is-grande' => $mosaico['grande'] ?? false])>
-                        @include('partials.animacao', ['nome' => $mosaico['animacao'], 'classes' => 'absolute inset-0'])
+                        @if ($mosaico['capas'] ?? false)
+                            @include('partials.fundo-capas', ['classes' => 'absolute inset-0 -z-10 opacity-60'])
+                        @else
+                            @include('partials.animacao', ['nome' => $mosaico['animacao'], 'props' => $mosaico['props'] ?? [], 'classes' => 'absolute inset-0'])
+                        @endif
                         <span class="mosaico-inicio__veu" aria-hidden="true"></span>
                         <span class="relative z-10 mt-auto flex items-end justify-between gap-3">
                             <span>

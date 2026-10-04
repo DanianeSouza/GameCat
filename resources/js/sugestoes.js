@@ -1,6 +1,7 @@
 /**
  * Sugestões enquanto se escreve nas caixas de pesquisa das listas:
- * <input data-sugestoes="jogos|estudios|editoras">.
+ * <input data-sugestoes="jogos|estudios|editoras|plataformas"> (com
+ * data-sugestoes-familia="playstation", só os jogos dessa família).
  *
  * - A partir de 2 letras, pede ao servidor até 6 nomes (GET
  *   /pesquisa/sugestoes) e mostra-os por baixo da caixa; a parte escrita
@@ -147,7 +148,8 @@ function iniciarCampo(campo, url) {
         }
         const pedido = ++pedidoAtual;
         try {
-            const endereco = `${url}?tipo=${encodeURIComponent(campo.dataset.sugestoes)}&q=${encodeURIComponent(texto)}`;
+            const familia = campo.dataset.sugestoesFamilia ? `&familia=${encodeURIComponent(campo.dataset.sugestoesFamilia)}` : '';
+            const endereco = `${url}?tipo=${encodeURIComponent(campo.dataset.sugestoes)}&q=${encodeURIComponent(texto)}${familia}`;
             const resposta = await fetch(endereco, { headers: { Accept: 'application/json' } });
             if (!resposta.ok) throw new Error(String(resposta.status));
             const { sugestoes } = await resposta.json();

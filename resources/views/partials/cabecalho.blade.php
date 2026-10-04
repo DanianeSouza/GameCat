@@ -6,8 +6,8 @@
 @php
     $utilizador = auth()->user();
     $catalogo = \App\Support\Navegacao::catalogo($utilizador);
-    // Ao centro só as áreas do catálogo: o logótipo já leva ao início/dashboard
-    $principais = array_values(array_filter($catalogo, fn ($link) => ! in_array($link['rota'], ['dashboard', 'home'], true)));
+    // Ao centro: Início e as áreas do catálogo (o Dashboard está no menu da conta e na gaveta)
+    $principais = array_values(array_filter($catalogo, fn ($link) => $link['rota'] !== 'dashboard'));
 @endphp
 <header data-cabecalho class="cabecalho">
     <div class="cabecalho__linha">

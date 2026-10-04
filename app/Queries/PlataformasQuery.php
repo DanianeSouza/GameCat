@@ -2,6 +2,7 @@
 
 namespace App\Queries;
 
+use App\Support\Pesquisa;
 use App\Support\Plataformas;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -55,6 +56,32 @@ class PlataformasQuery
             ->groupBy('plataformas.id', 'plataformas.nome', 'plataformas.slug')
             ->select('plataformas.nome', 'plataformas.slug', DB::raw('count(*) as total'))
             ->orderByDesc('total')
+            ->get();
+    }
+
+    /**
+     * Plataformas cujo nome contém o texto (ex.: "ps" → PS5, PS4, PS Vita),
+     * as que começam por ele primeiro, com a família e o número de jogos.
+     *
+     * @return Collection<int, object{nome: string, slug: string, familia: string, total: int}>
+     */
+    public function procurar(string $texto, int $limite = 24): Collection
+    {
+        $consulta = DB::table('plataformas')
+            ->leftJoin('jogo_plataforma', 'jogo_plataforma.plataforma_id', 'plataformas.id')
+            ->groupBy('plataformas.id', 'plataformas.nome', 'plataformas.slug', 'plataformas.familia')
+            ->select('plataformas.nome', 'plataformas.slug', 'plataformas.familia', DB::raw('count(jogo_plataforma.jogo_id) as total'));
+        // Também pelo slug, com a abreviatura que toda a gente usa: "ps5" → playstation5
+        $slug = preg_replace('/^ps(?=\d|$|\s)/', 'playstation', str_replace(' ', '', mb_strtolower(trim($texto))));
+        $consulta->where(function ($ou) use ($texto, $slug) {
+            Pesquisa::contem($ou, 'plataformas.nome', $texto);
+            $ou->orWhereRaw("plataformas.slug LIKE ? ESCAPE '!'", ['%' . Pesquisa::escapar($slug) . '%']);
+        });
+
+        return $consulta
+            ->orderByRaw("case when plataformas.nome like ? escape '!' then 0 else 1 end", [Pesquisa::escapar($texto) . '%'])
+            ->orderByDesc('total')
+            ->limit($limite)
             ->get();
     }
 

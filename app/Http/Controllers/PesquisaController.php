@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Queries\PesquisaRapidaQuery;
 use App\Support\PesquisasRecentes;
+use App\Support\Plataformas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Pesquisa rápida (Ctrl+K) em todas as páginas e histórico de pesquisa.
@@ -28,15 +30,16 @@ class PesquisaController extends Controller
         return response()->json($resultado);
     }
 
-    /** Sugestões enquanto se escreve nas caixas de pesquisa das listas (jogos, estúdios, editoras). */
+    /** Sugestões enquanto se escreve nas caixas de pesquisa das listas (jogos, estúdios, editoras, plataformas). */
     public function sugestoes(Request $request, PesquisaRapidaQuery $pesquisa): JsonResponse
     {
         $dados = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'tipo' => ['nullable', 'in:jogos,estudios,editoras'],
+            'tipo' => ['nullable', 'in:jogos,estudios,editoras,plataformas'],
+            'familia' => ['nullable', 'string', Rule::in(array_keys(Plataformas::FAMILIAS))],
         ]);
 
-        return response()->json(['sugestoes' => $pesquisa->sugerir($dados['tipo'] ?? 'jogos', (string) ($dados['q'] ?? ''))]);
+        return response()->json(['sugestoes' => $pesquisa->sugerir($dados['tipo'] ?? 'jogos', (string) ($dados['q'] ?? ''), $dados['familia'] ?? null)]);
     }
 
     /** Guarda uma pesquisa feita na caixa rápida (o catálogo guarda sozinho). */

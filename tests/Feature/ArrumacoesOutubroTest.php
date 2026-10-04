@@ -183,4 +183,60 @@ class ArrumacoesOutubroTest extends TestCase
         $this->get(route('home'))->assertSee('<body class="site">', false);
         $this->get(route('login'))->assertDontSee('class="site"', false);
     }
+
+    // ---------- Depois da revisão: pesquisa nas plataformas, Início no menu, animações certas ----------
+
+    public function test_plataformas_tem_pesquisa_com_sugestoes(): void
+    {
+        $jogo = $this->criarJogo('Gran Turismo 7');
+        $ps5 = DB::table('plataformas')->where('slug', 'playstation5')->value('id'); // criada pela migration
+        DB::table('jogo_plataforma')->insert(['jogo_id' => $jogo, 'plataforma_id' => $ps5]);
+
+        $this->get(route('plataformas.index'))->assertSee('data-sugestoes="plataformas"', false);
+        $this->get(route('plataformas.index', ['search' => 'station 5']))
+            ->assertOk()
+            ->assertSee('PlayStation 5')
+            ->assertSee(route('plataformas.show', ['playstation', 'plataforma' => 'playstation5']), false);
+
+        // "ps5" é como as pessoas escrevem
+        $this->getJson(route('pesquisa.sugestoes', ['tipo' => 'plataformas', 'q' => 'ps5']))->assertJsonPath('sugestoes.0.nome', 'PlayStation 5');
+        $this->getJson(route('pesquisa.sugestoes', ['tipo' => 'plataformas', 'q' => 'play']))
+            ->assertJsonPath('sugestoes.0.nome', 'PlayStation 5')
+            ->assertJsonPath('sugestoes.0.detalhe', 'PlayStation · 1 jogo');
+    }
+
+    public function test_pesquisa_na_pagina_de_uma_familia_so_procura_nessa_familia(): void
+    {
+        $gt = $this->criarJogo('Gran Turismo 7');
+        $this->criarJogo('Gears 5');
+        $ps5 = DB::table('plataformas')->where('slug', 'playstation5')->value('id'); // criada pela migration
+        DB::table('jogo_plataforma')->insert(['jogo_id' => $gt, 'plataforma_id' => $ps5]);
+
+        $this->get(route('plataformas.show', ['playstation', 'search' => 'tur']))->assertOk()->assertSee('Gran Turismo 7');
+        $this->get(route('plataformas.show', 'playstation'))->assertSee('data-sugestoes-familia="playstation"', false);
+
+        $nomes = array_column($this->getJson(route('pesquisa.sugestoes', ['q' => 'g', 'familia' => 'playstation']))->json('sugestoes'), 'nome');
+        $this->assertSame([], $nomes); // 1 letra: ainda nada
+        $nomes = array_column($this->getJson(route('pesquisa.sugestoes', ['q' => 'ra', 'familia' => 'playstation']))->json('sugestoes'), 'nome');
+        $this->assertSame(['Gran Turismo 7'], $nomes);
+    }
+
+    public function test_inicio_esta_nos_links_do_cabecalho(): void
+    {
+        $html = $this->actingAs(User::factory()->create())->get(route('jogos.index'))->getContent();
+        $this->assertMatchesRegularExpression('/class="cabecalho__link"\s*>Início</u', $html);
+    }
+
+    public function test_mosaicos_do_inicio_usam_a_animacao_de_cada_pagina(): void
+    {
+        $html = $this->get(route('home'))->getContent();
+        foreach (['arcade', 'orbitas', 'globo', 'sono', 'hiperespaco', 'saturno'] as $cena) {
+            $this->assertStringContainsString('data-animacao="' . $cena . '"', $html, $cena);
+        }
+        $this->assertStringNotContainsString('data-animacao="constelacao"', $html); // é a do dashboard
+
+        $comSessao = $this->actingAs(User::factory()->create())->get(route('home'))->getContent();
+        $this->assertStringContainsString('data-animacao="grafico"', $comSessao);
+        $this->assertStringContainsString('data-animacao="constelacao"', $comSessao); // "O meu painel" leva ao dashboard
+    }
 }
