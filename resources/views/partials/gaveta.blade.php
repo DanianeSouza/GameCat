@@ -38,12 +38,12 @@
             <div class="field-search">
                 <i data-lucide="search"></i>
                 <label for="gaveta-pesquisa" class="sr-only">Pesquisar</label>
-                <input id="gaveta-pesquisa" type="search" name="search" minlength="3" required autocomplete="off"
-                    placeholder="Pesquisar {{ mb_strtolower($alvos[$alvo['nome']][1]) }}…" class="field-input">
+                <input id="gaveta-pesquisa" type="search" name="search" minlength="2" required autocomplete="off" data-sugestoes="{{ $alvo['nome'] }}"
+                    placeholder="Pesquisar" class="field-input">
             </div>
             <div class="gaveta__alvos" role="group" aria-label="Pesquisar em">
                 @foreach ($alvos as $chave => [$rota, $rotulo])
-                    <button type="button" data-alvo="{{ route($rota) }}" data-alvo-nome="{{ mb_strtolower($rotulo) }}"
+                    <button type="button" data-alvo="{{ route($rota) }}" data-alvo-tipo="{{ $chave }}"
                         aria-pressed="{{ $alvo['nome'] === $chave ? 'true' : 'false' }}" class="gaveta__alvo">{{ $rotulo }}</button>
                 @endforeach
             </div>

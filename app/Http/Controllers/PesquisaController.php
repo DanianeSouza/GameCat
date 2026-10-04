@@ -28,6 +28,17 @@ class PesquisaController extends Controller
         return response()->json($resultado);
     }
 
+    /** Sugestões enquanto se escreve nas caixas de pesquisa das listas (jogos, estúdios, editoras). */
+    public function sugestoes(Request $request, PesquisaRapidaQuery $pesquisa): JsonResponse
+    {
+        $dados = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'tipo' => ['nullable', 'in:jogos,estudios,editoras'],
+        ]);
+
+        return response()->json(['sugestoes' => $pesquisa->sugerir($dados['tipo'] ?? 'jogos', (string) ($dados['q'] ?? ''))]);
+    }
+
     /** Guarda uma pesquisa feita na caixa rápida (o catálogo guarda sozinho). */
     public function guardar(Request $request): JsonResponse
     {

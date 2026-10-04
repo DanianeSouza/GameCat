@@ -17,7 +17,7 @@ test('a gaveta abre pelo botão de menu, pesquisa e fecha com Esc', async ({ pag
     await expect(gaveta).toBeHidden();
 
     await page.getByRole('button', { name: 'Abrir menu' }).click();
-    await gaveta.getByRole('searchbox', { name: 'Pesquisar' }).fill('halo');
+    await gaveta.getByRole('combobox', { name: 'Pesquisar' }).fill('halo');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/jogos\?search=halo/);
 });
@@ -29,7 +29,7 @@ test('a pesquisa da gaveta pode procurar estúdios', async ({ page }) => {
 
     await gaveta.getByRole('button', { name: 'Estúdios' }).click();
     await expect(gaveta.getByRole('button', { name: 'Estúdios' })).toHaveAttribute('aria-pressed', 'true');
-    await gaveta.getByRole('searchbox', { name: 'Pesquisar' }).fill('rare');
+    await gaveta.getByRole('combobox', { name: 'Pesquisar' }).fill('rare');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/estudios\?search=rare/);
 });
@@ -77,4 +77,19 @@ test('a gaveta pode ficar fixa ao lado e lembra-se disso', async ({ page }) => {
     await expect(gaveta).toBeHidden();
     await page.reload();
     await expect(gaveta).toBeHidden();
+});
+
+test('a pesquisa do catálogo sugere jogos a partir de 2 letras', async ({ page }) => {
+    await page.goto('/jogos');
+    const campo = page.getByRole('combobox', { name: 'Pesquisar jogo' });
+    await campo.fill('ha');
+
+    const sugestoes = page.getByRole('listbox', { name: 'Sugestões' });
+    await expect(sugestoes.getByRole('option', { name: /Halo Infinite/ })).toBeVisible();
+    await expect(campo).toHaveAttribute('aria-expanded', 'true');
+
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/jogos\/\d+\/detalhes$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Halo Infinite');
 });

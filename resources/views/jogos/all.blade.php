@@ -10,7 +10,7 @@
     @endphp
 
     <div class="space-y-6">
-        <div class="page-header md:min-h-[18rem]">
+        <div class="page-header">
             {{-- Mini jogo de naves em pixel art que se joga sozinho (resources/js/cenas/arcade.js) --}}
             @include('partials.animacao', [
                 'nome' => 'arcade',
@@ -18,7 +18,7 @@
             ])
 
             <div class="relative z-10">
-                <h1 class="page-title text-3xl md:text-3xl">Catálogo de <span class="text-cyan">Jogos</span></h1>
+                <h1 class="page-title">Catálogo de <span class="texto-destaque">jogos</span></h1>
                 <p class="page-subtitle">Pesquisa, filtra por plataforma e compara jogos de mobile, PC e consolas.</p>
             </div>
 
@@ -27,8 +27,8 @@
                     <i data-lucide="search"></i>
                     <label for="pesquisa-jogos" class="sr-only">Pesquisar jogo</label>
                     <input id="pesquisa-jogos" type="search" name="search" value="{{ request('search') }}" form="filtros-jogos"
-                        placeholder="Pesquisar (min. 3 letras)…" class="field-input focus:border-cyan focus:ring-cyan/50"
-                        minlength="3" title="Escreve pelo menos 3 letras para pesquisar">
+                        placeholder="Pesquisar" class="field-input focus:border-cyan focus:ring-cyan/50"
+                        minlength="2" autocomplete="off" data-sugestoes="jogos" title="Escreve pelo menos 2 letras">
                 </div>
                 <button type="button" data-toggle="#painel-filtros" aria-controls="painel-filtros"
                     @class(['btn-secondary h-10 px-4 py-0', 'border-cyan/40 text-cyan' => $filtrosAtivos])>
@@ -39,6 +39,9 @@
                     <a href="{{ route('admin.jogos.export') }}" download class="btn-secondary h-10 px-4 py-0" title="Exportar CSV">
                         <i data-lucide="download" class="h-4 w-4"></i>
                         <span class="hidden sm:inline">Exportar CSV</span>
+                    </a>
+                    <a href="{{ route('jogos.create') }}" class="btn-primary h-10 shrink-0 py-0">
+                        <i data-lucide="plus" class="h-4 w-4"></i> Novo jogo
                     </a>
                 @endif
             </div>

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PlataformaRequest;
 use App\Queries\JogosQuery;
 use App\Queries\PlataformasQuery;
+use App\Services\PlataformaService;
 use App\Support\Plataformas;
 use Illuminate\Http\Request;
 
@@ -31,5 +33,20 @@ class PlataformaController extends Controller
             'plataformas' => $plataformas->plataformasDaFamilia($familia),
             'jogos' => $jogos->listar(['familia' => $familia, 'plataforma' => is_string($request->query('plataforma')) ? $request->query('plataforma') : null], 24),
         ]);
+    }
+
+    /** (Admin) Formulário de nova plataforma. */
+    public function create()
+    {
+        return view('plataformas.create', ['familias' => Plataformas::FAMILIAS]);
+    }
+
+    /** (Admin) Cria a plataforma; passa a aparecer nos filtros e no formulário de jogo. */
+    public function store(PlataformaRequest $request, PlataformaService $servico)
+    {
+        $dados = $request->validated();
+        $servico->criar($dados['nome'], $dados['familia']);
+
+        return redirect()->route('plataformas.show', $dados['familia'])->with('message', 'Plataforma criada com sucesso!');
     }
 }

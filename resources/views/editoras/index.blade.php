@@ -7,20 +7,22 @@
     <div class="space-y-6">
         <header class="page-header">
             @include('partials.fundo-capas')
-            <div class="relative">
-                <h1 class="page-title">Editoras</h1>
+            <div class="relative z-10">
+                <h1 class="page-title">Editoras de <span class="texto-destaque">jogos</span></h1>
                 <p class="page-subtitle">Quem publica os jogos. O estúdio desenvolve; a editora financia, distribui e vende.</p>
             </div>
-            <div class="relative flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-            @can('gerir-catalogo')
-                <a href="{{ route('editoras.create') }}" class="btn-primary shrink-0"><i data-lucide="plus" class="h-4 w-4"></i> Nova editora</a>
-            @endcan
-            <form action="{{ route('editoras.index') }}" method="get" class="field-search relative w-full sm:w-72" role="search">
-                <i data-lucide="search"></i>
-                <label for="pesquisa-editoras" class="sr-only">Pesquisar editoras</label>
-                <input id="pesquisa-editoras" type="search" name="search" value="{{ request('search') }}"
-                    placeholder="Pesquisar (min. 3 letras)…" class="field-input" minlength="3">
-            </form>
+            <div class="relative z-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+                <form action="{{ route('editoras.index') }}" method="get" class="field-search relative w-full sm:w-72" role="search">
+                    <i data-lucide="search"></i>
+                    <label for="pesquisa-editoras" class="sr-only">Pesquisar editoras</label>
+                    <input id="pesquisa-editoras" type="search" name="search" value="{{ request('search') }}"
+                        placeholder="Pesquisar" class="field-input" minlength="2" autocomplete="off" data-sugestoes="editoras">
+                </form>
+                @can('gerir-catalogo')
+                    <a href="{{ route('editoras.create') }}" class="btn-primary h-10 shrink-0 py-0">
+                        <i data-lucide="plus" class="h-4 w-4"></i> Nova editora
+                    </a>
+                @endcan
             </div>
         </header>
 

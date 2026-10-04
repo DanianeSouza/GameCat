@@ -31,7 +31,7 @@ class JogoController extends Controller
     ) {
     }
 
-    /** Catálogo em capas, com pesquisa (mín. 3 letras) e filtros combináveis. (Público) */
+    /** Catálogo em capas, com pesquisa (mín. 2 letras) e filtros combináveis. (Público) */
     public function index(Request $request)
     {
         // 24 por página (divide bem por 2, 3 e 4 colunas)

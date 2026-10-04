@@ -2,9 +2,9 @@
  * Animações WebGL da Originkit (componentes React + three.js).
  *
  * Como usar numa vista Blade:
- *   @include('partials.animacao', ['nome' => 'tornado', 'props' => [...]])
+ *   @include('partials.animacao', ['nome' => 'globo', 'props' => [...]])
  *
- * O partial cria um <div data-animacao="tornado" data-props="{...}">. Este
+ * O partial cria um <div data-animacao="globo" data-props="{...}">. Este
  * ficheiro procura esses divs e monta lá o componente React certo.
  *
  * Regras, para o site continuar rápido e acessível:
@@ -22,7 +22,6 @@ import { reduzirMovimento } from './utilidades.js';
 // Lista de animações disponíveis. Cada entrada só é descarregada quando é
 // precisa (import dinâmico = ficheiro separado no build).
 const REGISTO = {
-    tornado: () => import('./originkit/Tornado.tsx'), // início
     saturno: () => import('./originkit/ui/particle-saturn-03.tsx'), // lado do ecrã de login
     globo: () => import('./originkit/ui/globe-study.tsx'), // estúdios
     'chuva-glifos': () => import('./originkit/ui/glyph-ripple.tsx'), // páginas de erro
@@ -44,6 +43,7 @@ const CENAS = {
     caleidoscopio: () => import('./cenas/caleidoscopio.js'), // zona de descanso
     constelacao: () => import('./cenas/constelacao.js'), // cabeçalho do dashboard
     sono: () => import('./cenas/sono.js'), // cabeçalho da zona de descanso
+    desfile: () => import('./cenas/desfile.js'), // cabeçalho da página inicial
 };
 
 

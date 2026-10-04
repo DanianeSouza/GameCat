@@ -9,7 +9,7 @@
         </a>
 
         <div>
-            <h1 class="page-title">Novo <span class="text-primary">Estúdio</span></h1>
+            <h1 class="page-title">Novo <span class="texto-destaque">estúdio</span></h1>
             <p class="page-subtitle">Adiciona um estúdio ao diretório. Depois podes associar-lhe jogos.</p>
         </div>
 

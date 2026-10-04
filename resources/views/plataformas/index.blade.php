@@ -13,10 +13,17 @@
                 'nome' => 'orbitas',
                 'classes' => 'absolute inset-y-0 right-0 hidden w-3/5 md:block [mask-image:linear-gradient(to_left,black_55%,transparent)]',
             ])
-            <div class="relative">
+            <div class="relative z-10">
                 <h1 class="page-title">Joga <span class="texto-destaque">onde quiseres</span></h1>
                 <p class="page-subtitle">Explora o catálogo por plataforma: telemóvel, computador ou consola.</p>
             </div>
+            @can('gerir-catalogo')
+                <div class="relative z-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+                    <a href="{{ route('plataformas.create') }}" class="btn-primary h-10 shrink-0 py-0">
+                        <i data-lucide="plus" class="h-4 w-4"></i> Nova plataforma
+                    </a>
+                </div>
+            @endcan
         </header>
 
         @forelse (\App\Support\Plataformas::SECCOES as $seccao => $nomeSeccao)

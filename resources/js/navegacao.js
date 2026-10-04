@@ -133,7 +133,7 @@ function iniciarPesquisaGaveta(gaveta) {
         botao.addEventListener('click', () => {
             formulario.querySelectorAll('[data-alvo]').forEach((outro) => outro.setAttribute('aria-pressed', String(outro === botao)));
             formulario.action = botao.dataset.alvo;
-            campo.placeholder = `Pesquisar ${botao.dataset.alvoNome}…`;
+            campo.dataset.sugestoes = botao.dataset.alvoTipo; // as sugestões passam a vir desta lista
             campo.focus();
         });
     });

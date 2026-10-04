@@ -55,6 +55,7 @@ Route::get('/privacidade', [HomeController::class, 'privacidade'])->name('privac
 Route::get('/manifest.webmanifest', [HomeController::class, 'manifest'])->name('manifest');
 // Pesquisa rápida (Ctrl+K): JSON, limitada a 60 pedidos/minuto por IP
 Route::get('/pesquisa', [PesquisaController::class, 'rapida'])->middleware('throttle:60,1')->name('pesquisa.rapida');
+Route::get('/pesquisa/sugestoes', [PesquisaController::class, 'sugestoes'])->middleware('throttle:120,1')->name('pesquisa.sugestoes');
 // Link do email de confirmação da nova password (código de uso único)
 // Link do email: o GET só mostra a página com o botão; a mudança é feita
 // no POST (antivírus e pré-visualizações de email abrem links sozinhos)
@@ -118,6 +119,9 @@ Route::middleware(['auth', 'verified', 'admin', 'exigir2fa'])->prefix('admin')->
     Route::delete('/jogos/{id}', [JogoController::class, 'destroy'])->name('jogos.destroy');
     Route::post('/jogos/{id}/imagens', [ImagemJogoController::class, 'store'])->name('imagens.store');
     Route::delete('/imagens/{id}', [ImagemJogoController::class, 'destroy'])->name('imagens.destroy');
+
+    Route::get('/plataformas/create', [PlataformaController::class, 'create'])->name('plataformas.create');
+    Route::post('/plataformas', [PlataformaController::class, 'store'])->name('plataformas.store');
 
     Route::get('/editoras/create', [EditoraController::class, 'create'])->name('editoras.create');
     Route::post('/editoras', [EditoraController::class, 'store'])->name('editoras.store');

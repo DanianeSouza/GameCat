@@ -9,7 +9,7 @@
         </a>
 
         <div>
-            <h1 class="page-title">Editar <span class="text-primary">Estúdio</span></h1>
+            <h1 class="page-title">Editar <span class="texto-destaque">estúdio</span></h1>
             <p class="page-subtitle">{{ $estudio->nome }}</p>
         </div>
 

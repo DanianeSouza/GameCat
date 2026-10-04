@@ -30,12 +30,12 @@ class EstudioTest extends TestCase
         $response->assertSee('Rare');
     }
 
-    public function test_pesquisa_com_menos_de_tres_letras_e_ignorada(): void
+    public function test_pesquisa_com_uma_letra_so_e_ignorada(): void
     {
         $this->criarEstudio('Rare');
         $this->criarEstudio('Mojang Studios');
 
-        $response = $this->get(route('estudios.index', ['search' => 'ra']));
+        $response = $this->get(route('estudios.index', ['search' => 'r']));
 
         $response->assertSee('Rare');
         $response->assertSee('Mojang Studios');

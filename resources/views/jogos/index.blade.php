@@ -11,7 +11,7 @@
         </a>
 
         @php $fundo = $jogos->firstWhere('capa'); @endphp
-        <div class="page-header isolate md:min-h-[14rem] md:items-end">
+        <div class="page-header md:items-end">
             {{-- Fundo: capa do primeiro jogo do estúdio, esbatida para a esquerda --}}
             @if ($fundo)
                 <img src="{{ asset('storage/' . $fundo->capa) }}" alt="" decoding="async"

@@ -25,8 +25,8 @@ class JogosQuery
     /** Imagens da galeria mostradas na ficha do jogo. */
     public const MAX_GALERIA = 60;
 
-    /** Pesquisa só a partir de 3 letras, para não disparar consultas por cada tecla. */
-    public const MIN_LETRAS_PESQUISA = 3;
+    /** Pesquisa só a partir de 2 letras (as sugestões aparecem também a partir de 2). */
+    public const MIN_LETRAS_PESQUISA = 2;
 
     /** Máximo de jogos lado a lado na página "Comparar". */
     public const MAX_COMPARAR = 4;

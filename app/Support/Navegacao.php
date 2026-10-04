@@ -16,13 +16,11 @@ class Navegacao
     /** @return array<int, array{nome: string, rota: string, ativo: bool, icone: string}> */
     public static function catalogo(?User $utilizador): array
     {
-        $links = $utilizador
-            ? [
-                ['nome' => 'Dashboard', 'rota' => 'dashboard', 'ativo' => request()->routeIs('dashboard'), 'icone' => 'layout-dashboard'],
-            ]
-            : [
-                ['nome' => 'Início', 'rota' => 'home', 'ativo' => request()->routeIs('home'), 'icone' => 'house'],
-            ];
+        // Início (a página geral) para todos; o painel pessoal só com sessão
+        $links = [['nome' => 'Início', 'rota' => 'home', 'ativo' => request()->routeIs('home'), 'icone' => 'house']];
+        if ($utilizador) {
+            $links[] = ['nome' => 'Dashboard', 'rota' => 'dashboard', 'ativo' => request()->routeIs('dashboard'), 'icone' => 'layout-dashboard'];
+        }
 
         $links[] = ['nome' => 'Jogos', 'rota' => 'jogos.index', 'ativo' => request()->routeIs('jogos.*'), 'icone' => 'gamepad-2'];
         $links[] = ['nome' => 'Plataformas', 'rota' => 'plataformas.index', 'ativo' => request()->routeIs('plataformas.*'), 'icone' => 'layers'];

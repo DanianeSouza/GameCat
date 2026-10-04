@@ -8,7 +8,7 @@
     $compacto = $compacto ?? false;
     $soEmblema = $soEmblema ?? false;
 @endphp
-<a href="{{ auth()->check() ? route('dashboard') : route('home') }}" class="marca group flex items-center gap-3 rounded-xl">
+<a href="{{ route('home') }}" class="marca group flex items-center gap-3 rounded-xl">
     <img src="{{ asset('images/marca/gamecat-emblema-80.webp') }}"
         srcset="{{ asset('images/marca/gamecat-emblema-80.webp') }} 1x, {{ asset('images/marca/gamecat-emblema-160.webp') }} 2x"
         alt="" width="40" height="40" decoding="async"

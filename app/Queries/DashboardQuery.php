@@ -63,6 +63,8 @@ class DashboardQuery
             'totalReviews' => DB::table('reviews')->count(),
             'totalJogos' => DB::table('jogos')->count(),
             'totalEstudios' => DB::table('estudios')->count(),
+            'totalEditoras' => DB::table('editoras')->count(),
+            'totalPlataformas' => DB::table('plataformas')->count(),
         ];
     }
 

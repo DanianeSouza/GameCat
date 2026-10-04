@@ -10,7 +10,7 @@
         </a>
 
         <div>
-            <h1 class="page-title">Adicionar <span class="text-cyan">Jogo</span></h1>
+            <h1 class="page-title">Adicionar <span class="texto-destaque">jogo</span></h1>
             <p class="page-subtitle">Quem segue o estúdio recebe um email a avisar do novo jogo.</p>
         </div>
 

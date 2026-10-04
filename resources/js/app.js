@@ -11,6 +11,7 @@
  * - Entradas ao fazer scroll, imagens com fade e a montra (ver movimento.js).
  * - Pesquisa rápida com Ctrl+K (ver pesquisa.js).
  * - Números a contar, favorito e estrelas animados (ver interacoes.js).
+ * - Sugestões ao escrever nas pesquisas das listas (ver sugestoes.js).
  * - Navegação: cabeçalho, pílula e gaveta (ver navegacao.js) e listas contínuas (ver lista-continua.js).
  */
 import '@fontsource-variable/plus-jakarta-sans';
@@ -28,6 +29,7 @@ import { iniciarBotoesSom } from './cenas/som.js';
 import { iniciarInteracoes } from './interacoes.js';
 import { iniciarNavegacao } from './navegacao.js';
 import { iniciarListasContinuas } from './lista-continua.js';
+import { iniciarSugestoes } from './sugestoes.js';
 import { prepararImagensSuaves } from './movimento.js';
 
 import {
@@ -454,6 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarCarregamento();
     iniciarNavegacao();
     iniciarListasContinuas();
+    iniciarSugestoes();
 });
 
 // Conteúdo acrescentado depois de carregar (ex.: "Mostrar mais" nas listas)

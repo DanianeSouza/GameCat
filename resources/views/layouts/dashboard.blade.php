@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#070b1d">
+    <meta name="url-sugestoes" content="{{ route('pesquisa.sugestoes') }}">
+    <meta name="theme-color" content="#04060f">
     <title>@hasSection('title')@yield('title') · @endif {{ config('app.name') }}</title>
     <link rel="manifest" href="{{ route('manifest') }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}">
@@ -33,7 +34,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body>
+{{-- .site: fundo mais escuro que o do ecrã de entrar, para dar ênfase aos cartões e botões --}}
+<body class="site">
     @include('partials.fundo-site')
 
     @include('partials.carregamento')

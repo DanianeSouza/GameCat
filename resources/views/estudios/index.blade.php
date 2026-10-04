@@ -8,7 +8,7 @@
     @endphp
 
     <div class="space-y-6">
-        <div class="page-header md:min-h-[15rem]">
+        <div class="page-header">
             {{-- Globo de pontos e letras (Originkit Globe Study): estúdios de todo o mundo --}}
             @include('partials.animacao', [
                 'nome' => 'globo',
@@ -27,7 +27,7 @@
             ])
 
             <div class="relative z-10">
-                <h1 class="page-title text-3xl md:text-3xl">Diretório de <span class="text-primary">Estúdios</span></h1>
+                <h1 class="page-title">Diretório de <span class="texto-destaque">estúdios</span></h1>
                 <p class="page-subtitle">Descobre e acompanha os criadores por trás dos teus jogos favoritos.</p>
             </div>
 
@@ -36,18 +36,18 @@
                     <i data-lucide="search"></i>
                     <label for="pesquisa-estudios" class="sr-only">Pesquisar estúdios</label>
                     <input id="pesquisa-estudios" type="search" name="search" value="{{ request('search') }}"
-                        placeholder="Pesquisar (min. 3 letras)…" class="field-input focus:border-primary focus:ring-primary/50"
-                        minlength="3" title="Escreve pelo menos 3 letras para pesquisar">
+                        placeholder="Pesquisar" class="field-input focus:border-primary focus:ring-primary/50"
+                        minlength="2" autocomplete="off" data-sugestoes="estudios" title="Escreve pelo menos 2 letras">
                 </form>
                 @if ($ehAdmin)
-                    <a href="{{ route('estudios.create') }}" class="btn-primary h-10 py-0">
-                        <i data-lucide="plus" class="h-4 w-4"></i> Novo Estúdio
+                    <a href="{{ route('estudios.create') }}" class="btn-primary h-10 shrink-0 py-0">
+                        <i data-lucide="plus" class="h-4 w-4"></i> Novo estúdio
                     </a>
                 @endif
             </div>
         </div>
 
-        @if (request('search') && strlen(trim(request('search'))) >= 3)
+        @if (request('search') && mb_strlen(trim(request('search'))) >= 2)
             <p class="flex items-center gap-2 text-sm text-muted-foreground">
                 Resultados para <strong class="text-foreground">"{{ request('search') }}"</strong>
                 <a href="{{ route('estudios.index') }}" class="link-muted">

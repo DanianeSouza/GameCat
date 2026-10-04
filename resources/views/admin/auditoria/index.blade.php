@@ -17,7 +17,7 @@
 
     <div class="space-y-6">
         <div>
-            <h1 class="page-title text-3xl md:text-3xl">Registo de <span class="text-cyan">Auditoria</span></h1>
+            <h1 class="page-title">Registo de <span class="texto-destaque">auditoria</span></h1>
             <p class="page-subtitle">Histórico completo de ações administrativas e de moderação.</p>
         </div>
 

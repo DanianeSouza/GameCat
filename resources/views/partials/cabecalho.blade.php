@@ -34,7 +34,7 @@
                 class="cabecalho__pesquisa xl:w-56">
                 <i data-lucide="search" class="h-4 w-4 shrink-0"></i>
                 <span class="cabecalho__pesquisa-texto">
-                    <span class="flex-1 text-left">Pesquisar…</span>
+                    <span class="flex-1 text-left">Pesquisar</span>
                     <kbd class="tecla">Ctrl K</kbd>
                 </span>
             </button>

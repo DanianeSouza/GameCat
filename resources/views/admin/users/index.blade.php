@@ -12,9 +12,9 @@
     @endphp
 
     <div class="space-y-6">
-        <div class="page-header">
+        <div class="page-header page-header--compacto">
             <div>
-                <h1 class="page-title text-3xl md:text-3xl">Gestão de <span class="text-primary">Utilizadores</span></h1>
+                <h1 class="page-title">Gestão de <span class="texto-destaque">utilizadores</span></h1>
                 <p class="page-subtitle">Administra contas, altera privilégios e exporta os dados.</p>
             </div>
 

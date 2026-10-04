@@ -3,55 +3,112 @@
 @section('title', 'Início')
 
 @section('content')
-    {{-- Ritmo: cabeçalho e montra juntos; as secções abaixo com mais ar --}}
-    <div class="space-y-14">
-        {{-- Cabeçalho: título da página e números do catálogo --}}
-        <header class="page-header gap-6 md:min-h-[16rem]">
-            {{-- Tornado de linhas e pontos (Originkit Tornado): o catálogo inteiro num redemoinho --}}
-            @include('partials.animacao', [
-                'nome' => 'tornado',
-                'classes' => 'absolute inset-y-0 right-0 hidden w-3/5 opacity-60 md:block [mask-image:linear-gradient(to_left,black_45%,transparent)]',
-                'props' => [
-                    'background' => 'transparent',
-                    'topRadius' => 260, 'waistRadius' => 40, 'waistPosition' => 50, 'bottomRadius' => 620,
-                    'twist' => 2.4, 'zoom' => 72, 'speed' => 6,
-                    'lineOptions' => ['count' => 70, 'color' => '#4d8dff', 'glow' => 7],
-                    'dots' => true,
-                    'dotOptions' => ['count' => 600, 'size' => 16, 'color' => '#ff3ec9', 'glow' => 7, 'flicker' => 9],
-                    'comets' => true,
-                    'cometOptions' => ['count' => 3, 'speed' => 5, 'color' => '#ffd54f', 'glow' => 6, 'tail' => 12, 'delay' => 10, 'collide' => 5],
-                    'repel' => false,
-                ],
-            ])
+    @php
+        $utilizador = auth()->user();
+        // Mosaicos do "Para onde vamos?": cada um leva a uma parte do site e tem a
+        // sua animação (as mesmas cenas dos cabeçalhos dessas páginas)
+        $mosaicos = [
+            ['rota' => route('jogos.index'), 'titulo' => 'Catálogo de jogos', 'texto' => 'Pesquisa, filtra e compara '.$totalJogos.' jogos.',
+                'animacao' => 'arcade', 'icone' => 'gamepad-2', 'classes' => 'sm:col-span-2 lg:row-span-2', 'grande' => true],
+            ['rota' => route('plataformas.index'), 'titulo' => 'Plataformas', 'texto' => 'Mobile, PC e consolas.',
+                'animacao' => 'orbitas', 'icone' => 'layers', 'classes' => 'sm:col-span-2'],
+            ['rota' => route('estudios.index'), 'titulo' => 'Estúdios', 'texto' => $totalEstudios.' criadores para seguir.',
+                'animacao' => 'constelacao', 'icone' => 'building', 'classes' => ''],
+            ['rota' => route('editoras.index'), 'titulo' => 'Editoras', 'texto' => 'Quem publica os jogos.',
+                'animacao' => 'hiperespaco', 'icone' => 'briefcase', 'classes' => ''],
+            ['rota' => route('descanso'), 'titulo' => 'Zona de descanso', 'texto' => 'Mini jogos, rankings e um gato a dormir.',
+                'animacao' => 'sono', 'icone' => 'coffee', 'classes' => 'sm:col-span-2'],
+            $utilizador
+                ? ['rota' => route('estatisticas'), 'titulo' => 'Estatísticas', 'texto' => 'O catálogo em números.',
+                    'animacao' => 'grafico', 'icone' => 'chart-column', 'classes' => '']
+                : ['rota' => route('register'), 'titulo' => 'Criar conta', 'texto' => 'Reviews, favoritos e rankings.',
+                    'animacao' => 'grafico', 'icone' => 'user-plus', 'classes' => ''],
+            $utilizador
+                ? ['rota' => route('dashboard'), 'titulo' => 'O meu painel', 'texto' => 'Favoritos, reviews e conquistas.',
+                    'animacao' => 'lago', 'icone' => 'layout-dashboard', 'classes' => '']
+                : ['rota' => route('login'), 'titulo' => 'Entrar', 'texto' => 'Já tens conta? Bem-vindo de volta.',
+                    'animacao' => 'lago', 'icone' => 'log-in', 'classes' => ''],
+        ];
+    @endphp
 
-            <div class="relative z-10">
-                <h1 class="text-4xl font-bold tracking-tight text-balance text-foreground md:text-5xl">
-                    O teu catálogo de <span class="texto-destaque">jogos</span>
-                </h1>
-                <p class="mt-3 max-w-xl text-pretty text-muted-foreground md:text-lg">
-                    Mobile, PC e consolas num só sítio. Descobre jogos, compara-os e lê o que a comunidade pensa de cada um.
-                </p>
-            </div>
-            <dl class="relative z-10 flex gap-8 border-l border-border pl-6">
-                @foreach ([
-                    ['rotulo' => 'Jogos', 'valor' => $totalJogos, 'cor' => 'text-foreground'],
-                    ['rotulo' => 'Estúdios', 'valor' => $totalEstudios, 'cor' => 'text-foreground'],
-                    ['rotulo' => 'Reviews', 'valor' => $totalReviews, 'cor' => 'text-foreground'],
-                ] as $numero)
-                    <div>
-                        <dt class="text-sm font-medium text-muted-foreground">{{ $numero['rotulo'] }}</dt>
-                        <dd class="mt-1 font-pixel text-3xl font-semibold tabular-nums {{ $numero['cor'] }}" data-contar="{{ $numero['valor'] }}">{{ $numero['valor'] }}</dd>
+    {{-- Ritmo: o herói e o "para onde vamos" juntos; as secções abaixo com mais ar --}}
+    <div class="space-y-14">
+        {{-- Herói: o gato do GameCat corre numa pista de 8 bits e apanha moedas
+             (resources/js/cenas/desfile.js). É a página mais animada do site --}}
+        <header class="heroi relative isolate overflow-hidden rounded-3xl border border-border bg-card-solid">
+            @include('partials.animacao', [
+                'nome' => 'desfile',
+                'classes' => 'absolute inset-0 [mask-image:linear-gradient(to_left,black_50%,rgb(0_0_0/0.12)_85%)]',
+            ])
+            <div class="relative z-10 flex min-h-[30rem] flex-col justify-between gap-10 p-6 pb-24 md:min-h-[34rem] md:p-12">
+                <div class="max-w-2xl">
+                    <p class="heroi__selo"><span aria-hidden="true"></span> Mobile · PC · Consolas</p>
+                    <h1 class="mt-5 font-display text-5xl leading-[0.95] font-bold tracking-tight text-balance text-foreground md:text-7xl">
+                        O teu catálogo de <span class="texto-destaque">jogos</span>
+                    </h1>
+                    <p class="mt-5 max-w-xl text-pretty text-muted-foreground md:text-lg">
+                        Descobre jogos, compara-os, lê o que a comunidade pensa e, quando precisares de uma pausa, joga um minuto na zona de descanso.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a href="{{ route('jogos.index') }}" class="btn-primary">
+                            <i data-lucide="gamepad-2" class="h-4 w-4"></i> Explorar o catálogo
+                        </a>
+                        <a href="{{ route('descanso') }}" class="btn-secondary">
+                            <i data-lucide="coffee" class="h-4 w-4"></i> Zona de descanso
+                        </a>
+                        @guest
+                            <a href="{{ route('register') }}" class="btn-ghost">Criar conta</a>
+                        @endguest
                     </div>
-                @endforeach
-            </dl>
+                </div>
+
+                <dl class="heroi__numeros">
+                    @foreach ([
+                        ['rotulo' => 'Jogos', 'valor' => $totalJogos],
+                        ['rotulo' => 'Estúdios', 'valor' => $totalEstudios],
+                        ['rotulo' => 'Editoras', 'valor' => $totalEditoras],
+                        ['rotulo' => 'Reviews', 'valor' => $totalReviews],
+                    ] as $numero)
+                        <div>
+                            <dt>{{ $numero['rotulo'] }}</dt>
+                            <dd class="font-pixel tabular-nums" data-contar="{{ $numero['valor'] }}">{{ $numero['valor'] }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </div>
         </header>
+
+        {{-- Para onde vamos? Um mosaico com todas as partes do site --}}
+        <section class="!mt-8 space-y-4" aria-labelledby="titulo-explorar">
+            <div class="flex items-end justify-between gap-4">
+                <h2 id="titulo-explorar" class="section-title">Para onde vamos?</h2>
+                <button type="button" data-gaveta-abrir aria-controls="gaveta" aria-haspopup="dialog" aria-expanded="false"
+                    class="text-sm font-semibold text-primary hover:text-primary/80">Ver o menu completo</button>
+            </div>
+            <div class="mosaico-inicio">
+                @foreach ($mosaicos as $mosaico)
+                    <a href="{{ $mosaico['rota'] }}" @class(['mosaico-inicio__item group', $mosaico['classes'], 'is-grande' => $mosaico['grande'] ?? false])>
+                        @include('partials.animacao', ['nome' => $mosaico['animacao'], 'classes' => 'absolute inset-0'])
+                        <span class="mosaico-inicio__veu" aria-hidden="true"></span>
+                        <span class="relative z-10 mt-auto flex items-end justify-between gap-3">
+                            <span>
+                                <span class="mosaico-inicio__icone"><i data-lucide="{{ $mosaico['icone'] }}" class="h-4 w-4"></i></span>
+                                <span class="mt-3 block font-display text-xl font-bold text-foreground {{ ($mosaico['grande'] ?? false) ? 'md:text-3xl' : '' }}">{{ $mosaico['titulo'] }}</span>
+                                <span class="mt-1 block text-sm text-muted-foreground">{{ $mosaico['texto'] }}</span>
+                            </span>
+                            <i data-lucide="arrow-right" class="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary"></i>
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
 
         {{-- Montra: os jogos em destaque, com as imagens a ocupar o palco.
              Troca a cada 6 s (pausa com o rato), ver resources/js/movimento.js --}}
         @if ($emDestaque->isNotEmpty())
             @php $montra = $emDestaque->take(5); @endphp
             <section data-montra data-tempo="6000" tabindex="-1" aria-roledescription="carrossel" aria-label="Jogos em destaque"
-                class="montra !mt-5 relative isolate min-h-[26rem] overflow-hidden rounded-2xl border border-border bg-card-solid md:min-h-[32rem]">
+                class="montra relative isolate min-h-[26rem] overflow-hidden rounded-2xl border border-border bg-card-solid md:min-h-[32rem]">
                 @foreach ($montra as $jogo)
                     <article @class(['montra__slide absolute inset-0', 'is-ativa' => $loop->first]) data-jogo-id="{{ $jogo->id }}"
                         aria-roledescription="slide" aria-label="{{ $loop->iteration }} de {{ $montra->count() }}: {{ $jogo->nome }}">

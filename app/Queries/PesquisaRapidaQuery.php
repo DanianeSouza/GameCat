@@ -81,4 +81,60 @@ class PesquisaRapidaQuery
             'url' => route('jogos.show', $jogo->id),
         ];
     }
+
+    /**
+     * Sugestões enquanto se escreve nas caixas de pesquisa das listas
+     * (catálogo, estúdios, editoras): a partir de MIN_LETRAS, até 6 nomes,
+     * os que começam pelo texto primeiro.
+     *
+     * @return list<array{nome: string, detalhe: string, url: string, capa: ?string}>
+     */
+    public function sugerir(string $tipo, string $texto): array
+    {
+        $texto = trim($texto);
+        if (mb_strlen($texto) < self::MIN_LETRAS) {
+            return [];
+        }
+        $primeiroOsQueComecam = fn ($coluna) => ["case when {$coluna} like ? escape '!' then 0 else 1 end", [Pesquisa::escapar($texto) . '%']];
+
+        if ($tipo === 'estudios') {
+            $consulta = DB::table('estudios')->select('estudios.id', 'estudios.nome', 'estudios.logo')
+                ->selectSub(fn ($sub) => $sub->from('jogos')->selectRaw('count(*)')->whereColumn('jogos.estudio_id', 'estudios.id'), 'jogos_count');
+            Pesquisa::contem($consulta, 'estudios.nome', $texto);
+
+            return $consulta->orderByRaw(...$primeiroOsQueComecam('estudios.nome'))->orderBy('estudios.nome')->limit(self::MAX_JOGOS)->get()
+                ->map(fn ($estudio) => [
+                    'nome' => $estudio->nome,
+                    'detalhe' => $estudio->jogos_count . ' ' . ($estudio->jogos_count == 1 ? 'jogo' : 'jogos'),
+                    'url' => route('jogos.porEstudio', $estudio->id),
+                    'capa' => $estudio->logo ? Imagens::urlMiniatura($estudio->logo) : null,
+                ])->all();
+        }
+
+        if ($tipo === 'editoras') {
+            $consulta = DB::table('editoras')->leftJoin('jogo_editora', 'jogo_editora.editora_id', 'editoras.id')
+                ->groupBy('editoras.id', 'editoras.nome')
+                ->select('editoras.id', 'editoras.nome', DB::raw('count(jogo_editora.jogo_id) as jogos_count'));
+            Pesquisa::contem($consulta, 'editoras.nome', $texto);
+
+            return $consulta->orderByRaw(...$primeiroOsQueComecam('editoras.nome'))->orderBy('editoras.nome')->limit(self::MAX_JOGOS)->get()
+                ->map(fn ($editora) => [
+                    'nome' => $editora->nome,
+                    'detalhe' => $editora->jogos_count . ' ' . ($editora->jogos_count == 1 ? 'jogo' : 'jogos'),
+                    'url' => route('editoras.show', $editora->id),
+                    'capa' => null,
+                ])->all();
+        }
+
+        $consulta = $this->consultaJogos();
+        Pesquisa::contem($consulta, 'jogos.nome', $texto);
+
+        return $consulta->orderByRaw(...$primeiroOsQueComecam('jogos.nome'))->orderBy('jogos.nome')->limit(self::MAX_JOGOS)->get()
+            ->map(fn ($jogo) => [
+                'nome' => $jogo->nome,
+                'detalhe' => $jogo->estudio_nome . ' · ' . Carbon::parse($jogo->data_lancamento)->year,
+                'url' => route('jogos.show', $jogo->id),
+                'capa' => $jogo->capa ? Imagens::urlMiniatura($jogo->capa) : null,
+            ])->all();
+    }
 }

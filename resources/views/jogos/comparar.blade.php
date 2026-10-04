@@ -8,9 +8,9 @@
             <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i> Voltar ao Catálogo
         </a>
 
-        <div class="page-header">
+        <div class="page-header page-header--compacto">
             <div>
-                <h1 class="page-title text-3xl md:text-3xl">Comparar <span class="text-cyan">Jogos</span></h1>
+                <h1 class="page-title">Comparar <span class="texto-destaque">jogos</span></h1>
                 <p class="page-subtitle">Comparação lado a lado dos jogos selecionados (até 4).</p>
             </div>
         </div>

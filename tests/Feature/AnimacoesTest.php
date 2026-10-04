@@ -35,7 +35,7 @@ class AnimacoesTest extends TestCase
 
     public function test_cada_pagina_tem_a_sua_animacao(): void
     {
-        $this->get(route('home'))->assertSee('data-animacao="tornado"', false);
+        $this->get(route('home'))->assertSee('data-animacao="desfile"', false);
         $this->get(route('jogos.index'))->assertSee('data-animacao="arcade"', false);
         $this->get(route('plataformas.index'))->assertSee('data-animacao="orbitas"', false);
         $this->actingAs(User::factory()->create())->get(route('estatisticas'))->assertSee('data-animacao="grafico"', false);
@@ -89,8 +89,8 @@ class AnimacoesTest extends TestCase
 
     public function test_opcoes_da_animacao_sao_json_valido(): void
     {
-        $html = $this->get(route('home'))->getContent();
-        preg_match('/data-animacao="tornado" data-props="([^"]*)"/', $html, $m);
+        $html = $this->get(route('estudios.index'))->getContent();
+        preg_match('/data-animacao="globo" data-props="([^"]*)"/', $html, $m);
 
         $props = json_decode(html_entity_decode($m[1] ?? ''), true);
         $this->assertIsArray($props);
