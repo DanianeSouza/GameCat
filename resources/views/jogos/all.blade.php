@@ -166,7 +166,7 @@
         {{-- Montra de capas. O botão "Comparar" (só com sessão) fica no canto de cada capa;
              o h2 escondido mantém a ordem dos títulos (h1 → h2 → h3 dos cartões) --}}
         <h2 class="sr-only">Jogos</h2>
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-lista-continua="jogos">
             @forelse ($jogos as $jogo)
                 <div class="group/comparar relative">
                     @include('partials.cartao-capa', ['jogo' => $jogo, 'i' => $loop->index % 4, 'classes' => 'h-full', 'detalhado' => true, 'prioridade' => $loop->index < 4])
@@ -188,8 +188,8 @@
             @endforelse
         </div>
 
-        <div class="flex justify-center">
-            {{ $jogos->links('pagination::catalogo') }}
+        <div>
+            {{ $jogos->links('pagination::continuo') }}
         </div>
     </div>
 
@@ -206,4 +206,26 @@
             </button>
         </div>
     @endauth
+@endsection
+
+{{-- Atalhos na gaveta ("Nesta página"), nas navegações gaveta e rail --}}
+@section('nesta-pagina')
+    @php
+        $filtrosNaGaveta = request()->only('genero', 'familia', 'plataforma', 'pegi', 'estudio_id', 'editora', 'loja', 'search');
+    @endphp
+    <p class="mb-2 px-1 text-xs text-muted-foreground">Filtrar por género</p>
+    <ul class="mb-3 flex flex-wrap gap-1.5">
+        @foreach (collect($generos)->take(12) as $generoAtalho)
+            <li>
+                <a href="{{ route('jogos.index', [...request()->except('page', 'genero'), 'genero' => $generoAtalho]) }}"
+                    @class(['chip hover:border-primary/50 hover:text-foreground', 'border-primary/60 text-foreground' => request('genero') === $generoAtalho])
+                    @if (request('genero') === $generoAtalho) aria-current="true" @endif>{{ $generoAtalho }}</a>
+            </li>
+        @endforeach
+    </ul>
+    @if (array_filter($filtrosNaGaveta))
+        <a href="{{ route('jogos.index') }}" class="link-muted mb-1 px-1">
+            <i data-lucide="x" class="h-3.5 w-3.5"></i> Limpar filtros e pesquisa
+        </a>
+    @endif
 @endsection

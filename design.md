@@ -89,3 +89,24 @@ Partials em `resources/views/partials/`: `animacao`, `avatar`, `botao-som`, `pla
   `data-submeter-ao-mudar`) tratados nos módulos JS.
 - Sem números inventados: estatísticas vêm sempre da base de dados.
 - Testar sempre em 375 px (telemóvel) e 1440 px (desktop).
+
+## Navegação (em comparação)
+
+Três formas, escolhidas em `config/interface.php` (`GAMECAT_NAVEGACAO`) ou com
+`?navegacao=lateral|gaveta|rail` em qualquer endereço (fica na sessão):
+
+- **lateral**: a barra lateral original (por omissão).
+- **gaveta**: cabeçalho completo em cima; ao fazer scroll aparece a pílula
+  (Menu, pesquisa, topo) que abre a gaveta (`<dialog>`): pesquisa em jogos,
+  estúdios ou editoras, "Nesta página" (títulos `h2[id]` e separadores),
+  menu completo, vistos recentemente e conta. Pode ficar fixa ao lado.
+- **rail**: barra de ícones que abre ao passar o rato, com a mesma gaveta.
+
+Os links vêm todos de `App\Support\Navegacao`.
+
+## Listas contínuas
+
+Catálogo, estúdios, editoras e jogos por editora/plataforma usam
+`->links('pagination::continuo')` + `data-lista-continua` na grelha: "Mostrar
+mais" acrescenta a página seguinte (carrega sozinho 2 vezes). Sem JavaScript
+ficam os números.

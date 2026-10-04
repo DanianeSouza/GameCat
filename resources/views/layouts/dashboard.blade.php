@@ -23,13 +23,17 @@
             }
         } catch (e) {}
         setTimeout(() => window.__movimentoPronto || document.documentElement.classList.remove('movimento-ativo'), 3000);
+        // Gaveta fixada ao lado (navegação "gaveta"): já aberta, sem saltos ao carregar
+        try {
+            if (localStorage.getItem('gamecat:gaveta-fixa') === '1') document.documentElement.classList.add('gaveta-fixa');
+        } catch (e) {}
     </script>
     {{-- Necessário para os componentes React (animações) em modo npm run dev --}}
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body>
+<body data-navegacao="{{ $navegacao }}">
     @include('partials.fundo-site')
 
     @include('partials.carregamento')
@@ -39,6 +43,9 @@
         Saltar para o conteúdo
     </a>
 
+    {{-- Três formas de navegação (config/interface.php): lateral (original),
+         gaveta (cabeçalho + gaveta) e rail (barra de ícones + gaveta) --}}
+    @if ($navegacao === 'lateral')
     <div class="flex min-h-dvh">
         {{-- Barra lateral (desktop) --}}
         <aside class="sticky top-0 z-10 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-background lg:flex">
@@ -94,6 +101,15 @@
             </div>
 
             @include('partials.barra-topo')
+    @else
+    <div class="flex min-h-dvh">
+        @if ($navegacao === 'rail')
+            @include('partials.rail')
+        @endif
+
+        <div class="relative flex min-w-0 flex-1 flex-col">
+            @include('partials.cabecalho', ['variante' => $navegacao])
+    @endif
 
             <main id="conteudo" class="relative flex-1 p-4 md:p-8 lg:p-10">
                 <div class="relative mx-auto max-w-7xl">
@@ -106,6 +122,11 @@
             @include('partials.rodape')
         </div>
     </div>
+
+    @if ($navegacao !== 'lateral')
+        @include('partials.pilula', ['variante' => $navegacao])
+        @include('partials.gaveta', ['variante' => $navegacao])
+    @endif
 
     @include('partials.pesquisa-rapida')
 

@@ -12,6 +12,7 @@
  * - Entradas ao fazer scroll, imagens com fade e a montra (ver movimento.js).
  * - Pesquisa rápida com Ctrl+K (ver pesquisa.js).
  * - Números a contar, favorito e estrelas animados (ver interacoes.js).
+ * - Navegação gaveta/rail (ver navegacao.js) e listas contínuas (ver lista-continua.js).
  */
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/bricolage-grotesque';
@@ -26,6 +27,9 @@ import { iniciarRankings } from './ranking.js';
 import { iniciarGraficoReviews } from './grafico-reviews.js';
 import { iniciarBotoesSom } from './cenas/som.js';
 import { iniciarInteracoes } from './interacoes.js';
+import { iniciarNavegacao } from './navegacao.js';
+import { iniciarListasContinuas } from './lista-continua.js';
+import { prepararImagensSuaves } from './movimento.js';
 
 import {
     createIcons,
@@ -127,6 +131,7 @@ import {
     Flower2,
     Volume2,
     VolumeX,
+    Pin,
 } from 'lucide';
 
 const icones = {
@@ -228,6 +233,7 @@ const icones = {
     Flower2,
     Volume2,
     VolumeX,
+    Pin,
 };
 
 function desenharIcones() {
@@ -389,24 +395,29 @@ function iniciarMenusSuspensos() {
  */
 function iniciarComparador() {
     const barra = document.querySelector('[data-barra-comparar]');
-    const caixas = [...document.querySelectorAll('input[data-comparar]')];
-    if (!barra || !caixas.length) return;
+    if (!barra) return;
 
     const MAXIMO = 4;
     const total = barra.querySelector('[data-total-comparar]');
+    // Lidas sempre de novo: a lista contínua acrescenta cartões depois de carregar
+    const caixas = () => [...document.querySelectorAll('input[data-comparar]')];
 
     const atualizar = () => {
-        const escolhidas = caixas.filter((caixa) => caixa.checked).length;
+        const todas = caixas();
+        const escolhidas = todas.filter((caixa) => caixa.checked).length;
         total.textContent = escolhidas;
         barra.classList.toggle('is-visivel', escolhidas > 0);
         barra.toggleAttribute('inert', escolhidas === 0);
         // Chegou ao máximo: as restantes ficam desativadas
-        caixas.forEach((caixa) => (caixa.disabled = !caixa.checked && escolhidas >= MAXIMO));
+        todas.forEach((caixa) => (caixa.disabled = !caixa.checked && escolhidas >= MAXIMO));
     };
 
-    caixas.forEach((caixa) => caixa.addEventListener('change', atualizar));
+    document.addEventListener('change', (evento) => {
+        if (evento.target.matches?.('input[data-comparar]')) atualizar();
+    });
+    document.addEventListener('gamecat:conteudo', atualizar);
     barra.querySelector('[data-limpar-comparar]')?.addEventListener('click', () => {
-        caixas.forEach((caixa) => (caixa.checked = false));
+        caixas().forEach((caixa) => (caixa.checked = false));
         atualizar();
     });
     atualizar(); // o browser pode ter mantido caixas marcadas ao voltar atrás
@@ -468,4 +479,12 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarSubmeterAoMudar();
     iniciarAnimacoes();
     iniciarCarregamento();
+    iniciarNavegacao();
+    iniciarListasContinuas();
+});
+
+// Conteúdo acrescentado depois de carregar (ex.: "Mostrar mais" nas listas)
+document.addEventListener('gamecat:conteudo', (evento) => {
+    desenharIcones();
+    prepararImagensSuaves(evento.detail?.elementos);
 });

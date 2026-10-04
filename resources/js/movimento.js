@@ -42,8 +42,12 @@ function iniciarRevelar() {
     });
 }
 
-function iniciarImagensSuaves() {
-    document.querySelectorAll('img.img-suave').forEach((imagem) => {
+/** Imagens com fade ao carregar; elementos = só dentro destes (conteúdo novo). */
+export function prepararImagensSuaves(elementos = null) {
+    const imagens = elementos
+        ? elementos.flatMap((elemento) => [...(elemento.matches?.('img.img-suave') ? [elemento] : []), ...elemento.querySelectorAll('img.img-suave')])
+        : document.querySelectorAll('img.img-suave');
+    imagens.forEach((imagem) => {
         const mostrar = () => imagem.classList.add('is-carregada');
         if (imagem.complete) {
             mostrar();
@@ -179,7 +183,7 @@ export function iniciarMovimento() {
     window.__movimentoPronto = true;
     document.documentElement.classList.add('movimento-ativo');
     iniciarRevelar();
-    iniciarImagensSuaves();
+    prepararImagensSuaves();
     document.querySelectorAll('[data-montra]').forEach(iniciarMontra);
     iniciarTransicaoCapas();
 }

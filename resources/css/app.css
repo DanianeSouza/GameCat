@@ -1778,3 +1778,445 @@ img.img-suave.is-erro {
     margin-inline: auto;
     image-rendering: pixelated;
 }
+
+/* ------------------------------------------------------------------
+ * Navegação "gaveta" e "rail" (config/interface.php)
+ * Dentro de @layer components para as classes utilitárias (lg:hidden...)
+ * continuarem a ganhar.
+ * ------------------------------------------------------------------ */
+@layer components {
+    .botao-icone {
+        @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground;
+    }
+
+    /* ---------- Cabeçalho ---------- */
+    .cabecalho {
+        position: relative;
+        z-index: 30;
+        border-bottom: 1px solid var(--color-border);
+        background: var(--color-background);
+        padding-inline: 1rem;
+    }
+
+    .cabecalho__linha {
+        @apply mx-auto flex h-16 max-w-7xl items-center gap-3 lg:h-[4.5rem] lg:gap-6;
+    }
+
+    .cabecalho__nav {
+        @apply hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex;
+    }
+
+    .cabecalho__link {
+        @apply relative rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground;
+    }
+
+    /* Página atual: o mesmo píxel azul da barra lateral, agora por baixo */
+    .cabecalho__link.is-active {
+        @apply text-foreground;
+    }
+
+    .cabecalho__link.is-active::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -0.15rem;
+        width: 6px;
+        height: 6px;
+        translate: -50% 0;
+        background: var(--color-primary);
+    }
+
+    .cabecalho__pesquisa {
+        @apply flex h-9 w-9 items-center justify-center gap-3 rounded-xl border border-border bg-secondary/40 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground;
+    }
+
+    .cabecalho__pesquisa-texto {
+        display: none;
+        flex: 1;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    /* Rail: a pesquisa já é larga a partir do portátil; gaveta: a partir de 1280px
+       (até lá o centro é dos links) */
+    .cabecalho--rail .cabecalho__pesquisa {
+        @apply lg:justify-start lg:px-3;
+    }
+
+    .cabecalho--rail .cabecalho__pesquisa-texto {
+        @apply lg:flex;
+    }
+
+    .cabecalho:not(.cabecalho--rail) .cabecalho__pesquisa {
+        @apply xl:justify-start xl:px-3;
+    }
+
+    .cabecalho:not(.cabecalho--rail) .cabecalho__pesquisa-texto {
+        @apply xl:flex;
+    }
+
+    @media (min-width: 48rem) {
+        .cabecalho {
+            padding-inline: 2rem;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .cabecalho {
+            padding-inline: 2.5rem;
+        }
+    }
+
+    /* ---------- Pílula que acompanha o scroll ---------- */
+    .pilula {
+        position: fixed;
+        z-index: 45;
+        left: 50%;
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        display: flex;
+        align-items: center;
+        gap: 0.125rem;
+        padding: 0.3rem;
+        border: 1px solid var(--color-border);
+        border-radius: 0.9rem;
+        background: var(--color-card-solid);
+        box-shadow: 0 10px 30px -10px rgb(2 4 14 / 0.8);
+        translate: -50% 1rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: translate 0.25s var(--ease-out-soft), opacity 0.2s ease;
+    }
+
+    .pilula.is-visivel {
+        translate: -50% 0;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    @media (min-width: 64rem) {
+        /* No computador, o botão de menu fica "ao lado", no canto de cima */
+        .pilula {
+            left: 1rem;
+            top: 1rem;
+            bottom: auto;
+            translate: 0 -0.75rem;
+        }
+
+        .pilula.is-visivel {
+            translate: 0 0;
+        }
+    }
+
+    .pilula__botao {
+        @apply inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-[0.65rem] px-2.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground;
+    }
+
+    .pilula__botao--menu {
+        @apply bg-primary pr-3.5 text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground;
+    }
+
+    .pilula__divisor {
+        width: 1px;
+        height: 1.5rem;
+        margin-inline: 0.25rem;
+        background: var(--color-border);
+    }
+
+    /* ---------- Gaveta ---------- */
+    .gaveta {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 60;
+        margin: 0;
+        width: min(22rem, 100vw - 2.5rem);
+        max-width: none;
+        height: 100dvh;
+        max-height: none;
+        padding: 0;
+        border: 0;
+        border-right: 1px solid var(--color-border);
+        background: var(--color-background);
+        color: var(--color-foreground);
+        flex-direction: column;
+        translate: -100% 0;
+        transition: translate 0.3s var(--ease-out-soft), display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+    }
+
+    .gaveta[open] {
+        display: flex;
+        translate: 0 0;
+    }
+
+    @starting-style {
+        .gaveta[open] {
+            translate: -100% 0;
+        }
+    }
+
+    .gaveta::backdrop {
+        background: rgb(3 6 18 / 0);
+        transition: background 0.3s ease, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+    }
+
+    .gaveta[open]::backdrop {
+        background: rgb(3 6 18 / 0.65);
+    }
+
+    @starting-style {
+        .gaveta[open]::backdrop {
+            background: rgb(3 6 18 / 0);
+        }
+    }
+
+    .gaveta__topo {
+        @apply flex h-16 shrink-0 items-center gap-3 border-b border-border px-4;
+    }
+
+    .gaveta__corpo {
+        @apply flex-1 space-y-7 overflow-y-auto overscroll-contain px-4 py-5;
+    }
+
+    .gaveta__fundo {
+        @apply shrink-0 border-t border-border px-4 py-4;
+    }
+
+    .gaveta__seccao {
+        @apply mb-2 px-1 text-sm font-semibold text-muted-foreground/80;
+    }
+
+    .gaveta__alvos {
+        @apply flex gap-1 rounded-xl border border-border p-1;
+    }
+
+    .gaveta__alvo {
+        @apply flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground;
+    }
+
+    .gaveta__alvo[aria-pressed='true'] {
+        @apply bg-secondary text-foreground;
+    }
+
+    .gaveta__lista {
+        @apply flex flex-col gap-0.5;
+    }
+
+    .gaveta__lista a,
+    .gaveta__lista button {
+        @apply flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground;
+    }
+
+    .gaveta__lista svg {
+        @apply h-4 w-4 shrink-0;
+    }
+
+    .gaveta__vistos {
+        @apply grid grid-cols-3 gap-2;
+    }
+
+    .gaveta__vistos a {
+        @apply block overflow-hidden rounded-lg border border-border bg-card-solid transition-colors hover:border-primary/50;
+    }
+
+    .gaveta__vistos img,
+    .gaveta__vistos .gaveta__visto-vazio {
+        @apply aspect-[3/4] w-full object-cover;
+    }
+
+    .gaveta__vistos span {
+        @apply block truncate px-1.5 py-1 text-[11px] font-semibold text-muted-foreground;
+    }
+
+    /* Gaveta fixada como barra lateral (computador, variante gaveta) */
+    @media (min-width: 64rem) {
+        .gaveta-fixa body[data-navegacao='gaveta'] {
+            padding-left: 20rem;
+        }
+
+        .gaveta-fixa body[data-navegacao='gaveta'] .gaveta {
+            width: 20rem;
+            z-index: 35;
+            transition: none;
+        }
+
+        .gaveta-fixa body[data-navegacao='gaveta'] .pilula {
+            display: none;
+        }
+
+        .gaveta-fixa [data-gaveta-fixar] {
+            @apply bg-secondary text-primary;
+        }
+
+        /* Com a gaveta fixa, o logótipo, o botão de menu e os links já estão ao lado:
+           o cabeçalho fica só com a pesquisa (larga) e a conta */
+        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho [data-gaveta-abrir],
+        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__marca,
+        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__nav {
+            display: none;
+        }
+
+        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__linha > .ml-auto {
+            flex: 1;
+        }
+
+        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__pesquisa {
+            width: 100%;
+            max-width: 28rem;
+            margin-right: auto;
+            justify-content: flex-start;
+            padding-inline: 0.75rem;
+        }
+
+        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__pesquisa-texto {
+            display: flex;
+        }
+    }
+
+    /* ---------- Barra de ícones (rail) ---------- */
+    .rail {
+        @apply sticky top-0 z-40 hidden h-dvh w-[4.5rem] shrink-0 lg:block;
+    }
+
+    .rail__painel {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 4.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0.75rem;
+        overflow: hidden;
+        border-right: 1px solid var(--color-border);
+        background: var(--color-background);
+        transition: width 0.22s var(--ease-out-soft), box-shadow 0.22s ease;
+    }
+
+    /* Abre ao passar o rato (com um pequeno atraso, para não abrir sem querer)
+       ou quando o teclado entra na barra */
+    .rail__painel:hover,
+    .rail__painel:focus-within {
+        width: 15.5rem;
+        box-shadow: 12px 0 40px -12px rgb(2 4 14 / 0.9);
+    }
+
+    .rail__painel:hover {
+        transition-delay: 0.12s;
+    }
+
+    .rail__topo {
+        @apply mb-3 flex h-12 items-center px-1.5;
+    }
+
+    .rail__item {
+        @apply relative flex h-11 w-full shrink-0 items-center gap-4 rounded-lg px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:bg-secondary/60 hover:text-foreground;
+    }
+
+    .rail__item svg {
+        @apply h-5 w-5 shrink-0;
+    }
+
+    .rail__item.is-active {
+        @apply bg-secondary text-foreground;
+    }
+
+    .rail__item.is-active::before {
+        content: '';
+        position: absolute;
+        left: -0.75rem;
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        translate: 0 -50%;
+        background: var(--color-primary);
+    }
+
+    .rail__item--admin.is-active::before {
+        background: var(--color-gold);
+    }
+
+    .rail__rotulo {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-width: 0;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+    }
+
+    .rail__painel:hover .rail__rotulo,
+    .rail__painel:focus-within .rail__rotulo {
+        opacity: 1;
+        transition-delay: 0.12s;
+    }
+
+    /* Número de denúncias: ponto no ícone com a barra fechada */
+    .rail__badge {
+        @apply absolute top-1.5 left-7 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white;
+    }
+
+    .rail__divisor {
+        @apply my-2 h-px w-full shrink-0 bg-border;
+    }
+
+    .rail__credito {
+        @apply mt-auto px-3 text-[11px] whitespace-nowrap text-muted-foreground;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pilula,
+    .gaveta,
+    .gaveta::backdrop,
+    .rail__painel,
+    .rail__rotulo {
+        transition: none !important;
+    }
+}
+
+/* ---------- Listas contínuas ("Mostrar mais", ver lista-continua.js) ---------- */
+@layer components {
+    .lista-continua {
+        @apply mx-auto flex w-full max-w-md flex-col items-center gap-4 pt-4 text-center;
+    }
+
+    .lista-continua__estado {
+        @apply flex w-full flex-col items-center gap-2 text-sm text-muted-foreground;
+    }
+
+    /* Barra de progresso em "píxeis" (degraus de 4px) */
+    .lista-continua__barra {
+        @apply block h-1.5 w-40 overflow-hidden bg-secondary;
+    }
+
+    .lista-continua__barra > span {
+        display: block;
+        height: 100%;
+        background: var(--color-primary);
+        transition: width 0.4s steps(8);
+    }
+
+    .lista-continua__mais {
+        @apply min-w-48;
+    }
+
+    .lista-continua__mais.is-a-carregar {
+        @apply pointer-events-none opacity-70;
+    }
+
+    .lista-continua__mais.is-a-carregar svg {
+        animation: lista-girar 0.8s steps(8) infinite;
+    }
+}
+
+@keyframes lista-girar {
+    to {
+        rotate: 1turn;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lista-continua__mais.is-a-carregar svg,
+    .lista-continua__barra > span {
+        animation: none;
+        transition: none;
+    }
+}

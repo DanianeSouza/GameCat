@@ -19,7 +19,7 @@ class EstudiosQuery
      * Lista paginada (12 por página: 3-4 linhas de cartões) com o número
      * de jogos de cada estúdio e pesquisa pelo início do nome.
      */
-    public function listar(?string $pesquisa, int $porPagina = 12): LengthAwarePaginator
+    public function listar(?string $pesquisa, int $porPagina = 18): LengthAwarePaginator
     {
         $consulta = $this->comContagemDeJogos()->addSelect('estudios.localizacao')->groupBy('estudios.localizacao');
 

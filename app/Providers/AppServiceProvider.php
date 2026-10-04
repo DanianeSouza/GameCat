@@ -37,10 +37,22 @@ class AppServiceProvider extends ServiceProvider
         // Número de reviews denunciadas, mostrado como badge no menu de
         // admins e moderadores. Vem por View Composer para a vista não
         // fazer consultas à base de dados (ver DenunciasQuery).
-        View::composer('partials.nav', function ($view) {
+        // once(): o menu aparece em mais do que um sítio, a consulta só corre uma vez
+        View::composer(['partials.nav', 'partials.rail'], function ($view) {
             if (Auth::user()?->can('moderar')) {
-                $view->with('totalDenunciasPendentes', app(DenunciasQuery::class)->totalPendentes());
+                $view->with('totalDenunciasPendentes', once(fn () => app(DenunciasQuery::class)->totalPendentes()));
             }
+        });
+
+        // Forma da navegação (lateral, gaveta ou rail): config/interface.php,
+        // ou ?navegacao=... para pré-visualizar (fica na sessão)
+        View::composer('layouts.dashboard', function ($view) {
+            $view->with('navegacao', \App\Support\Navegacao::variante());
+        });
+
+        // Gaveta: as últimas pesquisas de quem tem sessão (as mesmas do catálogo)
+        View::composer('partials.gaveta', function ($view) {
+            $view->with('pesquisasGaveta', Auth::id() ? array_slice(\App\Support\PesquisasRecentes::listar(Auth::id()), 0, 5) : []);
         });
 
         // Capas para o fundo decorativo dos cabeçalhos (partials/fundo-capas):

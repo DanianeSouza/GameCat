@@ -24,7 +24,7 @@
             </div>
         </header>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" data-lista-continua="editoras">
             @forelse ($editoras as $editora)
                 <a href="{{ route('editoras.show', $editora->id) }}"
                     class="cartao-jogo group flex flex-col overflow-hidden rounded-2xl border border-border bg-card-solid">
@@ -42,6 +42,6 @@
             @endforelse
         </div>
 
-        {{ $editoras->links('pagination::catalogo') }}
+        {{ $editoras->links('pagination::continuo') }}
     </div>
 @endsection

@@ -1,46 +1,15 @@
 {{--
-    Links de navegação, partilhados pela barra lateral (desktop) e pelo
-    menu mobile. $mobile = true usa alvos de toque maiores.
+    Links de navegação, partilhados pela barra lateral (desktop), pelo menu
+    mobile e pela gaveta. $mobile = true usa alvos de toque maiores.
 --}}
 @php
     $mobile = $mobile ?? false;
     $utilizador = auth()->user();
-    // Permissões vêm dos Gates (PermissoesServiceProvider)
-    $ehAdmin = $utilizador?->can('gerir-catalogo') ?? false;
-    $podeModerar = $utilizador?->can('moderar') ?? false;
     $tamanho = $mobile ? 'px-4 py-3.5 text-base' : '';
-
-    $catalogo = $utilizador
-        ? [
-            ['nome' => 'Dashboard', 'rota' => 'dashboard', 'ativo' => request()->routeIs('dashboard'), 'icone' => 'layout-dashboard'],
-            ['nome' => 'Jogos', 'rota' => 'jogos.index', 'ativo' => request()->routeIs('jogos.*'), 'icone' => 'gamepad-2'],
-            ['nome' => 'Plataformas', 'rota' => 'plataformas.index', 'ativo' => request()->routeIs('plataformas.*'), 'icone' => 'layers'],
-            ['nome' => 'Estúdios', 'rota' => 'estudios.index', 'ativo' => request()->routeIs('estudios.*'), 'icone' => 'building'],
-            ['nome' => 'Editoras', 'rota' => 'editoras.index', 'ativo' => request()->routeIs('editoras.*'), 'icone' => 'briefcase'],
-            ['nome' => 'Estatísticas', 'rota' => 'estatisticas', 'ativo' => request()->routeIs('estatisticas'), 'icone' => 'chart-column'],
-            ['nome' => 'Zona de descanso', 'rota' => 'descanso', 'ativo' => request()->routeIs('descanso'), 'icone' => 'coffee'],
-        ]
-        : [
-            ['nome' => 'Início', 'rota' => 'home', 'ativo' => request()->routeIs('home'), 'icone' => 'house'],
-            ['nome' => 'Jogos', 'rota' => 'jogos.index', 'ativo' => request()->routeIs('jogos.*'), 'icone' => 'gamepad-2'],
-            ['nome' => 'Plataformas', 'rota' => 'plataformas.index', 'ativo' => request()->routeIs('plataformas.*'), 'icone' => 'layers'],
-            ['nome' => 'Estúdios', 'rota' => 'estudios.index', 'ativo' => request()->routeIs('estudios.*'), 'icone' => 'building'],
-            ['nome' => 'Editoras', 'rota' => 'editoras.index', 'ativo' => request()->routeIs('editoras.*'), 'icone' => 'briefcase'],
-            // Estatísticas só para membros; os visitantes têm a zona de descanso (versão curta)
-            ['nome' => 'Zona de descanso', 'rota' => 'descanso', 'ativo' => request()->routeIs('descanso'), 'icone' => 'coffee'],
-        ];
-
-    $administracao = [];
-    if ($ehAdmin) {
-        $administracao[] = ['nome' => 'Utilizadores', 'rota' => 'admin.users.index', 'ativo' => request()->routeIs('admin.users.*'), 'icone' => 'users'];
-    }
-    if ($podeModerar) {
-        // $totalDenunciasPendentes vem do View Composer em AppServiceProvider
-        $administracao[] = ['nome' => 'Denúncias', 'rota' => 'admin.denuncias.index', 'ativo' => request()->routeIs('admin.denuncias.*'), 'icone' => 'shield-alert', 'badge' => $totalDenunciasPendentes ?? 0];
-    }
-    if ($ehAdmin) {
-        $administracao[] = ['nome' => 'Auditoria', 'rota' => 'admin.auditoria.index', 'ativo' => request()->routeIs('admin.auditoria.*'), 'icone' => 'file-code'];
-    }
+    // Lista de links num só sítio (App\Support\Navegacao); as permissões vêm dos Gates.
+    // $totalDenunciasPendentes vem do View Composer em AppServiceProvider
+    $catalogo = \App\Support\Navegacao::catalogo($utilizador);
+    $administracao = \App\Support\Navegacao::administracao($utilizador, $totalDenunciasPendentes ?? 0);
 @endphp
 
 <p class="nav-section text-muted-foreground">Catálogo</p>

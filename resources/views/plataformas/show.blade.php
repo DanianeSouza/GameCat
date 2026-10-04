@@ -41,7 +41,7 @@
         @endif
 
         <h2 class="sr-only">Jogos</h2>
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-lista-continua="jogos">
             @forelse ($jogos as $jogo)
                 @include('partials.cartao-capa', ['jogo' => $jogo, 'i' => $loop->index % 4, 'classes' => 'h-full'])
             @empty
@@ -52,6 +52,6 @@
             @endforelse
         </div>
 
-        {{ $jogos->links('pagination::catalogo') }}
+        {{ $jogos->links('pagination::continuo') }}
     </div>
 @endsection

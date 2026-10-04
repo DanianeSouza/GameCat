@@ -15,7 +15,9 @@
 
         {{-- Ficha do jogo: a capa ocupa o fundo; o texto fica à esquerda,
              sobre um gradiente para continuar legível --}}
+        {{-- data-visto: fica nos "vistos recentemente" da gaveta (navegacao.js) --}}
         <section @if ($jogo->cor) style="--cor: {{ $jogo->cor }}" @endif
+            data-visto="{{ json_encode(['id' => $jogo->id, 'nome' => $jogo->nome, 'url' => route('jogos.show', $jogo->id, false), 'capa' => $jogo->capa ? parse_url(\App\Support\Imagens::urlMiniatura($jogo->capa), PHP_URL_PATH) : null]) }}"
             class="ficha esqueleto relative isolate overflow-hidden rounded-2xl border border-border bg-card-solid">
             @if ($jogo->capa)
                 {{-- .vt-capa: a capa clicada na lista "voa" até aqui (ver movimento.js) --}}

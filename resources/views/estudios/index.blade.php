@@ -56,7 +56,7 @@
             </p>
         @endif
 
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-lista-continua="estudios">
             @forelse ($estudios as $estudio)
                 @php $aSeguir = $seguidos->contains($estudio->id); @endphp
                 <article
@@ -130,6 +130,6 @@
             @endforelse
         </div>
 
-        {{ $estudios->links('pagination::catalogo') }}
+        {{ $estudios->links('pagination::continuo') }}
     </div>
 @endsection
