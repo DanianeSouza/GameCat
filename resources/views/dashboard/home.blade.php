@@ -19,9 +19,9 @@
             <div class="relative z-10">
                 <h1 class="page-title">
                     @if ($ehAdmin)
-                        Bem-vindo de volta, <span class="text-primary">{{ Auth::user()->name }}</span>.
+                        Bem-vindo de volta, <span class="texto-destaque">{{ Auth::user()->name }}</span>.
                     @else
-                        Olá, <span class="text-primary">{{ Auth::user()->name }}</span>.
+                        Olá, <span class="texto-destaque">{{ Auth::user()->name }}</span>.
                     @endif
                 </h1>
                 <p class="page-subtitle">

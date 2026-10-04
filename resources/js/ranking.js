@@ -10,6 +10,39 @@
  */
 import { tokenCsrf as token } from './utilidades.js';
 
+// Diamante em píxeis para o pódio. 'c' = cor do lugar, 'b' = brilho, 's' = sombra
+const DIAMANTE = [
+    '..cccc..',
+    '.cbcccc.',
+    'cbccccsc',
+    '.ccccss.',
+    '..ccss..',
+    '...cs...',
+];
+const CORES_PODIO = [
+    { c: 'var(--color-gold)', s: '#c99a1e' }, // 1.º
+    { c: 'var(--color-prata)', s: '#8f99b8' }, // 2.º
+    { c: 'var(--color-bronze)', s: '#a8653a' }, // 3.º
+];
+
+function diamante(lugar) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 8 6');
+    svg.setAttribute('class', 'ranking__diamante');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    const cores = CORES_PODIO[lugar - 1];
+    DIAMANTE.forEach((linha, y) => [...linha].forEach((ch, x) => {
+        if (ch === '.') return;
+        const r = document.createElementNS(ns, 'rect');
+        r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1);
+        r.setAttribute('fill', ch === 'b' ? '#ffffff' : ch === 's' ? cores.s : cores.c);
+        svg.append(r);
+    }));
+    return svg;
+}
+
 function desenhar(painel, dados, mensagem = '') {
     const lista = painel.querySelector('[data-ranking-lista]');
     const meu = painel.querySelector('[data-ranking-meu]');
@@ -20,9 +53,12 @@ function desenhar(painel, dados, mensagem = '') {
         li.className = `ranking__linha${linha.eu ? ' is-eu' : ''}`;
         const posicao = document.createElement('span');
         posicao.className = 'ranking__posicao';
-        // Pódio em letra de píxeis (ouro, prata, bronze), como num arcade
-        posicao.textContent = String(linha.posicao).padStart(2, '0');
-        if (linha.posicao <= 3) posicao.classList.add(['is-ouro', 'is-prata', 'is-bronze'][linha.posicao - 1]);
+        // Pódio: diamante em píxeis (ouro, prata, bronze); o resto, o número em letra de píxeis
+        if (linha.posicao <= 3) {
+            posicao.append(diamante(linha.posicao), Object.assign(document.createElement('span'), { className: 'sr-only', textContent: `${linha.posicao}.º lugar` }));
+        } else {
+            posicao.textContent = String(linha.posicao).padStart(2, '0');
+        }
         const nome = document.createElement('span');
         nome.className = 'min-w-0 flex-1 truncate';
         nome.textContent = linha.nome + (linha.eu ? ' (tu)' : '');

@@ -10,10 +10,14 @@ destaque (azul). A personalidade vem dos píxeis: o gato do logótipo, a letra
 de píxeis nos números e nos jogos, o marcador azul quadrado no menu. Só
 existe tema escuro.
 
-Revisto com a auditoria anti-IA (Hallmark): sem texto em gradiente, sem
-vidro fosco decorativo, sem brilhos à volta de botões e cartões, sem bolas
-desfocadas, sem rótulos em maiúsculas por cima dos títulos, sem animações a
-cada scroll. O magenta fica só dentro das animações e dos jogos.
+Revisto com a auditoria anti-IA (Hallmark) e depois comparado lado a lado
+com o visual anterior. Ficou: superfícies sólidas, fundo só com píxeis,
+cabeçalhos lisos com traço azul, placar em letra de píxeis, rótulos em
+minúsculas, sem animações a cada scroll. Voltou ao anterior, por escolha:
+a palavra destacada dos títulos e o nome GameCat em gradiente azul ->
+magenta, o rodapé com colunas, e o ecrã de entrar/registar (brilhos,
+painel em gradiente e cartão de vidro), sempre com as letras e os botões novos.
+No ranking, o pódio é um diamante em píxeis (ouro, prata, bronze).
 
 ## Cores (tokens em `resources/css/app.css`)
 | Token | Valor | Uso |
@@ -50,7 +54,7 @@ objeto `icones`); para usar um novo, acrescenta-o nos dois sítios.
 
 ## Componentes (classes em `resources/css/app.css`)
 `cartao` (superfície sólida), `cartao-hover`, `texto-destaque` (palavra do
-título em azul com traço por baixo), `placar` (números principais),
+título e nome da marca em gradiente azul -> magenta), `placar` (números principais),
 `page-header`, `page-title`, `page-subtitle`, `btn-primary`,
 `btn-secondary`, `btn-ghost`, `btn-danger`, `field-label`, `field-input`,
 `field-error`, `upload-box`, `chip-muted`, `chip-pegi`, `separador`,
@@ -70,8 +74,8 @@ Partials em `resources/views/partials/`: `animacao`, `avatar`, `botao-som`, `pla
 
 ## Regras
 - Cada página começa com um cabeçalho (`page-header`), com o traço azul no topo.
-- Uma só cor de destaque na interface. Nada de `bg-clip-text` com gradiente,
-  `backdrop-blur` em superfícies sem nada por trás, `shadow` colorida, círculos
+- Azul nas ações; o gradiente azul -> magenta só em `texto-destaque`, no
+  rodapé e no ecrã de entrar. Nada de `backdrop-blur` em superfícies sem nada por trás (exceto o cartão do login), `shadow` colorida, círculos
   `blur-[…]` decorativos ou `transition-all`.
 - Rótulos em minúsculas ("Plataformas", não "PLATAFORMAS"); nada de eyebrows
   por cima dos títulos.

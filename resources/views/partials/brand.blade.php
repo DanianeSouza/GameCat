@@ -13,5 +13,5 @@
             'h-9 w-9 rounded-lg' => $compacto,
             'h-11 w-11 rounded-xl' => ! $compacto,
         ])>
-    <span @class(['font-display font-bold tracking-tight text-foreground', 'text-lg' => $compacto, 'text-xl' => ! $compacto])>{{ config('app.name') }}</span>
+    <span @class(['font-display font-bold tracking-tight texto-destaque', 'text-lg' => $compacto, 'text-xl' => ! $compacto])>{{ config('app.name') }}</span>
 </a>

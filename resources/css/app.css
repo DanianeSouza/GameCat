@@ -1,5 +1,5 @@
 /* Hallmark · redesign (anti-IA) · genre: atmospheric · theme: custom "arcade noturno"
- * paper #070B1D · uma só cor de destaque: primary #4D8DFF (o magenta fica só nos jogos e no gato)
+ * paper #070B1D · azul #4D8DFF nas ações; azul -> magenta só nos títulos, na marca, no login e no rodapé
  * display Bricolage Grotesque · body Plus Jakarta Sans · números e jogos Pixelify Sans
  * superfícies sólidas (sem vidro, sem brilhos, sem gradientes no texto) · ver design.md
  */
@@ -193,9 +193,10 @@
     @apply transition-[background-color,border-color] duration-200 hover:border-primary/50 hover:bg-secondary/60;
 }
 
-/* Palavra em destaque num título: cor sólida + traço desenhado por baixo */
+/* Palavra em destaque num título e nome da marca: gradiente azul -> magenta
+   (escolha da Daniane depois da comparação antes/depois) */
 @utility texto-destaque {
-    @apply text-primary underline decoration-primary/40 decoration-[0.08em] underline-offset-[0.14em];
+    @apply bg-gradient-to-r from-primary to-magenta bg-clip-text text-transparent;
 }
 
 /* Base comum a todos os botões */
@@ -1170,32 +1171,36 @@ img.img-suave.is-erro {
     background: var(--color-secondary);
 }
 
-.rodape__gato {
-    image-rendering: pixelated;
+.rodape::before {
+    content: '';
+    position: absolute;
+    inset: -1px 10% auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(77 141 255 / 0.6), rgb(255 62 201 / 0.6), transparent);
 }
 
-/* Uma só linha (quebra em várias no telemóvel), separada por pontos */
-.rodape__linha {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.25rem;
-    font-size: 0.875rem;
+.rodape__titulo {
+    margin-bottom: 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--color-muted-foreground);
 }
 
-.rodape__linha a {
-    white-space: nowrap;
+.rodape__lista {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.rodape__lista a {
     color: #c3c9e6;
     transition: color 0.15s ease;
 }
 
-.rodape__linha a:hover {
+.rodape__lista a:hover {
     color: var(--color-primary);
-}
-
-.rodape__topo {
-    margin-left: auto;
 }
 
 /* ==================================================================
@@ -1766,6 +1771,10 @@ img.img-suave.is-erro {
     color: var(--color-muted-foreground);
 }
 
-.ranking__posicao.is-ouro { color: var(--color-gold); }
-.ranking__posicao.is-prata { color: var(--color-prata); }
-.ranking__posicao.is-bronze { color: var(--color-bronze); }
+.ranking__diamante {
+    display: block;
+    width: 1.25rem;
+    height: auto;
+    margin-inline: auto;
+    image-rendering: pixelated;
+}
