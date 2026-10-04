@@ -28,7 +28,7 @@ class ExportadorCsv
         return response()->streamDownload(function () use ($cabecalho, $linhas) {
             $saida = fopen('php://output', 'w');
 
-            // BOM UTF-8: faz o Excel mostrar bem os acentos (é, ç, ã...)
+            // BOM UTF-8: faz o Excel mostrar bem os acentos (é, ç, ã…)
             fwrite($saida, "\xEF\xBB\xBF");
 
             fputcsv($saida, $cabecalho);

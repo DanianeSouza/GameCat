@@ -4,10 +4,16 @@ Sistema de design do GameCat (começou como "Xbox CRM"). Todas as páginas
 seguem estas regras. Para mudar algo no design, muda primeiro este ficheiro e
 os tokens em `resources/css/app.css` (bloco `@theme`).
 
-## Estilo
-Noite azul profunda, néon azul e magenta, cartões de vidro (glassmorphism) e
-detalhes em píxeis retro (o gato do logótipo, os jogos da zona de descanso).
-Só existe tema escuro.
+## Estilo — "arcade noturno"
+Noite azul profunda, superfícies sólidas com contorno fino e uma só cor de
+destaque (azul). A personalidade vem dos píxeis: o gato do logótipo, a letra
+de píxeis nos números e nos jogos, o marcador azul quadrado no menu. Só
+existe tema escuro.
+
+Revisto com a auditoria anti-IA (Hallmark): sem texto em gradiente, sem
+vidro fosco decorativo, sem brilhos à volta de botões e cartões, sem bolas
+desfocadas, sem rótulos em maiúsculas por cima dos títulos, sem animações a
+cada scroll. O magenta fica só dentro das animações e dos jogos.
 
 ## Cores (tokens em `resources/css/app.css`)
 | Token | Valor | Uso |
@@ -19,10 +25,11 @@ Só existe tema escuro.
 | `primary-foreground` | `#050A1F` | texto sobre `primary` (contraste AA) |
 | `secondary` | `#1B2246` | botões secundários, chips |
 | `muted-foreground` | `#9AA3C7` | texto secundário, placeholders |
-| `accent` / `magenta` | `#FF3EC9` | destaques, estúdios |
+| `magenta` | `#FF3EC9` | só nas animações e nos jogos (canvas) |
 | `border` | `rgb(38 48 96 / .8)` | contornos |
 | `cyan` | `#38C8FF` | área de jogos |
-| `gold` | `#FFD54F` | estrelas, prémios, administração |
+| `gold` | `#FFD54F` | estrelas, prémios, administração, 1.º lugar |
+| `prata` / `bronze` | `#C9D1E8` / `#E09A5F` | 2.º e 3.º lugar do ranking |
 | `danger` | `#FF5252` | apagar, PEGI 18, favoritos |
 
 Nas views usa-se sempre o nome do token (`bg-card`, `text-primary`), nunca
@@ -31,8 +38,9 @@ têm pelo menos contraste 3:1; texto 4,5:1 (WCAG 2.1 AA, verificado pelo
 axe nos testes E2E).
 
 ## Tipografia
-- Títulos: **Space Grotesk** 500/700
+- Títulos: **Bricolage Grotesque** (variável), sempre direitos
 - Texto: **Plus Jakarta Sans** (variável)
+- Números e jogos: **Pixelify Sans** (`font-pixel`): placar, ranking, textos dos canvas
 - As fontes são instaladas por npm (`@fontsource`), não pelo Google Fonts.
 
 ## Ícones
@@ -41,12 +49,14 @@ estão registados em `resources/js/app.js` (na lista de imports **e** no
 objeto `icones`); para usar um novo, acrescenta-o nos dois sítios.
 
 ## Componentes (classes em `resources/css/app.css`)
-`glass-card`, `page-header`, `page-title`, `page-subtitle`, `btn-primary`,
+`cartao` (superfície sólida), `cartao-hover`, `texto-destaque` (palavra do
+título em azul com traço por baixo), `placar` (números principais),
+`page-header`, `page-title`, `page-subtitle`, `btn-primary`,
 `btn-secondary`, `btn-ghost`, `btn-danger`, `field-label`, `field-input`,
 `field-error`, `upload-box`, `chip-muted`, `chip-pegi`, `separador`,
 `ranking`, `seta-carrossel`, `fundo-capas`.
 
-Partials em `resources/views/partials/`: `animacao`, `avatar`, `botao-som`,
+Partials em `resources/views/partials/`: `animacao`, `avatar`, `botao-som`, `placar`, `rodape`,
 `cartao-capa`, `estrelas`, `erro`, `fila-jogos`, `flash`, `nav`, `setas-carrossel`.
 
 ## Animações
@@ -59,7 +69,16 @@ Partials em `resources/views/partials/`: `animacao`, `avatar`, `botao-som`,
   montam e as interativas (jogos) só mexem quando a pessoa joga.
 
 ## Regras
-- Cada página começa com um cabeçalho (`page-header`).
+- Cada página começa com um cabeçalho (`page-header`), com o traço azul no topo.
+- Uma só cor de destaque na interface. Nada de `bg-clip-text` com gradiente,
+  `backdrop-blur` em superfícies sem nada por trás, `shadow` colorida, círculos
+  `blur-[…]` decorativos ou `transition-all`.
+- Rótulos em minúsculas ("Plataformas", não "PLATAFORMAS"); nada de eyebrows
+  por cima dos títulos.
+- Raios: contentores 1rem (`rounded-2xl`), cartões internos 0.75rem, botões e
+  campos 0.5rem (`rounded-lg`).
+- Hover: um só sinal (cor do contorno ou da superfície), sem levantar nem inclinar.
+- Reticências com "…" e não "...".
 - Todos os botões e links têm estado de foco visível.
 - Nada de JavaScript inline (`onclick`, `onsubmit`): a Content-Security-Policy
   bloqueia. Usa atributos `data-` (`data-confirmar-envio`, `data-acao`,

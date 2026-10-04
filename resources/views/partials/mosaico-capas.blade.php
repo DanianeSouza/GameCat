@@ -14,7 +14,7 @@
             <img src="{{ \App\Support\Imagens::urlMiniatura($capa) }}" alt="" loading="lazy" decoding="async" class="img-suave h-full w-full object-cover">
         </div>
     @empty
-        <div class="h-full w-full bg-gradient-to-br from-violet/25 via-secondary to-background"></div>
+        <div class="h-full w-full bg-secondary"></div>
     @endforelse
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-card-solid via-card-solid/20 to-transparent"></div>
 </div>

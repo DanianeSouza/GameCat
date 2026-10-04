@@ -4,7 +4,7 @@
 
 {{-- Editoras: quem publica os jogos (o estúdio é quem os desenvolve) --}}
 @section('content')
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <header class="page-header">
             @include('partials.fundo-capas')
             <div class="relative">
@@ -19,14 +19,14 @@
                 <i data-lucide="search"></i>
                 <label for="pesquisa-editoras" class="sr-only">Pesquisar editoras</label>
                 <input id="pesquisa-editoras" type="search" name="search" value="{{ request('search') }}"
-                    placeholder="Pesquisar (min. 3 letras)..." class="field-input" minlength="3">
+                    placeholder="Pesquisar (min. 3 letras)…" class="field-input" minlength="3">
             </form>
             </div>
         </header>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @forelse ($editoras as $editora)
-                <a href="{{ route('editoras.show', $editora->id) }}" data-revelar style="--i: {{ $loop->index % 4 }}"
+                <a href="{{ route('editoras.show', $editora->id) }}"
                     class="cartao-jogo group flex flex-col overflow-hidden rounded-2xl border border-border bg-card-solid">
                     @include('partials.mosaico-capas', ['capas' => $editora->capas, 'classes' => 'h-28'])
                     <span class="relative -mt-4 px-4 pb-4">

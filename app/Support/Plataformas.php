@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 /**
  * Famílias de plataformas e as secções do catálogo.
  *
- * Cada plataforma (PlayStation 5, iOS, Nintendo Switch...) pertence a uma
+ * Cada plataforma (PlayStation 5, iOS, Nintendo Switch…) pertence a uma
  * família; as famílias agrupam-se em três secções:
  *
  *   Mobile   → Android, iOS

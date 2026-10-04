@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Registo de auditoria: grava uma linha sempre que acontece uma ação
  * administrativa ou de moderação (criar/apagar jogos, mudar papéis,
- * apagar reviews de outros...). Consultado em admin/auditoria.
+ * apagar reviews de outros…). Consultado em admin/auditoria.
  */
 class Auditoria
 {

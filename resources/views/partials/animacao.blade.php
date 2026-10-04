@@ -3,7 +3,7 @@
 
     Parâmetros:
       nome     nome registado em animacoes.js (ex.: 'tornado')
-      props    array com as opções do componente (cores, velocidade...)
+      props    array com as opções do componente (cores, velocidade…)
       classes  classes Tailwind de posição/tamanho (ex.: 'absolute inset-0')
       interativa  true quando o visitante pode arrastar/clicar (ex.: galeria 3D);
                por omissão é só decorativa e não apanha cliques

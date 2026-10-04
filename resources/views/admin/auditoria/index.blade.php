@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        // Cor da etiqueta conforme o tipo de ação (criado / atualizado / apagado...)
+        // Cor da etiqueta conforme o tipo de ação (criado / atualizado / apagado…)
         $estiloAcao = function (string $acao) {
             return match (true) {
                 str_contains($acao, 'criad') || str_contains($acao, 'adicion') => 'border-primary/20 bg-primary/10 text-primary',
@@ -15,7 +15,7 @@
         };
     @endphp
 
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <div>
             <h1 class="page-title text-3xl md:text-3xl">Registo de <span class="text-cyan">Auditoria</span></h1>
             <p class="page-subtitle">Histórico completo de ações administrativas e de moderação.</p>

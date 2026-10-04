@@ -41,7 +41,7 @@
 
     <div class="flex min-h-dvh">
         {{-- Barra lateral (desktop) --}}
-        <aside class="sticky top-0 z-10 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-background/80 backdrop-blur-2xl lg:flex">
+        <aside class="sticky top-0 z-10 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-background lg:flex">
             <div class="flex h-20 items-center px-6">
                 @include('partials.brand')
             </div>

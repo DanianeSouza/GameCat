@@ -12,16 +12,6 @@
                    linha de tabela): a imagem fica com alt="" para o leitor de
                    ecrã não ler o nome duas vezes
 --}}
-@php
-    $gradientesCapa = [
-        'from-primary/30 via-secondary to-background',
-        'from-cyan/30 via-secondary to-background',
-        'from-violet/30 via-secondary to-background',
-        'from-gold/25 via-secondary to-background',
-        'from-danger/25 via-secondary to-background',
-    ];
-    $gradienteCapa = $gradientesCapa[($id ?? 0) % count($gradientesCapa)];
-@endphp
 @if (! empty($imagem))
     {{-- O invólucro mostra o "esqueleto" (brilho) enquanto a imagem carrega --}}
     <span class="esqueleto block overflow-hidden {{ $classes ?? '' }}">
@@ -30,7 +20,7 @@
     </span>
 @else
     <span @if ($decorativa ?? false) aria-hidden="true" @else role="img" aria-label="{{ $nome }}" @endif
-        class="flex items-center justify-center bg-gradient-to-br {{ $gradienteCapa }} {{ $classes ?? '' }}">
+        class="flex items-center justify-center bg-secondary {{ $classes ?? '' }}">
         <i data-lucide="gamepad-2" class="{{ $icone ?? 'h-8 w-8' }} text-foreground/40"></i>
     </span>
 @endif

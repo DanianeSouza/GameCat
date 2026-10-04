@@ -48,7 +48,7 @@ test('a pesquisa rápida diz quando não encontra nada e fecha com Esc', async (
 
 test('o catálogo mostra só capas e o comparar pede sessão', async ({ page }) => {
     await page.goto('/jogos');
-    await expect(page.locator('[data-inclinar]')).toHaveCount(6);
+    await expect(page.locator('a.cartao-jogo')).toHaveCount(6);
     await expect(page.getByRole('table')).toHaveCount(0);
     await expect(page.getByLabel(/Comparar/)).toHaveCount(0);
 
@@ -61,7 +61,7 @@ test('ordenar o catálogo pelos mais recentes', async ({ page }) => {
     await page.getByLabel('Ordenar por').selectOption('recentes');
 
     await expect(page).toHaveURL(/ordem=recentes/);
-    await expect(page.locator('[data-inclinar] h3').first()).toHaveText('Halo Infinite'); // 2021-12-08, o mais recente
+    await expect(page.locator('a.cartao-jogo h3').first()).toHaveText('Halo Infinite'); // 2021-12-08, o mais recente
 });
 
 test('a ficha do jogo mostra jogos semelhantes do mesmo estúdio', async ({ page }) => {
@@ -153,19 +153,18 @@ test.describe('com animações ligadas', () => {
         await expect(montra.getByRole('heading', { name: 'Forza Horizon 5' })).toBeVisible();
     });
 
-    test('os cartões inclinam com o rato', async ({ page }) => {
+    test('o cartão de um jogo realça o contorno com o rato, sem saltar', async ({ page }) => {
         await page.goto('/jogos');
-        const cartao = page.locator('[data-inclinar]').first();
-        // Espera que o cartão acabe de entrar (sobe 18 px), senão a posição muda
-        await expect(cartao).toHaveClass(/is-visivel/);
-        await page.waitForTimeout(800);
-        const caixa = await cartao.boundingBox();
+        const cartao = page.locator('a.cartao-jogo').first();
+        const antes = await cartao.evaluate((el) => getComputedStyle(el).borderColor);
+        const caixaAntes = await cartao.boundingBox();
 
-        // Zona livre do cartão (no canto superior direito está a caixa "Comparar",
-        // que fica por cima e recebe o rato); vários passos = vários pointermove
-        await page.mouse.move(caixa.x + caixa.width * 0.3, caixa.y + caixa.height * 0.5);
-        await page.mouse.move(caixa.x + caixa.width * 0.25, caixa.y + caixa.height * 0.4, { steps: 5 });
-        await expect(cartao).toHaveClass(/is-inclinando/);
-        expect(await cartao.evaluate((el) => el.style.getPropertyValue('--ry'))).not.toBe('');
+        const caixa = await cartao.boundingBox();
+        await page.mouse.move(caixa.x + caixa.width * 0.3, caixa.y + caixa.height * 0.6);
+        await expect.poll(() => cartao.evaluate((el) => getComputedStyle(el).borderColor)).not.toBe(antes);
+
+        // Um só sinal: o cartão não se mexe nem inclina
+        const caixaDepois = await cartao.boundingBox();
+        expect(Math.round(caixaDepois.y)).toBe(Math.round(caixaAntes.y));
     });
 });

@@ -30,7 +30,7 @@
         $gradientePegi = $fatias->map(fn ($f) => "{$f->cor} {$f->de}% {$f->ate}%")->implode(', ');
     @endphp
 
-    <div class="animate-fade-in space-y-8">
+    <div class="space-y-8">
         <header class="page-header">
             {{-- Barras e linha de tendência animadas (resources/js/cenas/grafico.js) --}}
             @include('partials.animacao', [
@@ -38,7 +38,7 @@
                 'classes' => 'absolute inset-y-0 right-0 hidden w-1/2 opacity-70 md:block [mask-image:linear-gradient(to_left,black_55%,transparent)]',
             ])
             <div class="relative">
-                <h1 class="page-title">O catálogo em <span class="text-gradient">números</span></h1>
+                <h1 class="page-title">O catálogo em <span class="texto-destaque">números</span></h1>
                 <p class="page-subtitle">Géneros, anos de lançamento, plataformas, estúdios e o que a comunidade acha dos jogos.</p>
             </div>
         </header>
@@ -50,23 +50,12 @@
             </p>
         @else
             {{-- Números principais --}}
-            <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                @foreach ([
-                    ['rotulo' => 'Jogos', 'valor' => $totalJogos, 'icone' => 'gamepad-2', 'cor' => 'text-primary'],
-                    ['rotulo' => 'Estúdios', 'valor' => $totalEstudios, 'icone' => 'building', 'cor' => 'text-violet'],
-                    ['rotulo' => 'Reviews', 'valor' => $totalReviews, 'icone' => 'message-square', 'cor' => 'text-cyan'],
-                    ['rotulo' => 'Média das reviews', 'valor' => $mediaGeral ? number_format($mediaGeral, 1) : '—', 'sufixo' => $mediaGeral ? ' / 5' : '', 'icone' => 'star', 'cor' => 'text-gold'],
-                ] as $numero)
-                    <div data-revelar style="--i: {{ $loop->index }}" class="rounded-2xl border border-border bg-card-solid p-5">
-                        <dt class="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                            <i data-lucide="{{ $numero['icone'] }}" class="h-4 w-4 {{ $numero['cor'] }}"></i> {{ $numero['rotulo'] }}
-                        </dt>
-                        <dd class="mt-3 font-display text-3xl font-bold text-foreground tabular-nums md:text-4xl">
-                            <span @if (is_numeric($numero['valor'])) data-contar="{{ $numero['valor'] }}" @endif>{{ $numero['valor'] }}</span>{{ $numero['sufixo'] ?? '' }}
-                        </dd>
-                    </div>
-                @endforeach
-            </dl>
+            @include('partials.placar', ['itens' => [
+                ['rotulo' => 'Jogos', 'valor' => $totalJogos, 'contar' => true],
+                ['rotulo' => 'Estúdios', 'valor' => $totalEstudios, 'contar' => true],
+                ['rotulo' => 'Reviews', 'valor' => $totalReviews, 'contar' => true],
+                ['rotulo' => 'Média das reviews', 'valor' => $mediaGeral ? number_format($mediaGeral, 1) : '—', 'sufixo' => $mediaGeral ? '/5' : ''],
+            ]])
 
             {{-- Lançamentos por ano: gráfico de colunas --}}
             <section data-revelar class="grafico rounded-2xl border border-border bg-card-solid p-5 md:p-6" aria-labelledby="titulo-anos">
@@ -78,7 +67,7 @@
                     @foreach ($porAno as $linha)
                         <li class="group/coluna relative flex h-full min-w-0 flex-1 flex-col justify-end" title="{{ $linha->ano }}: {{ $linha->total }} {{ $linha->total == 1 ? 'jogo' : 'jogos' }}">
                             <span class="mb-1 hidden text-center text-[10px] font-bold text-foreground tabular-nums group-hover/coluna:block">{{ $linha->total }}</span>
-                            <span class="grafico__coluna block rounded-t-md bg-gradient-to-t from-primary/40 to-primary group-hover/coluna:to-cyan"
+                            <span class="grafico__coluna block rounded-t-md bg-primary group-hover/coluna:to-cyan"
                                 style="--p: {{ $linha->total / $maxAno }}; --i: {{ $loop->index }}"></span>
                             <span class="sr-only">{{ $linha->ano }}: {{ $linha->total }} {{ $linha->total == 1 ? 'jogo' : 'jogos' }}</span>
                         </li>
@@ -123,11 +112,11 @@
                                     <span class="w-5 text-right text-xs font-bold text-muted-foreground tabular-nums">{{ $loop->iteration }}</span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex justify-between gap-2 text-sm">
-                                            <span class="truncate font-semibold text-foreground group-hover/barra:text-violet">{{ $estudio->nome }}</span>
+                                            <span class="truncate font-semibold text-foreground group-hover/barra:text-primary">{{ $estudio->nome }}</span>
                                             <span class="text-muted-foreground tabular-nums">{{ $estudio->total }}</span>
                                         </span>
                                         <span class="mt-1.5 block h-2 overflow-hidden rounded-full bg-secondary">
-                                            <span class="grafico__barra block h-full rounded-full bg-violet" style="--p: {{ $estudio->total / $maxEstudio }}; --i: {{ $loop->index }}"></span>
+                                            <span class="grafico__barra block h-full rounded-full bg-primary" style="--p: {{ $estudio->total / $maxEstudio }}; --i: {{ $loop->index }}"></span>
                                         </span>
                                     </span>
                                 </a>

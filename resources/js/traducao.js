@@ -146,13 +146,13 @@ export async function iniciarTraducao() {
     const progresso = document.createElement('span');
     const botao = criarBotao(`Traduzir para ${nomeIdioma(destino)}`, async () => {
         botao.disabled = true;
-        progresso.textContent = 'A preparar o tradutor...';
+        progresso.textContent = 'A preparar o tradutor…';
         try {
             const tradutor = await Translator.create({
                 ...opcoes,
                 monitor(m) {
                     m.addEventListener('downloadprogress', (e) => {
-                        progresso.textContent = `A descarregar o tradutor... ${Math.round(e.loaded * 100)}%`;
+                        progresso.textContent = `A descarregar o tradutor… ${Math.round(e.loaded * 100)}%`;
                     });
                 },
             });

@@ -8,10 +8,9 @@
         $ehModerador = ! $ehAdmin && Auth::user()->can('moderar');
     @endphp
 
-    <div class="animate-fade-in space-y-8">
+    <div class="space-y-8">
         {{-- Cabeçalho --}}
         <div class="page-header">
-            <div class="pointer-events-none absolute top-0 right-0 h-64 w-64 translate-x-1/3 -translate-y-1/2 rounded-full bg-primary/10 blur-[80px]"></div>
             {{-- Constelação de pontos ligados (resources/js/cenas/constelacao.js) --}}
             @include('partials.animacao', [
                 'nome' => 'constelacao',
@@ -20,9 +19,9 @@
             <div class="relative z-10">
                 <h1 class="page-title">
                     @if ($ehAdmin)
-                        Bem-vindo de volta, <span class="text-gradient">{{ Auth::user()->name }}</span>.
+                        Bem-vindo de volta, <span class="text-primary">{{ Auth::user()->name }}</span>.
                     @else
-                        Olá, <span class="text-gradient">{{ Auth::user()->name }}</span>.
+                        Olá, <span class="text-primary">{{ Auth::user()->name }}</span>.
                     @endif
                 </h1>
                 <p class="page-subtitle">
@@ -54,48 +53,16 @@
 
         @if ($ehAdmin)
             {{-- Estatísticas --}}
-            @php
-                $estatisticas = [
-                    ['nome' => 'Total Jogos', 'valor' => $totalJogos, 'variacao' => '+' . $jogosNovosMes, 'icone' => 'gamepad-2', 'cor' => 'text-cyan', 'fundo' => 'bg-cyan/10', 'desce' => false],
-                    ['nome' => 'Estúdios', 'valor' => $totalEstudios, 'variacao' => '+' . $estudiosNovosMes, 'icone' => 'building', 'cor' => 'text-violet', 'fundo' => 'bg-violet/10', 'desce' => false],
-                    [
-                        'nome' => 'Total Reviews',
-                        'valor' => $totalReviews >= 1000 ? number_format($totalReviews / 1000, 1) . 'k' : $totalReviews,
-                        'variacao' => '+' . $reviewsNovasMes,
-                        'icone' => 'message-square', 'cor' => 'text-gold', 'fundo' => 'bg-gold/10', 'desce' => false,
-                    ],
-                    [
-                        'nome' => 'Avaliação Média',
-                        'valor' => $avgRatingGeral,
-                        'variacao' => ($avgRatingDeltaMes >= 0 ? '+' : '') . $avgRatingDeltaMes,
-                        'icone' => 'star', 'cor' => 'text-primary', 'fundo' => 'bg-primary/10', 'desce' => $avgRatingDeltaMes < 0,
-                    ],
-                ];
-            @endphp
-            <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                @foreach ($estatisticas as $estatistica)
-                    <div class="glass-card glass-card-hover group relative overflow-hidden rounded-2xl p-5 md:p-6">
-                        <div class="absolute -top-6 -right-6 h-24 w-24 rounded-full opacity-20 blur-2xl transition-opacity group-hover:opacity-40 {{ $estatistica['fundo'] }}"></div>
-                        <div class="relative z-10 flex items-center justify-between gap-2">
-                            <span class="text-sm font-semibold text-muted-foreground">{{ $estatistica['nome'] }}</span>
-                            <span class="rounded-xl p-2.5 {{ $estatistica['fundo'] }}">
-                                <i data-lucide="{{ $estatistica['icone'] }}" class="h-5 w-5 {{ $estatistica['cor'] }}"></i>
-                            </span>
-                        </div>
-                        <div class="relative z-10 mt-4 flex flex-col gap-1">
-                            <span class="font-display text-3xl font-bold text-foreground tabular-nums md:text-4xl">{{ $estatistica['valor'] }}</span>
-                            <span @class(['flex items-center text-xs font-medium', 'text-primary' => ! $estatistica['desce'], 'text-danger' => $estatistica['desce']])>
-                                <i data-lucide="{{ $estatistica['desce'] ? 'trending-down' : 'trending-up' }}" class="mr-1 h-3 w-3"></i>
-                                {{ $estatistica['variacao'] }} este mês
-                            </span>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+            @include('partials.placar', ['itens' => [
+                ['rotulo' => 'Jogos', 'valor' => $totalJogos, 'nota' => '+' . $jogosNovosMes . ' este mês'],
+                ['rotulo' => 'Estúdios', 'valor' => $totalEstudios, 'nota' => '+' . $estudiosNovosMes . ' este mês'],
+                ['rotulo' => 'Reviews', 'valor' => $totalReviews >= 1000 ? number_format($totalReviews / 1000, 1) . 'k' : $totalReviews, 'nota' => '+' . $reviewsNovasMes . ' este mês'],
+                ['rotulo' => 'Avaliação média', 'valor' => $avgRatingGeral ?: '—', 'sufixo' => $avgRatingGeral ? '/5' : '', 'nota' => ($avgRatingDeltaMes >= 0 ? '+' : '') . $avgRatingDeltaMes . ' este mês', 'desce' => $avgRatingDeltaMes < 0],
+            ]])
 
             {{-- Top avaliados + Estúdios em foco --}}
             <div class="grid gap-4 lg:grid-cols-3">
-                <section class="glass-card flex flex-col gap-6 rounded-2xl p-6 md:p-8 lg:col-span-2">
+                <section class="cartao flex flex-col gap-6 rounded-2xl p-6 md:p-8 lg:col-span-2">
                     <div class="flex items-center justify-between">
                         <h2 class="section-title">
                             <i data-lucide="star" class="h-5 w-5 text-gold"></i> Top Avaliados
@@ -117,20 +84,20 @@
                     @endif
                 </section>
 
-                <section class="glass-card flex flex-col gap-6 rounded-2xl p-6 md:p-8">
+                <section class="cartao flex flex-col gap-6 rounded-2xl p-6 md:p-8">
                     <h2 class="section-title">
-                        <i data-lucide="building" class="h-5 w-5 text-violet"></i> Estúdios em Foco
+                        <i data-lucide="building" class="h-5 w-5 text-primary"></i> Estúdios em Foco
                     </h2>
                     <div class="flex flex-col gap-3">
                         @forelse ($estudiosEmFoco as $estudio)
                             <a href="{{ route('jogos.porEstudio', $estudio->id) }}"
-                                class="group flex items-center gap-4 rounded-xl border border-transparent p-3 transition-all hover:border-border hover:bg-secondary/40">
+                                class="group flex items-center gap-4 rounded-xl border border-transparent p-3 transition-colors hover:border-border hover:bg-secondary/40">
                                 @include('partials.avatar', [
                                     'nome' => $estudio->nome,
                                     'id' => $estudio->id,
                                     'foto' => $estudio->logo,
                                     'forma' => 'quadrado',
-                                    'classes' => 'h-12 w-12 rounded-xl text-lg shadow-lg',
+                                    'classes' => 'h-12 w-12 rounded-xl text-lg',
                                 ])
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-bold text-foreground group-hover:text-primary">{{ $estudio->nome }}</span>
@@ -148,7 +115,7 @@
             </div>
 
             {{-- Gráfico de reviews --}}
-            <section class="glass-card rounded-2xl p-6 md:p-8">
+            <section class="cartao rounded-2xl p-6 md:p-8">
                 <div class="mb-6 flex items-center justify-between gap-4">
                     <h2 class="section-title">
                         <i data-lucide="trending-up" class="h-5 w-5 text-primary"></i> Reviews nos últimos 30 dias
@@ -163,7 +130,7 @@
 
         {{-- Reviews e favoritos do próprio utilizador --}}
         <div class="grid gap-4 lg:grid-cols-2">
-            <section class="glass-card flex flex-col gap-5 rounded-2xl p-6 md:p-8">
+            <section class="cartao flex flex-col gap-5 rounded-2xl p-6 md:p-8">
                 <h2 class="section-title">
                     <i data-lucide="message-square" class="h-5 w-5 text-primary"></i> As tuas Reviews
                 </h2>
@@ -190,14 +157,14 @@
                 </div>
             </section>
 
-            <section class="glass-card flex flex-col gap-5 rounded-2xl p-6 md:p-8">
+            <section class="cartao flex flex-col gap-5 rounded-2xl p-6 md:p-8">
                 <h2 class="section-title">
                     <i data-lucide="heart" class="h-5 w-5 text-danger"></i> Os teus Favoritos
                 </h2>
                 <div class="flex flex-col gap-2">
                     @forelse ($meusFavoritos as $favorito)
                         <a href="{{ route('jogos.show', $favorito->id) }}" data-jogo-id="{{ $favorito->id }}"
-                            class="group flex items-center gap-3 rounded-xl border border-transparent p-2 transition-all hover:border-border hover:bg-secondary/40">
+                            class="group flex items-center gap-3 rounded-xl border border-transparent p-2 transition-colors hover:border-border hover:bg-secondary/40">
                             @include('partials.capa', [
                                 'imagem' => $favorito->capa,
                                 'nome' => $favorito->nome,

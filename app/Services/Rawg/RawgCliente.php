@@ -40,7 +40,7 @@ class RawgCliente
         $pagina = 1;
 
         while (count($jogos) < $quantidade) {
-            // $filtros: outros parâmetros da RAWG (dates, tags, metacritic, ordering...)
+            // $filtros: outros parâmetros da RAWG (dates, tags, metacritic, ordering…)
             $resposta = $this->pedir('games', array_filter($filtros + [
                 'parent_platforms' => $familiaRawg,
                 'ordering' => '-added',
@@ -135,7 +135,7 @@ class RawgCliente
             throw new RuntimeException('A RAWG recusou a chave (401). Confirma o RAWG_API_KEY no .env.');
         }
 
-        // Outros erros (500, sem internet...) lançam exceção com o código HTTP
+        // Outros erros (500, sem internet…) lançam exceção com o código HTTP
         return $resposta->throw()->json();
     }
 

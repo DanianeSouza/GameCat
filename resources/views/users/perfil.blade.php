@@ -15,10 +15,10 @@
         ];
     @endphp
 
-    <div class="mx-auto max-w-5xl animate-fade-in space-y-8">
+    <div class="mx-auto max-w-5xl space-y-8">
         {{-- Cabeçalho do perfil --}}
-        <section class="glass-card relative overflow-hidden rounded-2xl">
-            <div class="h-32 bg-gradient-to-r from-primary/20 via-cyan/20 to-violet/20"></div>
+        <section class="cartao relative overflow-hidden rounded-2xl">
+            <div class="h-32 border-b border-border bg-secondary/60"></div>
             <div class="relative flex flex-col gap-6 px-6 pb-6 md:flex-row md:items-end md:px-8">
                 <div class="relative z-10 -mt-12 w-fit shrink-0 self-start rounded-full border-4 border-card-solid md:-mt-16 md:self-auto">
                     @include('partials.avatar', [
@@ -75,7 +75,7 @@
         <div class="grid gap-6 md:grid-cols-3">
             {{-- Estatísticas e conquistas --}}
             <div class="space-y-6 md:col-span-1">
-                <section class="glass-card rounded-2xl p-6">
+                <section class="cartao rounded-2xl p-6">
                     <h2 class="mb-4 border-b border-border pb-2 font-bold">Estatísticas</h2>
                     <dl class="space-y-4">
                         @foreach ($estatisticas as $estatistica)
@@ -89,7 +89,7 @@
                     </dl>
                 </section>
 
-                <section class="glass-card rounded-2xl p-6">
+                <section class="cartao rounded-2xl p-6">
                     <h2 class="mb-4 flex items-center gap-2 border-b border-border pb-2 font-bold">
                         <i data-lucide="award" class="h-4 w-4 text-gold"></i> Conquistas
                     </h2>
@@ -116,7 +116,7 @@
                 <h2 id="titulo-reviews" class="section-title">Reviews de {{ $utilizador->name }}</h2>
 
                 @forelse ($reviews as $review)
-                    <article class="glass-card flex flex-col gap-4 rounded-2xl p-6">
+                    <article class="cartao flex flex-col gap-4 rounded-2xl p-6">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <a href="{{ route('jogos.show', $review->jogo_id) }}#review-{{ $review->id }}"

@@ -30,7 +30,7 @@
 </head>
 
 {{--
-    Layout das páginas de autenticação (login, registo, recuperar password, 2FA...).
+    Layout das páginas de autenticação (login, registo, recuperar password, 2FA…).
     Secções que cada página pode definir:
       heading     título grande por cima do cartão
       subheading  frase curta por baixo do título
@@ -43,13 +43,8 @@
     @include('partials.carregamento')
 
     <div class="relative grid min-h-dvh grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,1fr)_28rem] xl:grid-cols-[minmax(0,1fr)_32rem]">
-        {{-- Brilho ambiente de fundo --}}
-        <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden lg:col-span-2" aria-hidden="true">
-            <div class="absolute -top-[20%] -right-[10%] h-[50%] w-[50%] rounded-full bg-primary/10 blur-[120px]"></div>
-            <div class="absolute top-[60%] -left-[10%] h-[60%] w-[40%] rounded-full bg-cyan/10 blur-[120px]"></div>
-        </div>
 
-        <main class="auth-compacto relative z-10 flex min-w-0 flex-col justify-center border-border bg-background/80 px-4 py-8 backdrop-blur-3xl sm:px-6 lg:order-2 lg:border-l lg:py-6">
+        <main class="auth-compacto relative z-10 flex min-w-0 flex-col justify-center border-border bg-background px-4 py-8 sm:px-6 lg:order-2 lg:border-l lg:py-6">
             <div class="mx-auto w-full max-w-sm">
                 <div class="auth-marca mb-5">
                     @include('partials.brand')
@@ -62,8 +57,7 @@
                     <p class="auth-subtitulo mb-5 text-sm text-muted-foreground">@yield('subheading')</p>
                 @endif
 
-                <div class="auth-cartao glass-card relative rounded-2xl border-primary/10 p-5 shadow-2xl md:p-6">
-                    <div class="absolute -top-px right-10 left-10 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
+                <div class="auth-cartao cartao relative rounded-2xl p-5 md:p-6">
                     @yield('content')
                 </div>
 
@@ -81,7 +75,7 @@
                Entrar: planeta de partículas (Originkit Particle Saturn).
                Criar conta: estrelas em velocidade de salto (cenas/hiperespaco.js).
                Recuperar password: o mini jogo "Gato corredor" (cenas/corredor.js).
-             Sem WebGL ou com "reduzir movimento" fica só o gradiente (o jogo continua). --}}
+             Sem WebGL ou com "reduzir movimento" fica só o fundo liso (o jogo continua). --}}
         @php
             $ladoAuth = match (true) {
                 request()->routeIs('register') => 'hiperespaco',
@@ -89,7 +83,7 @@
                 default => 'saturno',
             };
         @endphp
-        <div class="relative z-0 hidden min-w-0 overflow-hidden bg-gradient-to-br from-accent/30 via-background to-cyan/15 lg:order-1 lg:block">
+        <div class="relative z-0 hidden min-w-0 overflow-hidden bg-card-solid lg:order-1 lg:block">
             @if ($ladoAuth === 'saturno')
                 @include('partials.animacao', [
                     'nome' => 'saturno',
@@ -110,13 +104,13 @@
                 <div class="absolute inset-0 flex flex-col justify-center gap-4 p-10">
                     <div class="flex items-end justify-between gap-4">
                         <div>
-                            <p class="text-xs font-semibold tracking-wider text-primary uppercase">Enquanto esperas pelo email</p>
+                            <p class="text-sm font-medium text-primary">Enquanto esperas pelo email</p>
                             <h2 class="mt-1 font-display text-3xl font-bold">Joga uma partida</h2>
                             <p class="mt-1 text-sm text-muted-foreground">Espaço ou ↑ salta os bugs · ↓ abaixa para passar debaixo dos drones.</p>
                         </div>
                         @include('partials.botao-som')
                     </div>
-                    <div class="relative h-[22rem] overflow-hidden rounded-3xl border border-border bg-background/60">
+                    <div class="relative h-[22rem] overflow-hidden rounded-2xl border border-border bg-background/60">
                         @include('partials.animacao', [
                             'nome' => 'corredor',
                             'interativa' => true,

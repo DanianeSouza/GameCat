@@ -47,7 +47,7 @@
                 <select id="estudio_id" name="estudio_id" class="field-input" required
                     @error('estudio_id') aria-invalid="true" aria-describedby="erro-estudio_id" @enderror>
                     @unless ($jogo)
-                        <option value="">Seleciona...</option>
+                        <option value="">Seleciona…</option>
                     @endunless
                     @foreach ($estudios as $estudio)
                         <option value="{{ $estudio->id }}" @selected($estudioAtual == $estudio->id)>{{ $estudio->nome }}</option>
@@ -101,7 +101,7 @@
                 <div class="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($plataformasPorFamilia as $familia => $opcoes)
                         <div>
-                            <p class="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{ \App\Support\Plataformas::nome($familia) }}</p>
+                            <p class="mb-2 text-sm font-medium text-muted-foreground">{{ \App\Support\Plataformas::nome($familia) }}</p>
                             <div class="space-y-1.5">
                                 @foreach ($opcoes as $opcao)
                                     <label class="flex cursor-pointer items-center gap-2 text-sm">

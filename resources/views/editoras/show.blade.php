@@ -3,7 +3,7 @@
 @section('title', $editora->nome)
 
 @section('content')
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <a href="{{ route('editoras.index') }}" class="inline-flex items-center text-sm font-bold text-muted-foreground hover:text-primary">
             <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i> Todas as editoras
         </a>
@@ -11,9 +11,8 @@
         <header class="page-header">
             @include('partials.fundo-capas', ['capas' => $jogos->pluck('capa')->take(8)->all()])
             <div class="relative">
-                <p class="text-xs font-semibold tracking-wider text-primary uppercase">Editora</p>
-                <h1 class="page-title mt-1">{{ $editora->nome }}</h1>
-                <p class="page-subtitle">{{ $jogos->total() }} {{ $jogos->total() == 1 ? 'jogo' : 'jogos' }} no catálogo</p>
+                <h1 class="page-title">{{ $editora->nome }}</h1>
+                <p class="page-subtitle">Editora · {{ $jogos->total() }} {{ $jogos->total() == 1 ? 'jogo' : 'jogos' }} no catálogo</p>
             </div>
             @can('gerir-catalogo')
                 <a href="{{ route('editoras.edit', $editora->id) }}" class="btn-secondary relative shrink-0">

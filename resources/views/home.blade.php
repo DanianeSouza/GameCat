@@ -3,7 +3,8 @@
 @section('title', 'Início')
 
 @section('content')
-    <div class="animate-fade-in space-y-8">
+    {{-- Ritmo: cabeçalho e montra juntos; as secções abaixo com mais ar --}}
+    <div class="space-y-14">
         {{-- Cabeçalho: título da página e números do catálogo --}}
         <header class="page-header gap-6 md:min-h-[16rem]">
             {{-- Tornado de linhas e pontos (Originkit Tornado): o catálogo inteiro num redemoinho --}}
@@ -25,21 +26,21 @@
 
             <div class="relative z-10">
                 <h1 class="text-4xl font-bold tracking-tight text-balance text-foreground md:text-5xl">
-                    O teu catálogo de <span class="text-gradient">jogos</span>
+                    O teu catálogo de <span class="texto-destaque">jogos</span>
                 </h1>
                 <p class="mt-3 max-w-xl text-pretty text-muted-foreground md:text-lg">
                     Mobile, PC e consolas num só sítio. Descobre jogos, compara-os e lê o que a comunidade pensa de cada um.
                 </p>
             </div>
-            <dl class="relative z-10 flex gap-8 rounded-2xl bg-background/40 px-5 py-4 backdrop-blur-md">
+            <dl class="relative z-10 flex gap-8 border-l border-border pl-6">
                 @foreach ([
                     ['rotulo' => 'Jogos', 'valor' => $totalJogos, 'cor' => 'text-foreground'],
                     ['rotulo' => 'Estúdios', 'valor' => $totalEstudios, 'cor' => 'text-foreground'],
                     ['rotulo' => 'Reviews', 'valor' => $totalReviews, 'cor' => 'text-foreground'],
                 ] as $numero)
                     <div>
-                        <dt class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{ $numero['rotulo'] }}</dt>
-                        <dd class="mt-1 font-display text-3xl font-bold tabular-nums {{ $numero['cor'] }}" data-contar="{{ $numero['valor'] }}">{{ $numero['valor'] }}</dd>
+                        <dt class="text-sm font-medium text-muted-foreground">{{ $numero['rotulo'] }}</dt>
+                        <dd class="mt-1 font-pixel text-3xl font-semibold tabular-nums {{ $numero['cor'] }}" data-contar="{{ $numero['valor'] }}">{{ $numero['valor'] }}</dd>
                     </div>
                 @endforeach
             </dl>
@@ -50,7 +51,7 @@
         @if ($emDestaque->isNotEmpty())
             @php $montra = $emDestaque->take(5); @endphp
             <section data-montra data-tempo="6000" tabindex="-1" aria-roledescription="carrossel" aria-label="Jogos em destaque"
-                class="montra relative isolate min-h-[26rem] overflow-hidden rounded-3xl border border-border bg-card-solid md:min-h-[32rem]">
+                class="montra !mt-5 relative isolate min-h-[26rem] overflow-hidden rounded-2xl border border-border bg-card-solid md:min-h-[32rem]">
                 @foreach ($montra as $jogo)
                     <article @class(['montra__slide absolute inset-0', 'is-ativa' => $loop->first]) data-jogo-id="{{ $jogo->id }}"
                         aria-roledescription="slide" aria-label="{{ $loop->iteration }} de {{ $montra->count() }}: {{ $jogo->nome }}">
@@ -61,9 +62,6 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/30"></div>
 
                         <div class="montra__texto relative z-10 flex h-full max-w-2xl flex-col justify-end gap-3 p-6 pb-28 md:p-10 md:pb-32">
-                            <p class="flex items-center gap-2 text-xs font-semibold tracking-wider text-primary uppercase">
-                                <span class="h-px w-6 bg-primary"></span> Em destaque
-                            </p>
                             <h2 class="font-display text-3xl leading-[1.05] font-bold tracking-tight text-balance text-white md:text-5xl">{{ $jogo->nome }}</h2>
                             <p class="text-sm text-white/75 md:text-base">
                                 {{ $jogo->estudio_nome }}
@@ -113,9 +111,9 @@
                     </div>
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                         @foreach ($familias->where('familia', '!=', 'outra') as $familia)
-                            <a href="{{ route('plataformas.show', $familia->familia) }}" data-revelar style="--i: {{ $loop->index }}"
+                            <a href="{{ route('plataformas.show', $familia->familia) }}"
                                 class="cartao-jogo group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card-solid p-4">
-                                <i data-lucide="{{ $familia->icone }}" class="h-6 w-6 text-primary transition-transform group-hover:scale-110"></i>
+                                <i data-lucide="{{ $familia->icone }}" class="h-6 w-6 text-primary"></i>
                                 <span>
                                     <span class="block font-display text-lg font-bold text-foreground">{{ $familia->nome }}</span>
                                     <span class="block text-xs text-muted-foreground">{{ $familia->total }} {{ $familia->total == 1 ? 'jogo' : 'jogos' }}</span>
@@ -166,7 +164,7 @@
             @if ($destaques->count())
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($destaques->take(8) as $estudio)
-                        <a href="{{ route('jogos.porEstudio', $estudio->id) }}" data-revelar style="--i: {{ $loop->index }}"
+                        <a href="{{ route('jogos.porEstudio', $estudio->id) }}"
                             class="cartao-jogo group flex flex-col overflow-hidden rounded-2xl border border-border bg-card-solid">
                             @include('partials.mosaico-capas', ['capas' => $estudio->capas, 'classes' => 'h-32'])
                             <span class="relative -mt-6 flex items-end gap-3 px-4 pb-4">
@@ -175,7 +173,7 @@
                                     'id' => $estudio->id,
                                     'foto' => $estudio->logo,
                                     'forma' => 'quadrado',
-                                    'classes' => 'h-11 w-11 shrink-0 rounded-xl text-base shadow-lg ring-4 ring-card-solid',
+                                    'classes' => 'h-11 w-11 shrink-0 rounded-xl text-base ring-4 ring-card-solid',
                                 ])
                                 <span class="min-w-0">
                                     <span class="block truncate font-bold text-foreground group-hover:text-primary">{{ $estudio->nome }}</span>

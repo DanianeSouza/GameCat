@@ -31,7 +31,7 @@
         ];
     @endphp
 
-    <div class="animate-fade-in space-y-8">
+    <div class="space-y-8">
         <header class="page-header">
             {{-- Gato a dormir com Z e estrelas (resources/js/cenas/sono.js) --}}
             @include('partials.animacao', [
@@ -39,8 +39,7 @@
                 'classes' => 'absolute inset-y-0 right-0 hidden w-1/2 md:block [mask-image:linear-gradient(to_left,black_70%,transparent)]',
             ])
             <div class="relative">
-                <p class="flex items-center gap-2 text-xs font-semibold tracking-wider text-primary uppercase"><i data-lucide="coffee" class="h-4 w-4"></i> Pausa</p>
-                <h1 class="page-title mt-1">Zona de <span class="text-gradient">descanso</span></h1>
+                <h1 class="page-title">Zona de <span class="texto-destaque">descanso</span></h1>
                 <p class="page-subtitle">Um minuto para desligar: brinca com a água, bate recordes, desafia um amigo ou desenha um caleidoscópio.</p>
             </div>
         </header>
@@ -76,7 +75,7 @@
                     </div>
 
                     <div @class(['grid gap-4', 'lg:grid-cols-[minmax(0,1fr)_17rem]' => $comRanking])>
-                        <div class="palco-descanso relative h-[26rem] overflow-hidden rounded-3xl border border-border bg-background/70 md:h-[34rem]">
+                        <div class="palco-descanso relative h-[26rem] overflow-hidden rounded-2xl border border-border bg-background/70 md:h-[34rem]">
                             @if ($livre)
                                 @include('partials.animacao', [
                                     'nome' => $atividade['id'],
@@ -102,14 +101,14 @@
 
                         @if ($comRanking)
                             {{-- Ranking (resources/js/ranking.js): top 10, o teu melhor e a última partida --}}
-                            <aside class="ranking glass-card rounded-3xl p-5" aria-labelledby="titulo-ranking-{{ $atividade['id'] }}"
+                            <aside class="ranking cartao rounded-2xl p-5" aria-labelledby="titulo-ranking-{{ $atividade['id'] }}"
                                 data-ranking="{{ $atividade['id'] }}" data-url="{{ route('descanso.ranking', $atividade['id']) }}"
                                 data-enviar="{{ route('descanso.pontuacao') }}" data-partida="{{ route('descanso.partida') }}">
                                 <h2 id="titulo-ranking-{{ $atividade['id'] }}" class="flex items-center gap-2 font-display text-lg font-bold">
                                     <i data-lucide="trophy" class="h-5 w-5 text-gold"></i> Ranking
                                 </h2>
                                 <ol data-ranking-lista class="mt-3 space-y-1.5"></ol>
-                                <p data-ranking-meu class="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">A carregar...</p>
+                                <p data-ranking-meu class="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">A carregar…</p>
                                 <p data-ranking-aviso class="mt-1 text-xs font-semibold text-primary" role="status"></p>
                             </aside>
                         @endif

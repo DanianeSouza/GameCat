@@ -13,7 +13,7 @@
             ],
             [
                 'icone' => 'lock',
-                'cor' => 'text-violet bg-violet/10',
+                'cor' => 'text-primary bg-primary/10',
                 'titulo' => 'Quem tem acesso aos teus dados',
                 'texto' => 'Só tu vês os teus dados pessoais completos, na página "O Meu Perfil". Os administradores veem o teu nome, email e papel na Gestão de Utilizadores, apenas para administrar contas: na lista o email aparece parcialmente escondido; a exportação em CSV, usada só para administração, inclui o email completo. Ninguém consegue ver a tua password. As tuas reviews, a tua foto e o teu perfil público são visíveis a qualquer visitante. Não vendemos nem partilhamos dados com terceiros.',
             ],
@@ -43,7 +43,7 @@
             ],
             [
                 'icone' => 'file-text',
-                'cor' => 'text-violet bg-violet/10',
+                'cor' => 'text-primary bg-primary/10',
                 'titulo' => 'Base legal',
                 'texto' => 'O tratamento segue o Regulamento Geral sobre a Proteção de Dados (Regulamento (UE) 2016/679, RGPD) e a Lei n.º 58/2019, de 8 de agosto, que o executa em Portugal. Os dados da conta são tratados para prestar o serviço que pedes ao registar-te (artigo 6.º, n.º 1, alínea b) do RGPD). As regras sobre cookies seguem a Lei n.º 41/2004 (privacidade nas comunicações eletrónicas).',
             ],
@@ -56,15 +56,15 @@
         ];
     @endphp
 
-    <div class="mx-auto max-w-3xl animate-fade-in space-y-6">
+    <div class="mx-auto max-w-3xl space-y-6">
         <div>
-            <h1 class="page-title text-3xl md:text-3xl">Política de <span class="text-gradient">Privacidade</span></h1>
+            <h1 class="page-title text-3xl md:text-3xl">Política de <span class="texto-destaque">Privacidade</span></h1>
             <p class="page-subtitle">Como tratamos os teus dados no {{ config('app.name') }}. Última atualização: {{ \Illuminate\Support\Carbon::parse(config('legal.atualizado_em'))->locale('pt')->translatedFormat('j \d\e F \d\e Y') }}.
                 Ver também os <a href="{{ route('termos') }}" class="link">Termos de Utilização</a>.</p>
         </div>
 
         @foreach ($seccoes as $seccao)
-            <section class="glass-card rounded-2xl p-6 md:p-8">
+            <section class="cartao rounded-2xl p-6 md:p-8">
                 <h2 class="mb-3 flex items-center gap-3 font-display text-lg font-bold">
                     <span class="rounded-lg p-2 {{ $seccao['cor'] }}"><i data-lucide="{{ $seccao['icone'] }}" class="h-4 w-4"></i></span>
                     {{ $seccao['titulo'] }}

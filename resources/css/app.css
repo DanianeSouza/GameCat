@@ -1,5 +1,7 @@
-/* Identidade: azul-noite com azul elétrico (ações) e magenta (destaques).
- * paper #070B1D · primary #4D8DFF · magenta #FF3EC9 · display Space Grotesk · body Plus Jakarta Sans
+/* Hallmark · redesign (anti-IA) · genre: atmospheric · theme: custom "arcade noturno"
+ * paper #070B1D · uma só cor de destaque: primary #4D8DFF (o magenta fica só nos jogos e no gato)
+ * display Bricolage Grotesque · body Plus Jakarta Sans · números e jogos Pixelify Sans
+ * superfícies sólidas (sem vidro, sem brilhos, sem gradientes no texto) · ver design.md
  */
 @import 'tailwindcss';
 
@@ -34,12 +36,16 @@
     /* Cores de apoio para distinguir áreas (magenta = estúdios e destaques) */
     --color-magenta: #ff3ec9;
     --color-cyan: #38c8ff;
-    --color-violet: #f45bd9;
     --color-gold: #ffd54f;
     --color-danger: #ff5252;
+    /* Pódio do ranking (com o gold acima) */
+    --color-prata: #c9d1e8;
+    --color-bronze: #e09a5f;
 
     --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    /* Letra de píxeis: números (estatísticas, ranking) e textos dos jogos */
+    --font-pixel: 'Pixelify Sans Variable', 'Pixelify Sans', ui-monospace, monospace;
     --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, monospace;
 
     --radius-card: 1rem;
@@ -120,11 +126,6 @@
 
     body {
         @apply min-h-dvh bg-background font-sans text-foreground antialiased;
-        /* Brilho subtil no fundo, como no Figma, para dar profundidade */
-        background-image:
-            radial-gradient(circle at 15% 50%, rgb(77 141 255 / 0.05), transparent 28%),
-            radial-gradient(circle at 85% 30%, rgb(255 62 201 / 0.04), transparent 28%);
-        background-attachment: fixed;
     }
 
     h1,
@@ -181,44 +182,44 @@
  * Utilitários próprios (podem ser combinados com @apply e variantes)
  * ------------------------------------------------------------------ */
 
-/* Cartão de vidro: a superfície base de todo o design */
-@utility glass-card {
-    @apply border border-border bg-card shadow-[0_4px_24px_-8px_rgb(0_0_0/0.5)] backdrop-blur-xl;
+/* Cartão: superfície sólida, contorno fino. Sem vidro fosco (não há nada
+   por trás para desfocar) e sem sombra: a elevação vem da cor da superfície. */
+@utility cartao {
+    @apply border border-border bg-card-solid;
 }
 
-@utility glass-card-hover {
-    @apply transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_20px_-5px_rgb(77_141_255/0.2)];
+/* Cartão clicável: no hover a superfície clareia e o contorno ganha cor (sem brilho) */
+@utility cartao-hover {
+    @apply transition-[background-color,border-color] duration-200 hover:border-primary/50 hover:bg-secondary/60;
 }
 
-@utility text-gradient {
-    @apply bg-gradient-to-r from-primary to-magenta bg-clip-text text-transparent;
+/* Palavra em destaque num título: cor sólida + traço desenhado por baixo */
+@utility texto-destaque {
+    @apply text-primary underline decoration-primary/40 decoration-[0.08em] underline-offset-[0.14em];
 }
 
 /* Base comum a todos os botões */
 @utility btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold whitespace-nowrap transition-all duration-200 select-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 select-none;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
     @apply active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
 }
 
 @layer components {
-    /* Cabeçalho de página (cartão com título + ações) */
-    /* Cabeçalho das páginas: superfície com dois brilhos (azul e magenta),
-       contorno em gradiente e espaço para um fundo decorativo à direita */
+    /* Cabeçalho das páginas: superfície sólida e um só traço azul no topo,
+       como a etiqueta de um cartucho. Espaço à direita para a animação. */
     .page-header {
-        @apply relative isolate flex flex-col gap-4 overflow-hidden rounded-3xl border border-border bg-card-solid p-6 sm:flex-row sm:items-end sm:justify-between md:min-h-[13rem] md:p-10;
-        background-image:
-            radial-gradient(ellipse 60% 90% at 0% 0%, rgb(77 141 255 / 0.16), transparent 70%),
-            radial-gradient(ellipse 50% 80% at 100% 100%, rgb(255 62 201 / 0.12), transparent 70%);
+        @apply relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-card-solid p-6 sm:flex-row sm:items-end sm:justify-between md:min-h-[13rem] md:p-10;
     }
 
     .page-header::before {
-        /* fio de luz no topo */
         content: '';
         position: absolute;
-        inset: 0 0 auto;
-        height: 1px;
-        background: linear-gradient(90deg, transparent, rgb(77 141 255 / 0.7), rgb(255 62 201 / 0.7), transparent);
+        top: 0;
+        left: 2.5rem;
+        width: 3rem;
+        height: 3px;
+        background: var(--color-primary);
     }
 
     .page-title {
@@ -235,7 +236,7 @@
 
     /* ---------- Botões ---------- */
     .btn-primary {
-        @apply btn bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[0_0_20px_rgb(77_141_255/0.35)];
+        @apply btn bg-primary text-primary-foreground hover:bg-primary/85;
     }
 
     .btn-secondary {
@@ -273,11 +274,11 @@
 
     /* ---------- Formulários ---------- */
     .field-label {
-        @apply mb-2 block text-xs font-bold tracking-wider text-muted-foreground uppercase;
+        @apply mb-2 block text-sm font-semibold text-muted-foreground;
     }
 
     .field-input {
-        @apply w-full rounded-xl border border-border bg-background p-3 text-sm font-medium text-foreground transition-all placeholder:text-muted-foreground;
+        @apply w-full rounded-lg border border-border bg-background p-3 text-sm font-medium text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground;
         @apply focus:border-primary focus:ring-1 focus:ring-primary/50 focus:outline-none;
         @apply disabled:cursor-not-allowed disabled:opacity-60;
     }
@@ -353,7 +354,7 @@
 
     /* ---------- Tabelas ---------- */
     .table-card {
-        @apply glass-card overflow-hidden rounded-2xl;
+        @apply cartao overflow-hidden rounded-2xl;
     }
 
     .data-table {
@@ -365,13 +366,13 @@
     }
 
     .data-table th {
-        @apply bg-secondary/30 px-6 py-4 text-xs font-bold tracking-wider whitespace-nowrap uppercase;
+        @apply bg-secondary/30 px-6 py-4 text-sm font-semibold whitespace-nowrap;
     }
 
     /* Tabelas com menus suspensos não podem cortar o conteúdo: em ecrãs
        largos tiram o overflow e arredondam os cantos do cabeçalho. */
     .table-card-open {
-        @apply glass-card rounded-2xl;
+        @apply cartao rounded-2xl;
     }
 
     .table-card-open th:first-child {
@@ -392,28 +393,40 @@
 
     /* ---------- Navegação lateral ---------- */
     .nav-link {
-        @apply flex items-center justify-between gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-bold text-muted-foreground transition-all duration-200 hover:bg-secondary/50 hover:text-foreground;
+        @apply relative flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground;
     }
 
     .nav-link svg {
-        @apply h-5 w-5 shrink-0 transition-transform group-hover:scale-110;
+        @apply h-5 w-5 shrink-0;
     }
 
+    /* Página atual: texto claro e um píxel azul à esquerda (sem caixa nem brilho) */
     .nav-link.is-active {
-        @apply border-primary/20 bg-primary/10 text-primary shadow-[0_0_10px_rgb(77_141_255/0.05)];
+        @apply text-foreground;
     }
 
-    .nav-link-admin.is-active {
-        @apply border-gold/20 bg-gold/10 text-gold shadow-[0_0_10px_rgb(255_213_79/0.05)];
+    .nav-link.is-active::before {
+        content: '';
+        position: absolute;
+        left: -0.25rem;
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        translate: 0 -50%;
+        background: var(--color-primary);
+    }
+
+    .nav-link-admin.is-active::before {
+        background: var(--color-gold);
     }
 
     .nav-section {
-        @apply mb-3 px-2 text-xs font-bold tracking-wider uppercase;
+        @apply mb-2 px-3 text-sm font-semibold text-muted-foreground/80;
     }
 
     /* ---------- Avatar ---------- */
     .avatar {
-        @apply flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br font-display font-bold text-white;
+        @apply flex shrink-0 items-center justify-center overflow-hidden rounded-full font-display font-bold;
     }
 
     .avatar img {
@@ -611,36 +624,8 @@
  * <html class="movimento-ativo">: sem JS, a página aparece completa.
  * ================================================================== */
 
-/* Entrada ao fazer scroll: sobe 18 px e aparece. --i escalona os itens.
-   Usa "translate" (e não "transform") para não anular o transform do
-   hover/inclinação dos cartões; por isso cada propriedade tem o seu atraso. */
-.movimento-ativo [data-revelar] {
-    opacity: 0;
-    translate: 0 18px;
-    transition-property: opacity, translate, transform, box-shadow, border-color;
-    transition-duration: 0.5s, 0.5s, 0.35s, 0.35s, 0.35s;
-    transition-timing-function: var(--ease-out-soft);
-    transition-delay: calc(var(--i, 0) * 40ms), calc(var(--i, 0) * 40ms), 0s, 0s, 0s;
-}
-
-.movimento-ativo [data-revelar].is-visivel {
-    opacity: 1;
-    translate: none;
-}
-
-/* Ao mudar de página dentro do site, a página nova já não "entra" com
-   animação (só a transição suave entre páginas): o que está à vista aparece
-   logo e só o que está mais abaixo é revelado ao fazer scroll. Assim um
-   clique num botão não parece que a página pisca/encolhe. */
-.navegacao-interna [data-revelar]:not(.revelar-depois) {
-    opacity: 1;
-    translate: none;
-    transition-delay: 0s;
-}
-
-.navegacao-interna .animate-fade-in {
-    animation: none;
-}
+/* Sem animações de entrada ao fazer scroll: o conteúdo está simplesmente
+   lá. A única entrada animada do site é a montra da página inicial. */
 
 /* Imagens aparecem com fade quando acabam de carregar (sem "saltos") */
 .movimento-ativo img.img-suave {
@@ -656,12 +641,10 @@ img.img-suave.is-erro {
     visibility: hidden;
 }
 
-/* Cartão de jogo com capa: levanta, sombra tingida de verde, zoom lento */
+/* Cartão de jogo com capa: no hover o contorno ganha a cor da capa e a
+   imagem aproxima-se devagar. Um só sinal, sem sombra colorida nem 3D. */
 .cartao-jogo {
-    transition:
-        transform 0.35s var(--ease-out-soft),
-        box-shadow 0.35s ease,
-        border-color 0.35s ease;
+    transition: border-color 0.25s ease;
 }
 
 .cartao-jogo .cartao-jogo__imagem {
@@ -671,50 +654,12 @@ img.img-suave.is-erro {
 /* --cor: cor de destaque da capa (coluna jogos.cor); sem ela, o azul principal */
 .cartao-jogo:hover,
 .cartao-jogo:focus-visible {
-    transform: translateY(-4px);
-    border-color: color-mix(in oklab, var(--cor, var(--color-primary)) 45%, transparent);
-    box-shadow: 0 22px 44px -22px color-mix(in oklab, var(--cor, var(--color-primary)) 55%, transparent);
+    border-color: color-mix(in oklab, var(--cor, var(--color-primary)) 60%, transparent);
 }
 
 .cartao-jogo:hover .cartao-jogo__imagem,
 .cartao-jogo:focus-visible .cartao-jogo__imagem {
-    transform: scale(1.06);
-}
-
-.cartao-jogo:active {
-    transform: translateY(-2px) scale(0.99);
-}
-
-/* Inclinação 3D (só com rato): o JS dá --rx/--ry (ângulos) e --mx/--my
-   (posição do cursor, para o brilho). Ver iniciarInclinacao() */
-.cartao-jogo[data-inclinar]:hover {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
-}
-
-.cartao-jogo[data-inclinar]:active {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px) scale(0.99);
-}
-
-.cartao-jogo.is-inclinando {
-    transition-property: opacity, translate, transform, box-shadow, border-color;
-    transition-duration: 0.7s, 0.7s, 0.12s, 0.35s, 0.35s;
-    transition-delay: 0s;
-}
-
-.cartao-jogo[data-inclinar]::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.16), transparent 45%);
-    opacity: 0;
-    transition: opacity 0.35s ease;
-}
-
-.cartao-jogo[data-inclinar]:hover::after {
-    opacity: 1;
+    transform: scale(1.04);
 }
 
 /* Esqueleto: enquanto a imagem carrega, o espaço dela tem um brilho a
@@ -731,14 +676,7 @@ img.img-suave.is-erro {
     to { background-position: -120% 0; }
 }
 
-/* Ficha do jogo: brilho e sombra com a cor de destaque da capa (--cor) */
-.ficha {
-    box-shadow: 0 40px 120px -60px var(--cor, transparent);
-}
-
-.ficha__brilho {
-    background: radial-gradient(ellipse 75% 90% at 0% 100%, color-mix(in oklab, var(--cor, transparent) 30%, transparent), transparent 70%);
-}
+/* Ficha do jogo: a cor de destaque da capa (--cor) só no nome do estúdio */
 
 .ficha__estudio {
     color: color-mix(in oklab, var(--cor, var(--color-primary)) 70%, white);
@@ -842,7 +780,6 @@ img.img-suave.is-erro {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .movimento-ativo [data-revelar],
     .movimento-ativo img.img-suave {
         opacity: 1;
         translate: none;
@@ -979,7 +916,7 @@ img.img-suave.is-erro {
     aspect-ratio: 1;
     width: 2.5rem;
     margin-inline: 1rem;
-    color: var(--color-violet);
+    color: var(--color-primary);
 }
 
 .pesquisa__capa--recente {
@@ -998,10 +935,8 @@ img.img-suave.is-erro {
     align-items: center;
     justify-content: space-between;
     padding: 0.75rem 0.75rem 0.25rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--color-muted-foreground);
 }
 
@@ -1235,36 +1170,32 @@ img.img-suave.is-erro {
     background: var(--color-secondary);
 }
 
-.rodape::before {
-    content: '';
-    position: absolute;
-    inset: -1px 10% auto;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgb(77 141 255 / 0.6), rgb(255 62 201 / 0.6), transparent);
+.rodape__gato {
+    image-rendering: pixelated;
 }
 
-.rodape__titulo {
-    margin-bottom: 0.875rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+/* Uma só linha (quebra em várias no telemóvel), separada por pontos */
+.rodape__linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.875rem;
     color: var(--color-muted-foreground);
 }
 
-.rodape__lista {
-    display: grid;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-}
-
-.rodape__lista a {
+.rodape__linha a {
+    white-space: nowrap;
     color: #c3c9e6;
     transition: color 0.15s ease;
 }
 
-.rodape__lista a:hover {
+.rodape__linha a:hover {
     color: var(--color-primary);
+}
+
+.rodape__topo {
+    margin-left: auto;
 }
 
 /* ==================================================================
@@ -1301,81 +1232,14 @@ img.img-suave.is-erro {
 }
 
 /* ---------- Fundo animado de todo o site (partials/fundo-site) ----------
-   Auroras de luz, chão em grelha retro e píxeis a subir. Tudo com
-   transform/opacity, em camadas fixas atrás do conteúdo. */
+   Só píxeis soltos a subir muito devagar (poeira de estrelas em 8 bits).
+   Sem auroras nem grelha: o fundo não compete com o conteúdo. */
 .fundo-site {
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-}
-
-.fundo-site__aurora {
-    position: absolute;
-    width: 70vmax;
-    height: 70vmax;
-    border-radius: 9999px;
-    will-change: transform;
-    animation: aurora 46s ease-in-out infinite alternate;
-}
-
-.fundo-site__aurora--azul {
-    top: -35vmax;
-    left: -15vmax;
-    background: radial-gradient(circle, rgb(77 141 255 / 0.13), transparent 62%);
-}
-
-.fundo-site__aurora--magenta {
-    right: -25vmax;
-    top: 10vh;
-    background: radial-gradient(circle, rgb(255 62 201 / 0.09), transparent 62%);
-    animation-duration: 58s;
-    animation-delay: -20s;
-    animation-direction: alternate-reverse;
-}
-
-.fundo-site__aurora--ciano {
-    bottom: -45vmax;
-    left: 25vw;
-    background: radial-gradient(circle, rgb(34 211 238 / 0.07), transparent 62%);
-    animation-duration: 64s;
-    animation-delay: -35s;
-}
-
-@keyframes aurora {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(12vw, 8vh, 0) scale(1.15); }
-    100% { transform: translate3d(-8vw, 14vh, 0) scale(0.95); }
-}
-
-/* Chão em perspetiva: a grelha interior anda uma célula e repete */
-.fundo-site__chao {
-    position: absolute;
-    left: -50%;
-    right: -50%;
-    bottom: 0;
-    height: 42vh;
-    overflow: hidden;
-    transform: perspective(420px) rotateX(62deg);
-    transform-origin: bottom center;
-    mask-image: linear-gradient(to top, rgb(0 0 0 / 0.9), transparent 85%);
-    opacity: 0.55;
-}
-
-.fundo-site__grelha {
-    position: absolute;
-    inset: -64px 0 0;
-    background-image:
-        linear-gradient(rgb(77 141 255 / 0.16) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(255 62 201 / 0.11) 1px, transparent 1px);
-    background-size: 64px 64px;
-    will-change: transform;
-    animation: grelha-avanca 3.2s linear infinite;
-}
-
-@keyframes grelha-avanca {
-    to { transform: translate3d(0, 64px, 0); }
 }
 
 /* Píxeis: um elemento de 2 px com muitas sombras; a camada sobe 100vh e repete */
@@ -1400,8 +1264,6 @@ img.img-suave.is-erro {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .fundo-site__aurora,
-    .fundo-site__grelha,
     .fundo-site__pixeis {
         animation: none;
     }
@@ -1466,7 +1328,7 @@ img.img-suave.is-erro {
     background: var(--color-primary);
     border-color: var(--color-primary);
     color: var(--color-primary-foreground);
-    box-shadow: 0 0 0 4px rgb(77 141 255 / 0.25), 0 8px 22px rgb(77 141 255 / 0.35);
+    box-shadow: 0 0 0 3px rgb(7 11 29 / 0.9);
 }
 
 .comparar-botao:has(input:checked) .comparar-botao__icone {
@@ -1761,16 +1623,74 @@ img.img-suave.is-erro {
 }
 
 .separador.is-bloqueado:not([aria-selected='true']) {
-    opacity: 0.7;
+    /* Bloqueado: o cadeado já o diz; o texto mantém o contraste AA */
+    border-style: dashed;
 }
 
 .palco-descanso {
     background-image: radial-gradient(ellipse at 50% 120%, rgb(77 141 255 / 0.12), transparent 60%);
 }
 
-/* Emblema do logótipo: brilho azul/magenta como no original */
-.marca__emblema {
-    box-shadow: 0 0 18px rgb(77 141 255 / 0.35), 0 0 30px rgb(255 62 201 / 0.15);
+/* Emblema do logótipo: sem brilho, o gato chega */
+
+/* ---------- Placar (números principais, partials/placar) ----------
+   Uma faixa com linhas finas, números em letra de píxeis. */
+.placar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    border-block: 1px solid var(--color-border);
+}
+
+.placar__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.25rem 1.5rem 1.25rem 0;
+}
+
+.placar__item + .placar__item {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--color-border);
+}
+
+.placar__rotulo {
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+}
+
+.placar__valor {
+    font-family: var(--font-pixel);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--color-foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+.placar__sufixo {
+    margin-left: 0.15em;
+    font-size: 0.5em;
+    color: var(--color-muted-foreground);
+}
+
+.placar__nota {
+    font-size: 0.8125rem;
+    color: var(--color-primary);
+}
+
+.placar__nota.is-desce {
+    color: var(--color-danger);
+}
+
+@media (max-width: 40rem) {
+    .placar__item:nth-child(odd) {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .placar__item:nth-child(n + 3) {
+        border-top: 1px solid var(--color-border);
+    }
 }
 
 /* ---------- Avatares predefinidos (perfil) ---------- */
@@ -1791,11 +1711,11 @@ img.img-suave.is-erro {
 }
 
 .avatar-opcao:hover {
-    transform: translateY(-2px) scale(1.04);
+    transform: translateY(-2px);
 }
 
 .avatar-opcao:has(input:checked) {
-    box-shadow: 0 0 0 3px var(--color-card-solid, #0d1330), 0 0 0 5px var(--color-primary), 0 8px 20px rgb(77 141 255 / 0.35);
+    box-shadow: 0 0 0 3px var(--color-card-solid), 0 0 0 5px var(--color-primary);
 }
 
 .avatar-opcao:has(input:checked)::after {
@@ -1841,6 +1761,11 @@ img.img-suave.is-erro {
 .ranking__posicao {
     width: 1.75rem;
     text-align: center;
-    font-weight: 700;
+    font-family: var(--font-pixel);
+    font-weight: 600;
     color: var(--color-muted-foreground);
 }
+
+.ranking__posicao.is-ouro { color: var(--color-gold); }
+.ranking__posicao.is-prata { color: var(--color-prata); }
+.ranking__posicao.is-bronze { color: var(--color-bronze); }

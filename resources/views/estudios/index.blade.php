@@ -7,7 +7,7 @@
         $ehAdmin = auth()->user()?->can('gerir-catalogo') ?? false;
     @endphp
 
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <div class="page-header md:min-h-[15rem]">
             {{-- Globo de pontos e letras (Originkit Globe Study): estúdios de todo o mundo --}}
             @include('partials.animacao', [
@@ -27,7 +27,7 @@
             ])
 
             <div class="relative z-10">
-                <h1 class="page-title text-3xl md:text-3xl">Diretório de <span class="text-violet">Estúdios</span></h1>
+                <h1 class="page-title text-3xl md:text-3xl">Diretório de <span class="text-primary">Estúdios</span></h1>
                 <p class="page-subtitle">Descobre e acompanha os criadores por trás dos teus jogos favoritos.</p>
             </div>
 
@@ -36,7 +36,7 @@
                     <i data-lucide="search"></i>
                     <label for="pesquisa-estudios" class="sr-only">Pesquisar estúdios</label>
                     <input id="pesquisa-estudios" type="search" name="search" value="{{ request('search') }}"
-                        placeholder="Pesquisar (min. 3 letras)..." class="field-input focus:border-violet focus:ring-violet/50"
+                        placeholder="Pesquisar (min. 3 letras)…" class="field-input focus:border-primary focus:ring-primary/50"
                         minlength="3" title="Escreve pelo menos 3 letras para pesquisar">
                 </form>
                 @if ($ehAdmin)
@@ -59,7 +59,7 @@
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($estudios as $estudio)
                 @php $aSeguir = $seguidos->contains($estudio->id); @endphp
-                <article data-revelar style="--i: {{ $loop->index % 3 }}"
+                <article
                     class="cartao-jogo group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card-solid">
                     {{-- Capas dos jogos do estúdio, em mosaico --}}
                     @include('partials.mosaico-capas', ['capas' => $estudio->capas, 'classes' => 'h-40'])
@@ -70,7 +70,7 @@
                             'id' => $estudio->id,
                             'foto' => $estudio->logo,
                             'forma' => 'quadrado',
-                            'classes' => 'mb-4 h-14 w-14 text-xl shadow-xl ring-4 ring-card-solid',
+                            'classes' => 'mb-4 h-14 w-14 text-xl ring-4 ring-card-solid',
                         ])
                         <h2 class="font-display text-xl font-bold text-balance group-hover:text-primary">{{ $estudio->nome }}</h2>
                         @if ($estudio->localizacao)
@@ -96,7 +96,7 @@
                                     </button>
                                 @else
                                     <button type="submit"
-                                        class="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-secondary py-2 text-sm font-bold text-foreground transition-colors hover:border-violet hover:bg-violet hover:text-background">
+                                        class="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-secondary py-2 text-sm font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-background">
                                         Seguir
                                     </button>
                                 @endif

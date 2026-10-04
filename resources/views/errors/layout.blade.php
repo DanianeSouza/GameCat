@@ -56,24 +56,13 @@
             ],
         ])
 
-        {{-- Brilho ambiente de fundo --}}
-        <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-            <div class="absolute -top-[20%] -right-[10%] h-[50%] w-[50%] rounded-full bg-primary/10 blur-[120px]"></div>
-            <div class="absolute top-[60%] -left-[10%] h-[60%] w-[40%] rounded-full bg-cyan/10 blur-[120px]"></div>
-        </div>
 
         <header class="relative z-10 px-4 py-6 sm:px-8">
-            <a href="{{ url('/') }}" class="inline-flex items-center gap-3 rounded-xl">
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent shadow-[0_0_15px_rgb(77_141_255/0.3)]">
-                    <i data-lucide="gamepad-2" class="h-6 w-6 text-primary-foreground"></i>
-                </span>
-                <span class="font-display text-xl font-bold tracking-tight text-gradient">{{ config('app.name') }}</span>
-            </a>
+            @include('partials.brand')
         </header>
 
         <main id="conteudo" class="relative z-10 flex flex-1 items-center justify-center px-4 pb-16">
-            <div class="glass-card relative w-full max-w-lg overflow-hidden rounded-2xl p-8 text-center md:p-10">
-                <div class="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-primary/10 blur-[80px]" aria-hidden="true"></div>
+            <div class="cartao relative w-full max-w-lg overflow-hidden rounded-2xl p-8 text-center md:p-10">
                 <span class="relative mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary">
                     <i data-lucide="{{ $icone }}" class="h-7 w-7 text-muted-foreground"></i>
                 </span>

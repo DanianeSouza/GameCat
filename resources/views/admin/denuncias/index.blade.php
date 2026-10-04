@@ -3,7 +3,7 @@
 @section('title', 'Fila de Denúncias')
 
 @section('content')
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <div>
             <h1 class="flex items-center gap-3 text-3xl font-bold tracking-tight text-gold">
                 <i data-lucide="shield-alert" class="h-8 w-8"></i> Fila de Denúncias
@@ -13,7 +13,7 @@
 
         <div class="grid gap-4">
             @forelse ($reviewsDenunciadas as $item)
-                <article class="glass-card flex flex-col overflow-hidden rounded-2xl border-l-4 border-l-gold sm:flex-row">
+                <article class="cartao flex flex-col overflow-hidden rounded-2xl sm:flex-row">
                     <div class="flex-1 border-b border-border p-4 sm:border-r sm:border-b-0 sm:p-6">
                         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                             <span class="font-bold text-foreground">

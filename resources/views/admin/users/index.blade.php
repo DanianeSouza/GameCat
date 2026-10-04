@@ -11,7 +11,7 @@
         ];
     @endphp
 
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <div class="page-header">
             <div>
                 <h1 class="page-title text-3xl md:text-3xl">Gestão de <span class="text-primary">Utilizadores</span></h1>
@@ -22,7 +22,7 @@
                 <div class="field-search w-full sm:w-64">
                     <i data-lucide="search"></i>
                     <label for="pesquisa-utilizadores" class="sr-only">Pesquisar utilizador</label>
-                    <input id="pesquisa-utilizadores" type="search" placeholder="Pesquisar utilizador..." class="field-input"
+                    <input id="pesquisa-utilizadores" type="search" placeholder="Pesquisar utilizador…" class="field-input"
                         data-filter-rows="#lista-utilizadores" data-filter-empty="#sem-utilizadores" autocomplete="off">
                 </div>
                 <a href="{{ route('admin.users.export') }}" download class="btn-secondary h-10 px-4 py-0" title="Exportar CSV">

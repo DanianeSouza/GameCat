@@ -132,7 +132,7 @@ export default function montar(elemento) {
     }
 
     function texto(ctx, conteudo, x, y, tamanho, cor) {
-        ctx.font = `700 ${tamanho}px "Space Grotesk", sans-serif`;
+        ctx.font = `700 ${tamanho}px "Pixelify Sans Variable", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = cor;

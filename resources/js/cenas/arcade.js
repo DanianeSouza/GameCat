@@ -329,7 +329,7 @@ export default function montar(elemento, props = {}) {
         ctx.fillStyle = rgba(cores.nave, 0.25);
         ctx.fillRect(zona.x0, nave.y + p * 7, zona.x1 - zona.x0, 1);
 
-        ctx.font = `700 ${Math.round(p * 2.6)}px "Space Grotesk", ui-monospace, monospace`;
+        ctx.font = `700 ${Math.round(p * 2.6)}px "Pixelify Sans Variable", ui-monospace, monospace`;
         ctx.textBaseline = 'top';
         ctx.textAlign = 'right';
         ctx.fillStyle = 'rgba(203,213,225,0.75)';
@@ -342,7 +342,7 @@ export default function montar(elemento, props = {}) {
         }
 
         if (avisoNivel > 0) {
-            ctx.font = `700 ${Math.round(p * 5)}px "Space Grotesk", ui-monospace, monospace`;
+            ctx.font = `700 ${Math.round(p * 5)}px "Pixelify Sans Variable", ui-monospace, monospace`;
             ctx.fillStyle = `rgba(255,255,255,${Math.min(1, avisoNivel)})`;
             ctx.textBaseline = 'middle';
             ctx.fillText(`NÍVEL ${nivel}`, (zona.x0 + zona.x1) / 2, cena.altura * 0.42);

@@ -8,7 +8,7 @@
         $doisFatoresAtivo = (bool) $user->two_factor_confirmed_at;
     @endphp
 
-    <div class="mx-auto max-w-5xl animate-fade-in space-y-6">
+    <div class="mx-auto max-w-5xl space-y-6">
         <div>
             <h1 class="page-title text-3xl md:text-3xl">O Meu Perfil</h1>
             <p class="page-subtitle">Gere a tua conta e as definições de segurança.</p>
@@ -17,14 +17,14 @@
         <div class="grid gap-6 md:grid-cols-3">
             {{-- Coluna lateral: foto, identificação e ações rápidas --}}
             <div class="space-y-6 md:col-span-1">
-                <section class="glass-card flex flex-col items-center rounded-2xl p-6 text-center">
+                <section class="cartao flex flex-col items-center rounded-2xl p-6 text-center">
                     <form method="POST" action="{{ route('profile.avatar.update') }}" enctype="multipart/form-data" class="relative mb-4">
                         @csrf
                         @include('partials.avatar', [
                             'nome' => $user->name,
                             'id' => $user->id,
                             'foto' => $user->avatar,
-                            'classes' => 'h-24 w-24 border-4 border-card-solid text-3xl shadow-xl',
+                            'classes' => 'h-24 w-24 border-4 border-card-solid text-3xl',
                         ])
                         <label class="absolute right-0 bottom-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-card-solid bg-primary text-primary-foreground transition-colors hover:bg-primary/80 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring"
                             title="Mudar foto de perfil">
@@ -56,13 +56,13 @@
 
                 {{-- Avatares predefinidos (pixel art): alternativa a carregar uma foto --}}
                 @php $avatarAtual = \App\Support\Avatares::idPredefinido($user->avatar); @endphp
-                <section id="avatares" class="glass-card scroll-mt-24 rounded-2xl p-6" aria-labelledby="titulo-avatares">
+                <section id="avatares" class="cartao scroll-mt-24 rounded-2xl p-6" aria-labelledby="titulo-avatares">
                     <h2 id="titulo-avatares" class="border-b border-border pb-2 font-bold">Escolher um avatar</h2>
                     <form method="POST" action="{{ route('profile.avatar.predefinido') }}" class="mt-4 space-y-4">
                         @csrf
                         @foreach (\App\Support\Avatares::porGrupo() as $grupo => $avatares)
                             <fieldset>
-                                <legend class="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{ $grupo }}</legend>
+                                <legend class="mb-2 text-sm font-medium text-muted-foreground">{{ $grupo }}</legend>
                                 <div class="grid grid-cols-3 gap-3">
                                     @foreach ($avatares as $id => $nome)
                                         <label class="avatar-opcao" title="{{ $nome }}">
@@ -79,7 +79,7 @@
                     </form>
                 </section>
 
-                <section class="glass-card space-y-3 rounded-2xl p-6">
+                <section class="cartao space-y-3 rounded-2xl p-6">
                     <h2 class="border-b border-border pb-2 font-bold">Ações da Conta</h2>
                     <a href="{{ route('users.perfil', $user->id) }}"
                         class="flex w-full items-center gap-3 rounded-xl border border-border bg-secondary/50 px-4 py-2.5 text-sm font-bold text-foreground hover:bg-secondary">
@@ -102,7 +102,7 @@
             {{-- Coluna principal --}}
             <div class="space-y-6 md:col-span-2">
                 {{-- Dados pessoais --}}
-                <section class="glass-card rounded-2xl p-6 md:p-8">
+                <section class="cartao rounded-2xl p-6 md:p-8">
                     <div class="mb-6 flex items-center gap-3 border-b border-border pb-4">
                         <span class="rounded-lg bg-cyan/10 p-2"><i data-lucide="user-round" class="h-5 w-5 text-cyan"></i></span>
                         <h2 class="font-display text-xl font-bold">Dados Pessoais</h2>
@@ -140,9 +140,9 @@
                 </section>
 
                 {{-- Password --}}
-                <section id="alterar-password" class="glass-card scroll-mt-24 rounded-2xl p-6 md:p-8">
+                <section id="alterar-password" class="cartao scroll-mt-24 rounded-2xl p-6 md:p-8">
                     <div class="mb-6 flex items-center gap-3 border-b border-border pb-4">
-                        <span class="rounded-lg bg-violet/10 p-2"><i data-lucide="key" class="h-5 w-5 text-violet"></i></span>
+                        <span class="rounded-lg bg-primary/10 p-2"><i data-lucide="key" class="h-5 w-5 text-primary"></i></span>
                         <h2 class="font-display text-xl font-bold">Alterar Password</h2>
                     </div>
                     <p class="mb-5 flex items-start gap-2 text-sm text-muted-foreground">
@@ -191,7 +191,7 @@
                 </section>
 
                 {{-- Segurança: 2FA e passkeys (#dois-fatores: link do aviso para admins) --}}
-                <section id="dois-fatores" class="glass-card scroll-mt-24 rounded-2xl p-6 md:p-8">
+                <section id="dois-fatores" class="cartao scroll-mt-24 rounded-2xl p-6 md:p-8">
                     <div class="mb-6 flex items-center gap-3 border-b border-border pb-4">
                         <span class="rounded-lg bg-primary/10 p-2"><i data-lucide="shield" class="h-5 w-5 text-primary"></i></span>
                         <h2 class="font-display text-xl font-bold">Segurança</h2>
@@ -295,7 +295,7 @@
                 </section>
 
                 {{-- RGPD: direito de acesso e portabilidade --}}
-                <section class="glass-card rounded-2xl p-6 md:p-8">
+                <section class="cartao rounded-2xl p-6 md:p-8">
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h2 class="flex items-center gap-2 font-bold">
@@ -313,7 +313,7 @@
                 </section>
 
                 {{-- Zona de perigo --}}
-                <section class="glass-card rounded-2xl border-danger/20 p-6 md:p-8">
+                <section class="cartao rounded-2xl border-danger/20 p-6 md:p-8">
                     <h2 class="font-bold text-danger">Zona de Perigo</h2>
                     <p class="mt-1 mb-4 text-sm text-muted-foreground">
                         Eliminar a conta é irreversível. Todos os teus dados pessoais e reviews serão apagados permanentemente.
@@ -358,7 +358,7 @@
 
                 if (resp.status === 423) {
                     window.location.href = '{{ route('password.confirm.redirect') }}';
-                    throw new Error('A redirecionar para confirmação de password...');
+                    throw new Error('A redirecionar para confirmação de password…');
                 }
 
                 return resp;

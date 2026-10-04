@@ -20,7 +20,9 @@ function desenhar(painel, dados, mensagem = '') {
         li.className = `ranking__linha${linha.eu ? ' is-eu' : ''}`;
         const posicao = document.createElement('span');
         posicao.className = 'ranking__posicao';
-        posicao.textContent = linha.posicao <= 3 ? ['🥇', '🥈', '🥉'][linha.posicao - 1] : `${linha.posicao}.`;
+        // Pódio em letra de píxeis (ouro, prata, bronze), como num arcade
+        posicao.textContent = String(linha.posicao).padStart(2, '0');
+        if (linha.posicao <= 3) posicao.classList.add(['is-ouro', 'is-prata', 'is-bronze'][linha.posicao - 1]);
         const nome = document.createElement('span');
         nome.className = 'min-w-0 flex-1 truncate';
         nome.textContent = linha.nome + (linha.eu ? ' (tu)' : '');
@@ -85,7 +87,7 @@ export function iniciarRankings() {
             }
             const dados = await resposta.json();
             painel.dataset.melhor = dados.meu ?? 0;
-            desenhar(painel, dados, pontos > anterior && anterior > 0 ? 'Novo recorde pessoal! 🎉' : `Partida guardada: ${pontos.toLocaleString('pt-PT')} pontos.`);
+            desenhar(painel, dados, pontos > anterior && anterior > 0 ? 'Novo recorde pessoal.' : `Partida guardada: ${pontos.toLocaleString('pt-PT')} pontos.`);
         } catch {
             const aviso = painel.querySelector('[data-ranking-aviso]');
             if (aviso) aviso.textContent = 'Sem ligação: esta partida não contou para o ranking.';

@@ -18,6 +18,10 @@
  *   }
  * "cena" tem { largura, altura, canvas } em píxeis CSS.
  */
+// Os textos dos jogos usam a letra de píxeis: pede-a já, para o primeiro
+// frame não sair com a letra de recurso (o canvas não a carrega sozinho)
+document.fonts?.load('600 16px "Pixelify Sans Variable"').catch(() => {});
+
 export function criarCena(elemento, { iniciar, desenhar }) {
     const canvas = document.createElement('canvas');
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
@@ -95,7 +99,7 @@ export function tornarInterativo(elemento, descricao) {
  * Os jogos ouvem o teclado na janela toda (para o Espaço funcionar logo
  * depois de escolher o separador), mas só quando faz sentido:
  *  - o jogo está visível no ecrã;
- *  - a pessoa não está a escrever (input, textarea...);
+ *  - a pessoa não está a escrever (input, textarea…);
  *  - o foco não está noutro botão ou link: aí o Espaço/Enter continua a
  *    carregar nesse botão e as setas continuam a fazer scroll. Exceções:
  *    o próprio jogo, os separadores e o botão de som.

@@ -9,16 +9,9 @@
       $forma   "circulo" (pessoas, por omissão) ou "quadrado" (estúdios)
 --}}
 @php
-    $gradientes = [
-        'from-blue-500 to-cyan-500',
-        'from-pink-500 to-rose-500',
-        'from-amber-500 to-orange-500',
-        'from-emerald-500 to-green-500',
-        'from-danger to-violet',
-        'from-cyan to-indigo-500',
-        'from-purple-500 to-indigo-500',
-    ];
-    $gradiente = $gradientes[($id ?? 0) % count($gradientes)];
+    // Sem foto: inicial sobre uma cor lisa da paleta (sempre a mesma por pessoa)
+    $cores = ['bg-primary/25 text-primary', 'bg-cyan/20 text-cyan', 'bg-gold/20 text-gold', 'bg-danger/20 text-danger', 'bg-secondary text-foreground'];
+    $gradiente = $cores[($id ?? 0) % count($cores)];
     $inicial = mb_strtoupper(mb_substr(trim($nome ?? '?'), 0, 1));
     $forma = ($forma ?? 'circulo') === 'quadrado' ? 'rounded-2xl' : 'rounded-full';
 @endphp

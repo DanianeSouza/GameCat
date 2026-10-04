@@ -10,7 +10,7 @@
 @endphp
 @if ($mensagem)
     <div data-flash role="status"
-        class="glass-card mb-6 flex animate-fade-in items-start gap-3 rounded-2xl border-primary/25 px-5 py-4">
+        class="cartao mb-6 flex items-start gap-3 rounded-2xl border-primary/25 px-5 py-4">
         <i data-lucide="circle-check" class="mt-0.5 h-5 w-5 shrink-0 text-primary"></i>
         <p class="flex-1 text-sm font-medium text-foreground">{{ $mensagem }}</p>
         <button type="button" data-flash-close class="rounded-lg p-1 text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
@@ -22,7 +22,7 @@
 
 {{-- Avisos (ex.: área de gestão bloqueada sem 2FA) --}}
 @if (session('aviso'))
-    <div role="alert" class="glass-card mb-6 flex items-start gap-3 rounded-2xl border-gold/30 px-5 py-4">
+    <div role="alert" class="cartao mb-6 flex items-start gap-3 rounded-2xl border-gold/30 px-5 py-4">
         <i data-lucide="shield-alert" class="mt-0.5 h-5 w-5 shrink-0 text-gold"></i>
         <p class="flex-1 text-sm font-medium text-foreground">{{ session('aviso') }}</p>
     </div>

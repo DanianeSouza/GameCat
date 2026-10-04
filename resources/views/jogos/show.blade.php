@@ -8,7 +8,7 @@
         $quando = fn ($data) => \Carbon\Carbon::parse($data)->locale(app()->getLocale())->diffForHumans();
     @endphp
 
-    <div class="animate-fade-in space-y-8">
+    <div class="space-y-8">
         <a href="{{ route('jogos.index') }}" class="inline-flex items-center text-sm font-bold text-muted-foreground hover:text-primary">
             <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i> Voltar ao Catálogo
         </a>
@@ -16,20 +16,19 @@
         {{-- Ficha do jogo: a capa ocupa o fundo; o texto fica à esquerda,
              sobre um gradiente para continuar legível --}}
         <section @if ($jogo->cor) style="--cor: {{ $jogo->cor }}" @endif
-            class="ficha esqueleto relative isolate overflow-hidden rounded-3xl border border-border bg-card-solid">
+            class="ficha esqueleto relative isolate overflow-hidden rounded-2xl border border-border bg-card-solid">
             @if ($jogo->capa)
                 {{-- .vt-capa: a capa clicada na lista "voa" até aqui (ver movimento.js) --}}
                 <img src="{{ asset('storage/' . $jogo->capa) }}" alt="" decoding="async"
                     class="vt-capa img-suave absolute inset-0 -z-10 h-full w-full object-cover">
                 <div class="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/85 to-background/20"></div>
                 <div class="absolute inset-0 -z-10 bg-gradient-to-t from-background via-transparent to-transparent"></div>
-                <div class="ficha__brilho pointer-events-none absolute inset-0 -z-10"></div>
             @else
-                <div class="absolute inset-0 -z-10 bg-gradient-to-br from-primary/15 via-card-solid to-background"></div>
+                <div class="absolute inset-0 -z-10 bg-card-solid"></div>
             @endif
 
             <div class="flex min-h-[24rem] flex-col justify-end gap-6 p-6 md:min-h-[28rem] md:p-10">
-                <div class="max-w-2xl" data-revelar>
+                <div class="max-w-2xl">
                     <a href="{{ route('jogos.porEstudio', $jogo->estudio_id) }}"
                         class="ficha__estudio text-sm font-semibold tracking-wide hover:underline">{{ $jogo->estudio_nome }}</a>
                     <h1 class="mt-2 font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance text-white md:text-6xl">{{ $jogo->nome }}</h1>
@@ -56,7 +55,7 @@
                 </div>
 
                 @php $lojasComLink = $lojas->whereNotNull('url'); @endphp
-                <div class="flex flex-wrap gap-2" data-revelar style="--i: 1">
+                <div class="flex flex-wrap gap-2" style="--i: 1">
                     @if ($lojasComLink->isNotEmpty())
                         <a href="#onde-jogar" class="btn-primary">
                             <i data-lucide="gamepad-2" class="h-4 w-4"></i> Jogar agora
@@ -99,7 +98,7 @@
                  vêm em inglês: traducao.js traduz para o idioma do browser com o
                  tradutor do próprio Chrome (no dispositivo), com "Ver original". --}}
             @if (! empty($jogo->descricao))
-                <section class="max-w-3xl space-y-3" aria-labelledby="titulo-sobre" data-revelar>
+                <section class="max-w-3xl space-y-3" aria-labelledby="titulo-sobre">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <h2 id="titulo-sobre" class="section-title">Sobre o jogo</h2>
                         <div data-traducao-barra class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" hidden></div>
@@ -119,13 +118,13 @@
             @endif
             </div>
 
-            <aside id="onde-jogar" data-revelar style="--i: 1" aria-labelledby="titulo-ficha-tecnica"
+            <aside id="onde-jogar" style="--i: 1" aria-labelledby="titulo-ficha-tecnica"
                 class="h-fit scroll-mt-24 rounded-2xl border border-border bg-card-solid p-5">
                 <h2 id="titulo-ficha-tecnica" class="mb-4 font-display text-lg font-bold">Onde jogar</h2>
                 <dl class="space-y-4 text-sm">
                     @if ($jogo->plataformas->isNotEmpty())
                         <div>
-                            <dt class="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Plataformas</dt>
+                            <dt class="mb-2 text-sm font-medium text-muted-foreground">Plataformas</dt>
                             <dd class="space-y-2">
                                 @foreach ($jogo->plataformas->groupBy('familia') as $familia => $lista)
                                     <div class="flex flex-wrap items-center gap-1.5">
@@ -142,7 +141,7 @@
                     @endif
                     @if ($lojas->isNotEmpty())
                         <div>
-                            <dt class="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Onde comprar</dt>
+                            <dt class="mb-2 text-sm font-medium text-muted-foreground">Onde comprar</dt>
                             <dd class="space-y-2">
                                 @foreach ($lojas as $loja)
                                     @if ($loja->url)
@@ -164,12 +163,12 @@
                         </div>
                     @endif
                     <div>
-                        <dt class="mb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Estúdio</dt>
+                        <dt class="mb-1 text-sm font-medium text-muted-foreground">Estúdio</dt>
                         <dd><a href="{{ route('jogos.porEstudio', $jogo->estudio_id) }}" class="link">{{ $jogo->estudio_nome }}</a></dd>
                     </div>
                     @if ($editoras->isNotEmpty())
                         <div>
-                            <dt class="mb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{ $editoras->count() === 1 ? 'Editora' : 'Editoras' }}</dt>
+                            <dt class="mb-1 text-sm font-medium text-muted-foreground">{{ $editoras->count() === 1 ? 'Editora' : 'Editoras' }}</dt>
                             <dd class="flex flex-wrap gap-x-3 gap-y-1">
                                 @foreach ($editoras as $editora)
                                     <a href="{{ route('editoras.show', $editora->id) }}" class="link">{{ $editora->nome }}</a>
@@ -327,9 +326,8 @@
 
             @auth
                 <form method="POST" action="{{ route('reviews.store', $jogo->id) }}"
-                    class="glass-card relative overflow-hidden rounded-2xl border-primary/20 p-6">
+                    class="cartao relative overflow-hidden rounded-2xl p-6">
                     @csrf
-                    <div class="absolute top-0 left-0 h-full w-1 bg-primary"></div>
                     <h3 class="mb-4 font-bold">{{ $minhaReview ? 'A tua avaliação' : 'Deixar uma avaliação' }}</h3>
 
                     <fieldset class="mb-4">
@@ -349,7 +347,7 @@
 
                     <label for="comentario" class="sr-only">Comentário (opcional)</label>
                     <textarea id="comentario" name="comentario" rows="3" class="field-input min-h-[100px] p-4"
-                        placeholder="O que achaste do jogo? Partilha a tua experiência (opcional)...">{{ old('comentario', $minhaReview->comentario ?? '') }}</textarea>
+                        placeholder="O que achaste do jogo? Partilha a tua experiência (opcional)…">{{ old('comentario', $minhaReview->comentario ?? '') }}</textarea>
                     @include('partials.erro', ['campo' => 'comentario'])
 
                     <div class="mt-4 flex justify-end">
@@ -357,7 +355,7 @@
                     </div>
                 </form>
             @else
-                <div class="glass-card flex flex-col items-start gap-3 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div class="cartao flex flex-col items-start gap-3 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-sm text-muted-foreground">Inicia sessão para deixares a tua avaliação.</p>
                     <a href="{{ route('login') }}" class="btn-primary">
                         <i data-lucide="log-in" class="h-4 w-4"></i> Entrar
@@ -368,7 +366,7 @@
             <div class="space-y-4">
                 @forelse ($reviews as $review)
                     @php $respostasDaReview = $respostas->get($review->id, collect()); @endphp
-                    <article id="review-{{ $review->id }}" class="glass-card group flex scroll-mt-24 flex-col gap-4 rounded-2xl p-6">
+                    <article id="review-{{ $review->id }}" class="cartao group flex scroll-mt-24 flex-col gap-4 rounded-2xl p-6">
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
                                 <a @auth href="{{ route('users.perfil', $review->user_id) }}" @endauth tabindex="-1" aria-hidden="true">
@@ -474,7 +472,7 @@
                                 @csrf
                                 <label for="resposta-{{ $review->id }}" class="sr-only">Responder a esta review</label>
                                 <input id="resposta-{{ $review->id }}" type="text" name="comentario" class="field-input py-2.5"
-                                    placeholder="Responder a {{ $review->username }}..." required maxlength="500">
+                                    placeholder="Responder a {{ $review->username }}…" required maxlength="500">
                                 <button type="submit" class="btn-secondary shrink-0">
                                     <i data-lucide="reply" class="h-4 w-4"></i> Responder
                                 </button>

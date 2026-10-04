@@ -3,7 +3,7 @@
 @section('title', 'Comparar Jogos')
 
 @section('content')
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <a href="{{ route('jogos.index') }}" class="inline-flex items-center text-sm font-bold text-muted-foreground hover:text-primary">
             <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i> Voltar ao Catálogo
         </a>
@@ -62,7 +62,7 @@
                         <tbody>
                             @foreach ($linhas as $rotulo => $valor)
                                 <tr>
-                                    <td class="text-xs font-bold tracking-wider whitespace-nowrap text-muted-foreground uppercase">{{ $rotulo }}</td>
+                                    <td class="text-sm font-medium whitespace-nowrap text-muted-foreground">{{ $rotulo }}</td>
                                     @foreach ($jogosComparar as $jogo)
                                         <td>{!! $valor($jogo) !!}</td>
                                     @endforeach

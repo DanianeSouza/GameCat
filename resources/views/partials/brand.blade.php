@@ -9,9 +9,9 @@
         srcset="{{ asset('images/marca/gamecat-emblema-80.webp') }} 1x, {{ asset('images/marca/gamecat-emblema-160.webp') }} 2x"
         alt="" width="40" height="40" decoding="async"
         @class([
-            'marca__emblema shrink-0 object-cover ring-1 ring-white/10 transition-transform duration-300 group-hover:scale-105',
+            'marca__emblema shrink-0 object-cover ring-1 ring-white/10',
             'h-9 w-9 rounded-lg' => $compacto,
             'h-11 w-11 rounded-xl' => ! $compacto,
         ])>
-    <span @class(['font-display font-bold tracking-tight text-gradient', 'text-lg' => $compacto, 'text-xl' => ! $compacto])>{{ config('app.name') }}</span>
+    <span @class(['font-display font-bold tracking-tight text-foreground', 'text-lg' => $compacto, 'text-xl' => ! $compacto])>{{ config('app.name') }}</span>
 </a>

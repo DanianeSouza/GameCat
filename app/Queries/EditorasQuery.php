@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Leitura das editoras (Ubisoft, EA, Sony, Nintendo...): quem publica os
+ * Leitura das editoras (Ubisoft, EA, Sony, Nintendo…): quem publica os
  * jogos, ao passo que o estúdio é quem os desenvolve.
  */
 class EditorasQuery

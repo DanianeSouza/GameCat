@@ -6,7 +6,7 @@
 @section('content')
     @php $porSeccao = $familias->groupBy('seccao'); @endphp
 
-    <div class="animate-fade-in space-y-10">
+    <div class="space-y-10">
         <header class="page-header">
             {{-- Ícones das plataformas a girar à volta do catálogo (resources/js/cenas/orbitas.js) --}}
             @include('partials.animacao', [
@@ -14,7 +14,7 @@
                 'classes' => 'absolute inset-y-0 right-0 hidden w-3/5 md:block [mask-image:linear-gradient(to_left,black_55%,transparent)]',
             ])
             <div class="relative">
-                <h1 class="page-title">Joga <span class="text-gradient">onde quiseres</span></h1>
+                <h1 class="page-title">Joga <span class="texto-destaque">onde quiseres</span></h1>
                 <p class="page-subtitle">Explora o catálogo por plataforma: telemóvel, computador ou consola.</p>
             </div>
         </header>
@@ -25,7 +25,7 @@
                 <h2 id="seccao-{{ $seccao }}" class="section-title">{{ $nomeSeccao }}</h2>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($porSeccao[$seccao] as $familia)
-                        <a href="{{ route('plataformas.show', $familia->familia) }}" data-revelar style="--i: {{ $loop->index }}"
+                        <a href="{{ route('plataformas.show', $familia->familia) }}"
                             class="cartao-jogo group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card-solid">
                             @include('partials.mosaico-capas', ['capas' => $familia->capas, 'classes' => 'h-36'])
                             <span class="relative -mt-8 flex items-end justify-between gap-3 px-5 pb-5">

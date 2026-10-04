@@ -250,7 +250,7 @@ O projeto usa o query builder (`DB::table`) em vez de Models Eloquent, por isso 
 
 - Dados e imagens dos jogos: [RAWG](https://rawg.io).
 - Animações: componentes gratuitos da Originkit (Tornado, Particle Saturn, Globe Study, Sphere Gallery 3D, Glyph Ripple e Gyro Loader).
-- Ícones: [Lucide](https://lucide.dev). Fontes: Plus Jakarta Sans e Space Grotesk (via Fontsource, alojadas no próprio site).
+- Ícones: [Lucide](https://lucide.dev). Fontes: Plus Jakarta Sans, Bricolage Grotesque e Pixelify Sans (via Fontsource, alojadas no próprio site).
 
 Este projeto não é afiliado, patrocinado nem aprovado por nenhum fabricante de consolas ou editora. PlayStation (Sony), Xbox (Microsoft), Nintendo Switch (Nintendo), Android (Google), iOS e App Store (Apple), Steam (Valve) e as restantes marcas pertencem aos respetivos titulares. Os jogos, capas e marcas pertencem às respetivas editoras e estúdios.
 

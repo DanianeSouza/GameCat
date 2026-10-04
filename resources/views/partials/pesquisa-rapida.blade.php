@@ -9,12 +9,12 @@
         <label id="pesquisa-rotulo" for="pesquisa-campo" class="sr-only">Pesquisar jogos e estúdios</label>
         <input id="pesquisa-campo" type="text" enterkeyhint="search" data-pesquisa-campo autocomplete="off" spellcheck="false" maxlength="100"
             role="combobox" aria-expanded="false" aria-controls="pesquisa-lista" aria-autocomplete="list"
-            placeholder="Pesquisar jogos e estúdios..."
+            placeholder="Pesquisar jogos e estúdios…"
             class="h-14 min-w-0 flex-1 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none">
         <kbd class="tecla">Esc</kbd>
     </div>
 
-    <p data-pesquisa-titulo class="px-5 pt-4 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase" hidden></p>
+    <p data-pesquisa-titulo class="px-5 pt-4 pb-1 text-sm font-medium text-muted-foreground" hidden></p>
     <ul id="pesquisa-lista" data-pesquisa-lista role="listbox" aria-label="Resultados da pesquisa" class="max-h-[60vh] overflow-y-auto p-2"></ul>
     <p data-pesquisa-estado class="sr-only" aria-live="polite"></p>
 

@@ -52,14 +52,14 @@ class ImportarJogos extends Command
         }
 
         try {
-            $this->info('A procurar os jogos mais populares de cada secção...');
+            $this->info('A procurar os jogos mais populares de cada secção…');
             $lista = $importador->listar($porSeccao, $familias);
             if (($destaques = (int) $this->option('destaques')) > 0) {
-                $this->info('A juntar os destaques (melhores do ano, free to play, multiplayer, co-op, aclamados)...');
+                $this->info('A juntar os destaques (melhores do ano, free to play, multiplayer, co-op, aclamados)…');
                 $lista = $importador->juntarDestaques($lista, $destaques);
             }
 
-            $this->info('A importar ' . count($lista) . ' jogos (pode demorar alguns minutos por causa das imagens)...');
+            $this->info('A importar ' . count($lista) . ' jogos (pode demorar alguns minutos por causa das imagens)…');
             $barra = $this->output->createProgressBar(count($lista));
             $barra->setFormat(' %current%/%max% [%bar%] %message%');
             $barra->setMessage('');

@@ -81,15 +81,15 @@
         ];
     @endphp
 
-    <div class="mx-auto max-w-3xl animate-fade-in space-y-8">
+    <div class="mx-auto max-w-3xl space-y-8">
         <header>
-            <h1 class="page-title text-3xl md:text-3xl">Termos de <span class="text-gradient">Utilização</span></h1>
+            <h1 class="page-title text-3xl md:text-3xl">Termos de <span class="texto-destaque">Utilização</span></h1>
             <p class="page-subtitle">Última atualização: {{ $atualizado }}.</p>
         </header>
 
         {{-- Índice: salta para cada secção --}}
-        <nav aria-label="Índice" class="glass-card rounded-2xl p-5">
-            <p class="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Índice</p>
+        <nav aria-label="Índice" class="cartao rounded-2xl p-5">
+            <p class="mb-3 text-sm font-medium text-muted-foreground">Índice</p>
             <ol class="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
                 @foreach ($seccoes as $seccao)
                     <li><a href="#seccao-{{ $loop->iteration }}" class="text-muted-foreground hover:text-primary"><span class="tabular-nums">{{ $loop->iteration }}.</span> {{ $seccao['titulo'] }}</a></li>

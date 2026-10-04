@@ -102,16 +102,16 @@ export default function montar(elemento) {
         }
         particulas = particulas.filter((q) => q.vida > 0);
 
-        ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '600 13px "Pixelify Sans Variable", sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillStyle = 'rgba(203,213,225,0.75)';
         ctx.fillText(`Bolhas rebentadas: ${rebentadas}`, 14, 12);
         if (novaFolha > 0) {
             ctx.textAlign = 'center';
-            ctx.font = '700 22px "Space Grotesk", sans-serif';
+            ctx.font = '700 22px "Pixelify Sans Variable", sans-serif';
             ctx.fillStyle = `rgba(255,255,255,${Math.min(1, novaFolha)})`;
-            ctx.fillText('Folha nova a caminho...', cena.largura / 2, cena.altura / 2 - 11);
+            ctx.fillText('Folha nova a caminho…', cena.largura / 2, cena.altura / 2 - 11);
         }
     }
 

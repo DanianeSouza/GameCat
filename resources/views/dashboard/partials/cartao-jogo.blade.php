@@ -4,14 +4,14 @@
     $posicao = lugar no ranking (1 = "Top Rated").
 --}}
 <a href="{{ route('jogos.show', $jogo->id) }}" data-jogo-id="{{ $jogo->id }}"
-    class="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-background transition-all hover:border-primary/40 hover:shadow-[0_0_15px_rgb(77_141_255/0.15)]">
+    class="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-background transition-colors hover:border-primary/40">
     <div class="relative h-48 w-full overflow-hidden">
         @include('partials.capa', [
             'imagem' => $jogo->capa,
             'nome' => $jogo->nome,
             'id' => $jogo->id,
             'decorativa' => true,
-            'classes' => 'h-full w-full opacity-80 transition-[transform,opacity] duration-700 group-hover:scale-110 group-hover:opacity-100',
+            'classes' => 'h-full w-full opacity-80 transition-[transform,opacity] duration-700 group-hover:opacity-100',
         ])
         <div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
         @if (($posicao ?? 0) === 1)

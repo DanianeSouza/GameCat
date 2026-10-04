@@ -219,7 +219,7 @@ export default function montar(elemento, props = {}) {
     }
 
     function texto(ctx, conteudo, x, y, tamanho, cor, alinhamento = 'center') {
-        ctx.font = `700 ${Math.round(tamanho)}px "Space Grotesk", ui-monospace, monospace`;
+        ctx.font = `700 ${Math.round(tamanho)}px "Pixelify Sans Variable", ui-monospace, monospace`;
         ctx.textAlign = alinhamento;
         ctx.textBaseline = 'middle';
         ctx.fillStyle = cor;

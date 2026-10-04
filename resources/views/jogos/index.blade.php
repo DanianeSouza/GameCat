@@ -5,7 +5,7 @@
 @section('content')
     @php $ehAdmin = auth()->user()?->can('gerir-catalogo') ?? false; @endphp
 
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <a href="{{ route('estudios.index') }}" class="inline-flex items-center text-sm font-bold text-muted-foreground hover:text-primary">
             <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i> Voltar aos Estúdios
         </a>
@@ -18,7 +18,6 @@
                     class="img-suave pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-50 md:w-3/4 [mask-image:linear-gradient(to_left,black_30%,transparent)]">
                 <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-card-solid via-card-solid/40 to-transparent"></div>
             @else
-                <div class="pointer-events-none absolute top-0 right-0 h-64 w-64 translate-x-1/3 -translate-y-1/2 rounded-full bg-violet/10 blur-[80px]"></div>
             @endif
             <div class="relative z-10 flex items-center gap-5">
                 @include('partials.avatar', [
@@ -26,12 +25,12 @@
                     'id' => $estudio->id,
                     'foto' => $estudio->logo,
                     'forma' => 'quadrado',
-                    'classes' => 'h-16 w-16 text-2xl shadow-xl md:h-20 md:w-20 md:text-3xl',
+                    'classes' => 'h-16 w-16 text-2xl md:h-20 md:w-20 md:text-3xl',
                 ])
                 <div class="min-w-0">
                     <h1 class="page-title">{{ $estudio->nome }}</h1>
                     <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                        <span class="font-bold text-violet">{{ $jogos->count() }} {{ $jogos->count() == 1 ? 'jogo' : 'jogos' }}</span>
+                        <span class="font-bold text-primary">{{ $jogos->count() }} {{ $jogos->count() == 1 ? 'jogo' : 'jogos' }}</span>
                         @if (! empty($estudio->localizacao))
                             <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="h-3.5 w-3.5"></i> {{ $estudio->localizacao }}</span>
                         @endif

@@ -108,7 +108,7 @@ export default function montar(elemento) {
         ctx.beginPath();
         ctx.arc(c.largura / 2, c.altura / 2, 2.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '600 13px "Pixelify Sans Variable", sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillStyle = 'rgba(203,213,225,0.65)';

@@ -43,7 +43,7 @@ class AtualizarExtrasJogos extends Command
             return self::SUCCESS;
         }
 
-        $this->info("A atualizar {$jogos->count()} jogos...");
+        $this->info("A atualizar {$jogos->count()} jogos…");
         $barra = $this->output->createProgressBar($jogos->count());
         $total = ['lojas' => 0, 'videos' => 0];
 

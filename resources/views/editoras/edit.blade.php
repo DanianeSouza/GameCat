@@ -3,17 +3,17 @@
 @section('title', 'Editar ' . $editora->nome)
 
 @section('content')
-    <div class="mx-auto max-w-2xl animate-fade-in space-y-6">
+    <div class="mx-auto max-w-2xl space-y-6">
         <a href="{{ route('editoras.show', $editora->id) }}" class="inline-flex items-center text-sm font-bold text-muted-foreground hover:text-primary">
             <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i> Voltar à editora
         </a>
 
         <div>
-            <h1 class="page-title">Editar <span class="text-gradient">editora</span></h1>
+            <h1 class="page-title">Editar <span class="texto-destaque">editora</span></h1>
             <p class="page-subtitle">{{ $editora->nome }}</p>
         </div>
 
-        <form method="POST" action="{{ route('editoras.update', $editora->id) }}" class="glass-card space-y-8 rounded-2xl p-6 md:p-8">
+        <form method="POST" action="{{ route('editoras.update', $editora->id) }}" class="cartao space-y-8 rounded-2xl p-6 md:p-8">
             @csrf
             @method('PUT')
 

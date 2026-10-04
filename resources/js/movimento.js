@@ -1,12 +1,12 @@
 /**
  * Movimento da interface (sem bibliotecas):
  *
- *  - [data-revelar]: o elemento sobe e aparece quando entra no ecrã.
+ *  - [data-revelar]: marca o elemento quando entra no ecrã (as barras dos
+ *    gráficos crescem nessa altura; o resto do site já não anima ao fazer scroll).
  *    Num grupo, cada item pode ter style="--i: N" para entrar em cascata.
  *  - img.img-suave: a imagem aparece com fade quando acaba de carregar.
  *  - [data-montra]: carrossel de destaque da página inicial (troca a cada
  *    6 s, pausa com o rato/foco, miniaturas clicáveis, setas do teclado).
- *  - [data-inclinar]: cartão inclina em 3D a seguir o rato.
  *  - [data-jogo-id]: a capa "voa" para a ficha do jogo ao navegar.
  *
  * Com "reduzir movimento", tudo aparece de imediato e a montra não avança
@@ -125,34 +125,6 @@ function iniciarMontra(montra) {
 }
 
 /**
- * Inclinação 3D dos cartões [data-inclinar] a seguir o rato, com um
- * brilho na posição do cursor. Só em dispositivos com rato (num ecrã
- * tátil não há "hover") e sem "reduzir movimento".
- */
-function iniciarInclinacao() {
-    if (reduzirMovimento() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-    const INCLINACAO_MAXIMA = 7; // graus
-
-    document.querySelectorAll('[data-inclinar]').forEach((cartao) => {
-        cartao.addEventListener('pointermove', (evento) => {
-            const caixa = cartao.getBoundingClientRect();
-            const x = (evento.clientX - caixa.left) / caixa.width; // 0 (esquerda) a 1 (direita)
-            const y = (evento.clientY - caixa.top) / caixa.height;
-            cartao.classList.add('is-inclinando');
-            cartao.style.setProperty('--ry', `${((x - 0.5) * 2 * INCLINACAO_MAXIMA).toFixed(2)}deg`);
-            cartao.style.setProperty('--rx', `${((0.5 - y) * 2 * INCLINACAO_MAXIMA).toFixed(2)}deg`);
-            cartao.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
-            cartao.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
-        });
-        cartao.addEventListener('pointerleave', () => {
-            cartao.classList.remove('is-inclinando');
-            ['--rx', '--ry', '--mx', '--my'].forEach((nome) => cartao.style.removeProperty(nome));
-        });
-    });
-}
-
-/**
  * Transição da capa entre páginas (View Transitions API, ver app.css):
  *  - ao clicar num jogo, a imagem dele recebe .vt-capa e o browser anima-a
  *    até ao cabeçalho da ficha (que também tem .vt-capa);
@@ -209,6 +181,5 @@ export function iniciarMovimento() {
     iniciarRevelar();
     iniciarImagensSuaves();
     document.querySelectorAll('[data-montra]').forEach(iniciarMontra);
-    iniciarInclinacao();
     iniciarTransicaoCapas();
 }

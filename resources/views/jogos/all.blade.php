@@ -9,7 +9,7 @@
         $algumFiltro = $filtrosAtivos || request('search');
     @endphp
 
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <div class="page-header md:min-h-[18rem]">
             {{-- Mini jogo de naves em pixel art que se joga sozinho (resources/js/cenas/arcade.js) --}}
             @include('partials.animacao', [
@@ -27,7 +27,7 @@
                     <i data-lucide="search"></i>
                     <label for="pesquisa-jogos" class="sr-only">Pesquisar jogo</label>
                     <input id="pesquisa-jogos" type="search" name="search" value="{{ request('search') }}" form="filtros-jogos"
-                        placeholder="Pesquisar (min. 3 letras)..." class="field-input focus:border-cyan focus:ring-cyan/50"
+                        placeholder="Pesquisar (min. 3 letras)…" class="field-input focus:border-cyan focus:ring-cyan/50"
                         minlength="3" title="Escreve pelo menos 3 letras para pesquisar">
                 </div>
                 <button type="button" data-toggle="#painel-filtros" aria-controls="painel-filtros"
@@ -46,7 +46,7 @@
 
         {{-- Filtros (escondidos até carregar em "Filtros", ou abertos se já há algum ativo) --}}
         <form id="filtros-jogos" action="{{ route('jogos.index') }}" method="get">
-            <div id="painel-filtros" class="glass-card rounded-2xl p-5" @unless ($filtrosAtivos) hidden @endunless>
+            <div id="painel-filtros" class="cartao rounded-2xl p-5" @unless ($filtrosAtivos) hidden @endunless>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
                         <label for="filtro-estudio" class="field-label">Estúdio</label>

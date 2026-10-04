@@ -28,7 +28,7 @@
     <button type="button" data-pesquisa-abrir aria-haspopup="dialog" aria-controls="pesquisa-rapida"
         class="flex w-80 items-center gap-3 rounded-xl border border-border bg-secondary/40 px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground">
         <i data-lucide="search" class="h-4 w-4"></i>
-        <span class="flex-1 text-left">Pesquisar jogos e estúdios...</span>
+        <span class="flex-1 text-left">Pesquisar jogos e estúdios…</span>
         <kbd class="tecla">Ctrl K</kbd>
     </button>
 

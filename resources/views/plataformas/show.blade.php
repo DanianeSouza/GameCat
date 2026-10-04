@@ -4,7 +4,7 @@
 
 {{-- Jogos de uma família de plataformas, com filtro rápido por plataforma concreta --}}
 @section('content')
-    <div class="animate-fade-in space-y-6">
+    <div class="space-y-6">
         <a href="{{ route('plataformas.index') }}" class="inline-flex items-center text-sm font-bold text-muted-foreground hover:text-primary">
             <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i> Todas as plataformas
         </a>

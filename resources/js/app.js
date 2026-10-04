@@ -14,8 +14,8 @@
  * - Números a contar, favorito e estrelas animados (ver interacoes.js).
  */
 import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource/space-grotesk/500.css';
-import '@fontsource/space-grotesk/700.css';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/pixelify-sans';
 import { iniciarAnimacoes } from './animacoes.js';
 import { iniciarCarregamento } from './carregamento.js';
 import { iniciarMovimento } from './movimento.js';
