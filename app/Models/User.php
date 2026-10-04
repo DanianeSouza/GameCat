@@ -86,6 +86,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->isAdmin() || $this->isModerator();
     }
 
+    /** Conta suspensa por um administrador (ou apagada a pedido): não pode entrar. */
+    public function estaSuspenso(): bool
+    {
+        return $this->suspenso_em !== null || $this->anonimizado_em !== null;
+    }
+
     /** Nome do papel do utilizador ("Administrador", "Moderador" ou "Normal"). */
     public function rotuloPapel(): string
     {
@@ -97,6 +103,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'termos_aceites_em' => 'datetime',
+            'suspenso_em' => 'datetime',
+            'anonimizado_em' => 'datetime',
             'password' => 'hashed',
         ];
     }

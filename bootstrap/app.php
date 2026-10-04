@@ -27,7 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\ProtecaoFormulariosPublicos::class,
+            // Contas suspensas pelo administrador saem logo (ver GestaoUtilizadoresService)
+            \App\Http\Middleware\BloquearContasSuspensas::class,
         ]);
+        $middleware->api(append: [\App\Http\Middleware\BloquearContasSuspensas::class . ':api']);
 
         // API: 60 pedidos por minuto por token (ou IP), ver AppServiceProvider
         $middleware->throttleApi();

@@ -49,6 +49,10 @@ class AuthApiController extends Controller
             ]);
         }
 
+        if ($user->estaSuspenso()) {
+            return response()->json(['message' => \App\Http\Middleware\BloquearContasSuspensas::mensagem($user)], 403);
+        }
+
         if (! $user->hasVerifiedEmail()) {
             return response()->json([
                 'message' => 'Confirma o teu email antes de usar a API.',

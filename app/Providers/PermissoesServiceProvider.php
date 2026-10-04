@@ -44,6 +44,13 @@ class PermissoesServiceProvider extends ServiceProvider
 
         // Um admin não muda o próprio papel (evita ficar sem administradores)
         Gate::define('alterar-papel', fn (User $user, int $alvoId) => $user->isAdmin() && $alvoId !== (int) $user->id);
+
+        // Suspender, apagar, desligar o 2FA ou mandar link de password a outra conta:
+        // só admins, nunca à própria conta e nunca a outro admin (tem de lhe tirar
+        // o papel primeiro, o que fica na auditoria)
+        Gate::define('gerir-utilizador', fn (User $user, object $alvo) => $user->isAdmin()
+            && (int) $alvo->id !== (int) $user->id
+            && (int) $alvo->user_type !== User::USER_ADMIN);
     }
 
     /** O registo ($linha->user_id) pertence ao utilizador, ou este pode moderar. */

@@ -371,7 +371,7 @@
                     <article id="review-{{ $review->id }}" class="cartao group flex scroll-mt-24 flex-col gap-4 rounded-2xl p-6">
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
-                                <a @auth href="{{ route('users.perfil', $review->user_id) }}" @endauth tabindex="-1" aria-hidden="true">
+                                <a @if (auth()->check() && ! $review->autor_removido) href="{{ route('users.perfil', $review->user_id) }}" @endif tabindex="-1" aria-hidden="true">
                                     @include('partials.avatar', [
                                         'nome' => $review->username,
                                         'id' => $review->user_id,
@@ -379,7 +379,7 @@
                                     ])
                                 </a>
                                 <div class="min-w-0">
-                                    @auth<a href="{{ route('users.perfil', $review->user_id) }}" class="block truncate font-bold text-foreground hover:text-primary">{{ $review->username }}</a>@else<span class="block truncate font-bold text-foreground">{{ $review->username }}</span>@endauth
+                                    @if (auth()->check() && ! $review->autor_removido)<a href="{{ route('users.perfil', $review->user_id) }}" class="block truncate font-bold text-foreground hover:text-primary">{{ $review->username }}</a>@else<span @class(['block truncate font-bold', 'text-foreground' => ! $review->autor_removido, 'italic text-muted-foreground' => $review->autor_removido])>{{ $review->username }}</span>@endif
                                     <time class="text-xs text-muted-foreground" datetime="{{ $review->created_at }}">{{ $quando($review->created_at) }}</time>
                                 </div>
                             </div>
@@ -435,7 +435,7 @@
                             <div class="space-y-4 border-l-2 border-border pl-4">
                                 @foreach ($respostasDaReview as $resposta)
                                     <div class="flex gap-3">
-                                        <a @auth href="{{ route('users.perfil', $resposta->user_id) }}" @endauth tabindex="-1" aria-hidden="true">
+                                        <a @if (auth()->check() && ! $resposta->autor_removido) href="{{ route('users.perfil', $resposta->user_id) }}" @endif tabindex="-1" aria-hidden="true">
                                             @include('partials.avatar', [
                                                 'nome' => $resposta->username,
                                                 'id' => $resposta->user_id,
@@ -445,7 +445,7 @@
                                         </a>
                                         <div class="min-w-0 flex-1 rounded-xl border border-border bg-secondary/30 p-4">
                                             <div class="mb-1 flex items-center justify-between gap-2">
-                                                @auth<a href="{{ route('users.perfil', $resposta->user_id) }}" class="truncate text-sm font-bold text-foreground hover:text-primary">{{ $resposta->username }}</a>@else<span class="truncate text-sm font-bold text-foreground">{{ $resposta->username }}</span>@endauth
+                                                @if (auth()->check() && ! $resposta->autor_removido)<a href="{{ route('users.perfil', $resposta->user_id) }}" class="truncate text-sm font-bold text-foreground hover:text-primary">{{ $resposta->username }}</a>@else<span @class(['truncate text-sm font-bold', 'text-foreground' => ! $resposta->autor_removido, 'italic text-muted-foreground' => $resposta->autor_removido])>{{ $resposta->username }}</span>@endif
                                                 <div class="flex shrink-0 items-center gap-2">
                                                     <time class="text-[10px] text-muted-foreground" datetime="{{ $resposta->created_at }}">{{ $quando($resposta->created_at) }}</time>
                                                     @can('apagar-resposta', $resposta)

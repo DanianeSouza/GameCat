@@ -58,7 +58,9 @@ Projeto académico de **Daniane Souza**, desenvolvido para a unidade curricular 
 | Visitante | Ver o catálogo, as reviews e as estatísticas. |
 | Normal | Escrever reviews e respostas, favoritos, seguir, denunciar e editar jogos. |
 | Moderador | Tratar denúncias e apagar reviews ou respostas de outros utilizadores. |
-| Administrador | Criar e apagar estúdios e jogos, gerir utilizadores e papéis, exportar CSV e ver o registo de auditoria. |
+| Administrador | Criar e apagar estúdios, jogos, editoras e plataformas; mudar papéis; suspender/reativar contas (com motivo); enviar o link de reposição de password; desativar o 2FA de quem perdeu o telemóvel; apagar contas a pedido (as reviews ficam como "Utilizador removido"); exportar CSV e ver o registo de auditoria. |
+
+O administrador **não cria contas nem edita o nome, email ou password de outras pessoas**, de propósito: cada pessoa regista-se e trata dos seus dados, e um admin que soubesse ou mudasse a password de alguém podia entrar na conta dessa pessoa. Também não suspende nem apaga outro administrador (tem de lhe tirar o papel primeiro). Tudo fica na auditoria.
 
 **Interface**
 

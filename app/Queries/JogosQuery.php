@@ -267,14 +267,14 @@ class JogosQuery
         $consultaReviews = fn () => DB::table('reviews')
             ->join('users', 'reviews.user_id', 'users.id')
             ->where('jogo_id', $id)
-            ->select('reviews.*', 'users.name as username', 'users.avatar as user_avatar');
+            ->select('reviews.*', 'users.name as username', 'users.avatar as user_avatar', 'users.anonimizado_em as autor_removido');
         $reviews = $consultaReviews()->orderByDesc('reviews.created_at')->limit(self::MAX_REVIEWS)->get();
 
         // Agrupadas por review_id: a vista só percorre $respostas[$review->id]
         $respostas = DB::table('respostas_review')
             ->join('users', 'respostas_review.user_id', 'users.id')
             ->whereIn('respostas_review.review_id', $reviews->pluck('id'))
-            ->select('respostas_review.*', 'users.name as username', 'users.avatar as user_avatar')
+            ->select('respostas_review.*', 'users.name as username', 'users.avatar as user_avatar', 'users.anonimizado_em as autor_removido')
             ->orderBy('respostas_review.created_at')
             ->get()
             ->groupBy('review_id');

@@ -133,6 +133,7 @@ import {
     Volume2,
     VolumeX,
     Pin,
+    LockOpen,
 } from 'lucide';
 
 const icones = {
@@ -235,6 +236,7 @@ const icones = {
     Volume2,
     VolumeX,
     Pin,
+    LockOpen,
 };
 
 function desenharIcones() {

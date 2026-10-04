@@ -53,6 +53,11 @@ class SocialAuthController extends Controller
 
         $user = $contas->contaDaGoogle($googleUser->getEmail(), $googleUser->getName() ?: $googleUser->getNickname());
 
+        // Conta suspensa pelo administrador: a Google não abre a porta
+        if ($user->estaSuspenso()) {
+            return redirect()->route('login')->withErrors(['email' => \App\Http\Middleware\BloquearContasSuspensas::mensagem($user)]);
+        }
+
         // Conta com 2FA: a Google não chega, pede também o código da app
         // (o mesmo ecrã do login normal, do Laravel Fortify).
         if ($user->hasEnabledTwoFactorAuthentication()) {

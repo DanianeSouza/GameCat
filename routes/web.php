@@ -132,6 +132,11 @@ Route::middleware(['auth', 'verified', 'admin', 'exigir2fa'])->prefix('admin')->
     Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');
     Route::get('/users/export', [UserController::class, 'exportarCsv'])->name('admin.users.export');
     Route::put('/users/{id}/role', [UserController::class, 'updateRole'])->name('admin.users.updateRole');
+    Route::post('/users/{id}/suspender', [UserController::class, 'suspender'])->name('admin.users.suspender');
+    Route::post('/users/{id}/reativar', [UserController::class, 'reativar'])->name('admin.users.reativar');
+    Route::post('/users/{id}/link-password', [UserController::class, 'enviarLinkPassword'])->middleware('throttle:10,1')->name('admin.users.linkPassword');
+    Route::delete('/users/{id}/dois-fatores', [UserController::class, 'desativarDoisFatores'])->name('admin.users.desativar2fa');
+    Route::delete('/users/{id}', [UserController::class, 'anonimizar'])->name('admin.users.anonimizar');
 
     Route::get('/jogos/export', [JogoController::class, 'exportarCsv'])->name('admin.jogos.export');
 
