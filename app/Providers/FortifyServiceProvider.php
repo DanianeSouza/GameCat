@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Providers;
+
+use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\ResetUserPassword;
+use App\Actions\Fortify\UpdateUserProfileInformation;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Fortify;
+
+/**
+ * Liga o Laravel Fortify (login, registo, 2FA, passkeys) às classes do
+ * projeto em app/Actions/Fortify e define os limites de tentativas.
+ */
+class FortifyServiceProvider extends ServiceProvider
+{
+    /**
+     * Registo de serviços no contentor.
+     */
+    public function register(): void
+    {
+        // "Esqueci-me da password" responde sempre igual (não revela se o
+        // email tem conta): ver PedidoLinkPasswordNeutro
+        $this->app->bind(
+            \Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse::class,
+            fn ($app, array $parametros) => new \App\Http\Responses\PedidoLinkPasswordNeutro($parametros['status'] ?? ''),
+        );
+    }
+
+    /**
+     * Configuração feita no arranque de cada pedido.
+     */
+    public function boot(): void
+    {
+        Fortify::createUsersUsing(CreateNewUser::class);
+        Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
+        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
+
+        RateLimiter::for('login', function (Request $request) {
+            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())) . '|' . $request->ip());
+            return Limit::perMinute(5)->by($throttleKey);
+        });
+
+        RateLimiter::for('two-factor', function (Request $request) {
+            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+        });
+
+        RateLimiter::for('passkeys', function (Request $request) {
+            $credentialId = $request->input('credential.id');
+            return Limit::perMinute(10)->by(($credentialId ?: $request->session()->getId()) . '|' . $request->ip());
+        });
+
+        Fortify::loginView(fn() => view('auth.login'));
+        Fortify::registerView(fn() => view('auth.register'));
+        Fortify::requestPasswordResetLinkView(fn() => view('auth.forgot-password'));
+        Fortify::resetPasswordView(fn(Request $request) => view('auth.reset-password', ['request' => $request]));
+        Fortify::verifyEmailView(fn() => view('auth.verify-email'));
+
+        // Vistas necessárias para o 2FA (confirmação de password antes de
+        // ativar/desativar, e o desafio de código no login) e para a
+        // confirmação de password exigida antes de gerir passkeys.
+        Fortify::confirmPasswordView(fn() => view('auth.confirm-password'));
+        Fortify::twoFactorChallengeView(fn() => view('auth.two-factor-challenge'));
+    }
+}
