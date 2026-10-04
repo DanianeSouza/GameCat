@@ -51,7 +51,9 @@ class FortifyServiceProvider extends ServiceProvider
         // certa, para não revelar a quem não sabe a password que a conta existe.
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', $request->input(Fortify::username()))->first();
-            if (! $user || ! Hash::check((string) $request->input('password'), $user->password)) {
+            // Sem conta, compara na mesma com um hash qualquer: a resposta demora o
+            // mesmo tempo e não denuncia que emails têm conta
+            if (! Hash::check((string) $request->input('password'), $user?->password ?? User::HASH_FICTICIO) || ! $user) {
                 return null;
             }
             if ($user->estaSuspenso()) {
@@ -63,7 +65,10 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())) . '|' . $request->ip());
-            return Limit::perMinute(5)->by($throttleKey);
+
+            // 5 por minuto para o mesmo email; e 30 por minuto por IP, para um só
+            // computador não experimentar uma password contra milhares de emails
+            return [Limit::perMinute(5)->by($throttleKey), Limit::perMinute(30)->by('ip|' . $request->ip())];
         });
 
         RateLimiter::for('two-factor', function (Request $request) {

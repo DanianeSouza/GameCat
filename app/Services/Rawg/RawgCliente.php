@@ -90,6 +90,40 @@ class RawgCliente
         return $this->pedir("games/{$rawgId}/movies")['results'] ?? [];
     }
 
+    /**
+     * Screenshots oficiais do jogo: [{id, image}, ...]. Usado para corrigir
+     * galerias com imagens que não eram do jogo.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function screenshots(int $rawgId): array
+    {
+        return $this->pedir("games/{$rawgId}/screenshots")['results'] ?? [];
+    }
+
+    /**
+     * Procura jogos pelo nome (para ligar à RAWG os jogos criados à mão ou
+     * vindos do catálogo antigo, que não têm rawg_id).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function procurar(string $nome, int $quantos = 5): array
+    {
+        return $this->pedir('games', ['search' => $nome, 'search_precise' => 'true', 'page_size' => $quantos])['results'] ?? [];
+    }
+
+    /**
+     * A chave vai no URL dos pedidos (?key=...) e as exceções de rede trazem
+     * o URL na mensagem: antes de mostrar ou registar uma mensagem, a chave
+     * é trocada por ***.
+     */
+    public static function semChave(string $mensagem): string
+    {
+        $chave = (string) config('services.rawg.key');
+
+        return $chave !== '' ? str_replace($chave, '***', $mensagem) : $mensagem;
+    }
+
     /** Tamanho máximo de uma imagem descarregada (as capas da RAWG rondam 1-10 MB). */
     public const MAX_BYTES_IMAGEM = 15 * 1024 * 1024;
 

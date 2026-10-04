@@ -14,12 +14,6 @@ use Illuminate\Database\Query\Builder;
  */
 class Pesquisa
 {
-    /** Filtra a consulta pelos registos cuja $coluna começa por $texto. */
-    public static function comecaPor(Builder $consulta, string $coluna, string $texto): Builder
-    {
-        return $consulta->whereRaw("{$coluna} LIKE ? ESCAPE '!'", [self::escapar($texto) . '%']);
-    }
-
     /** Filtra a consulta pelos registos cuja $coluna contém $texto (em qualquer posição). */
     public static function contem(Builder $consulta, string $coluna, string $texto): Builder
     {

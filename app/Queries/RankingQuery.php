@@ -37,6 +37,7 @@ class RankingQuery
 
         $top = DB::query()->fromSub($melhores, 'm')
             ->join('users', 'users.id', 'm.user_id')
+            ->whereNull('users.suspenso_em') // contas suspensas ou apagadas não aparecem
             ->orderByDesc('m.pontos')->orderBy('users.name')
             ->limit($limite)
             ->get(['users.id', 'users.name', 'users.avatar', 'm.pontos'])
@@ -55,27 +56,5 @@ class RankingQuery
             : null;
 
         return ['top' => $top, 'meu' => $meu !== null ? (int) $meu : null, 'posicao' => $posicao];
-    }
-
-    public function guardar(int $userId, string $jogo, int $pontos): void
-    {
-        DB::table('pontuacoes')->insert([
-            'user_id' => $userId, 'jogo' => $jogo, 'pontos' => $pontos, 'created_at' => now(), 'updated_at' => now(),
-        ]);
-        $this->podar($userId, $jogo);
-    }
-
-    /**
-     * Guarda só as MAX_POR_PESSOA melhores partidas de cada pessoa em cada
-     * jogo: o ranking usa a melhor, o resto era espaço a crescer para sempre.
-     *
-     * @return int linhas apagadas
-     */
-    public function podar(int $userId, string $jogo): int
-    {
-        $manter = DB::table('pontuacoes')->where(['user_id' => $userId, 'jogo' => $jogo])
-            ->orderByDesc('pontos')->orderByDesc('id')->limit(self::MAX_POR_PESSOA)->pluck('id');
-
-        return DB::table('pontuacoes')->where(['user_id' => $userId, 'jogo' => $jogo])->whereNotIn('id', $manter)->delete();
     }
 }

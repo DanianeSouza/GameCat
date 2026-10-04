@@ -19,7 +19,9 @@ class PerfilQuery
      */
     public function publico(int $id, ?int $visitanteId): array
     {
-        $utilizador = DB::table('users')->where('id', $id)->select('id', 'name', 'avatar', 'created_at')->firstOrFail();
+        // Contas suspensas ou apagadas a pedido não têm perfil público
+        $utilizador = DB::table('users')->where('id', $id)->whereNull('suspenso_em')
+            ->select('id', 'name', 'avatar', 'created_at')->firstOrFail();
 
         $reviews = DB::table('reviews')
             ->join('jogos', 'reviews.jogo_id', 'jogos.id')

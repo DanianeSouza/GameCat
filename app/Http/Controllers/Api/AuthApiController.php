@@ -43,7 +43,8 @@ class AuthApiController extends Controller
 
         // Mensagem igual para "email não existe" e "password errada", para
         // não revelar que emails têm conta.
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        // Hash fictício quando o email não existe: o tempo de resposta é igual
+        if (! Hash::check($request->password, $user?->password ?? User::HASH_FICTICIO) || ! $user) {
             throw ValidationException::withMessages([
                 'email' => ['As credenciais indicadas estão incorretas.'],
             ]);

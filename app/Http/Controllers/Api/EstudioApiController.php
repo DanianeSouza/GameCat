@@ -3,31 +3,26 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\DB;
+use App\Queries\ApiQuery;
 
 /**
  * Endpoints de leitura de estúdios para a API REST (routes/api.php).
  * Só leitura: criar, editar e apagar estúdios é feito no painel web.
+ * Os campos devolvidos estão fixados em App\Queries\ApiQuery.
  */
 class EstudioApiController extends Controller
 {
     /** GET /api/estudios — lista paginada (15 por página), por ordem alfabética. */
-    public function index()
+    public function index(ApiQuery $api)
     {
-        $estudios = DB::table('estudios')->orderBy('nome')->paginate(15);
-
-        return response()->json($estudios);
+        return response()->json($api->estudios());
     }
 
     /** GET /api/estudios/{id} — um estúdio, ou 404 em JSON se não existir. */
-    public function show($id)
+    public function show(int $id, ApiQuery $api)
     {
-        $estudio = DB::table('estudios')->where('id', $id)->first();
+        $estudio = $api->estudioPorId($id);
 
-        if (! $estudio) {
-            return response()->json(['message' => 'Estúdio não encontrado.'], 404);
-        }
-
-        return response()->json($estudio);
+        return $estudio ? response()->json($estudio) : response()->json(['message' => 'Estúdio não encontrado.'], 404);
     }
 }

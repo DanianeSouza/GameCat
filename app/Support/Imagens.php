@@ -84,6 +84,40 @@ class Imagens
     }
 
     /**
+     * Volta a gravar uma imagem enviada por um utilizador, só com os píxeis.
+     * As fotos do telemóvel trazem metadados EXIF (modelo, data e muitas
+     * vezes a localização GPS) que ficavam públicos no disco "public".
+     * Funciona com JPEG, PNG (mantém a transparência) e WebP.
+     */
+    public static function limparMetadados(?string $caminho): void
+    {
+        if (! $caminho || ! function_exists('imagecreatefromstring') || ! Storage::exists($caminho)) {
+            return;
+        }
+
+        $imagem = self::abrir(Storage::get($caminho));
+        if (! $imagem) {
+            return;
+        }
+
+        ob_start();
+        match (strtolower(pathinfo($caminho, PATHINFO_EXTENSION))) {
+            'png' => (function () use ($imagem) {
+                imagesavealpha($imagem, true);
+                imagepng($imagem, null, 6);
+            })(),
+            'webp' => function_exists('imagewebp') ? imagewebp($imagem, null, 90) : imagejpeg($imagem, null, 90),
+            default => imagejpeg($imagem, null, 90),
+        };
+        $limpa = ob_get_clean();
+        imagedestroy($imagem);
+
+        if ($limpa !== '' && $limpa !== false) {
+            Storage::put($caminho, $limpa);
+        }
+    }
+
+    /**
      * Cor de destaque de uma imagem, em hexadecimal (#rrggbb), usada no
      * brilho de fundo da ficha do jogo. É a média da imagem com a
      * saturação e o brilho ajustados: a média pura costuma dar castanhos

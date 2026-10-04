@@ -135,6 +135,22 @@ class ImportadorRawg
         'Epic Games' => 'Cary, EUA',
     ];
 
+    /**
+     * Estúdios que fazem sobretudo "portes" (adaptam o jogo de outro estúdio
+     * para Mac, Linux, Switch, telemóvel...). A RAWG lista os developers por
+     * ordem alfabética, por isso o "Batman: Arkham City" aparecia como sendo
+     * da Feral Interactive (que só fez a versão de Mac) e não da Rocksteady.
+     * Estes só ficam como estúdio do jogo se não houver mais nenhum.
+     */
+    public const ESTUDIOS_DE_PORTES = [
+        'feral interactive', 'aspyr', 'aspyr media', 'virtuos', 'virtuos games', 'panic button', 'iron galaxy',
+        'iron galaxy studios', 'qloc', 'nixxes', 'nixxes software', 'disruptive games', 'blind squirrel',
+        'blind squirrel games', 'abstraction games', 'grove street games', 'war drum studios', 'engine software',
+        'double eleven', 'tantalus', 'tantalus media', 'sickhead games', 'shiny shoe', 'lab42', 'climax studios',
+        'general arcade', 'mass media', 'mass media inc', 'd3t', 'd3t ltd', 'secret level', 'saber porting',
+        'bluepoint games porting', 'ported', 'nvidia lightspeed studios', 'robot entertainment porting',
+    ];
+
     /** @var array<string, int> contagens para o resumo final */
     private array $resumo = ['jogos' => 0, 'estudios' => 0, 'editoras' => 0, 'imagens' => 0, 'videos' => 0, 'ignorados' => 0];
 
@@ -233,13 +249,13 @@ class ImportadorRawg
             }
 
             $detalhe = $this->rawg->detalheJogo($jogo['id']);
-            $estudioId = $this->guardarEstudio($detalhe['developers'][0] ?? null);
+            $estudioId = $this->guardarEstudio(self::escolherDeveloper($detalhe['developers'] ?? []));
 
             $jogoId = $this->guardarJogo($jogo, $detalhe, $estudioId);
 
-            $this->ligar('jogo_plataforma', 'plataforma_id', $jogoId, array_filter(array_map(
-                fn ($item) => $this->guardarPlataforma($item['platform'] ?? []), $jogo['platforms'] ?? []
-            )));
+            // As plataformas vêm do detalhe do jogo (a ficha completa da RAWG),
+            // não da lista, que pode vir resumida
+            $this->ligarPlataformas($jogoId, $detalhe['platforms'] ?? $jogo['platforms'] ?? []);
             $this->ligar('jogo_editora', 'editora_id', $jogoId, array_map(
                 fn ($editora) => $this->guardarEditora($editora), $detalhe['publishers'] ?? []
             ));
@@ -254,6 +270,97 @@ class ImportadorRawg
         Premios::aplicar();
 
         return $this->resumo;
+    }
+
+    /**
+     * O estúdio principal do jogo: o primeiro developer que não seja um
+     * estúdio de portes (ver ESTUDIOS_DE_PORTES); se só houver estúdios de
+     * portes, o primeiro.
+     *
+     * @param  array<int, array<string, mixed>>  $developers
+     * @return array<string, mixed>|null
+     */
+    public static function escolherDeveloper(array $developers): ?array
+    {
+        foreach ($developers as $developer) {
+            $nome = Str::lower(trim((string) ($developer['name'] ?? '')));
+            if ($nome !== '' && ! in_array($nome, self::ESTUDIOS_DE_PORTES, true)) {
+                return $developer;
+            }
+        }
+
+        return $developers[0] ?? null;
+    }
+
+    /**
+     * Volta a ler um jogo já importado da RAWG e corrige o estúdio, as
+     * plataformas e as editoras (e, com $imagens, a capa e a galeria).
+     * Usado pelo comando catalogo:reparar.
+     *
+     * @return array<int, string> o que mudou (para o relatório)
+     */
+    public function sincronizarJogo(int $jogoId, int $rawgId, bool $imagens = false): array
+    {
+        $detalhe = $this->rawg->detalheJogo($rawgId);
+        $jogo = DB::table('jogos')->where('id', $jogoId)->first();
+        $mudancas = [];
+
+        $estudioId = $this->guardarEstudio(self::escolherDeveloper($detalhe['developers'] ?? []));
+        if ((int) $jogo->estudio_id !== $estudioId) {
+            $mudancas[] = 'estúdio: ' . DB::table('estudios')->where('id', $jogo->estudio_id)->value('nome') . ' → ' . DB::table('estudios')->where('id', $estudioId)->value('nome');
+        }
+
+        $antes = DB::table('jogo_plataforma')->where('jogo_id', $jogoId)->pluck('plataforma_id')->sort()->values()->all();
+        $this->ligarPlataformas($jogoId, $detalhe['platforms'] ?? []);
+        $depois = DB::table('jogo_plataforma')->where('jogo_id', $jogoId)->pluck('plataforma_id')->sort()->values()->all();
+        if ($antes !== $depois) {
+            $mudancas[] = 'plataformas: ' . DB::table('plataformas')->whereIn('id', $depois)->orderBy('nome')->pluck('nome')->implode(', ');
+        }
+
+        $this->ligar('jogo_editora', 'editora_id', $jogoId, array_map(
+            fn ($editora) => $this->guardarEditora($editora), $detalhe['publishers'] ?? []
+        ));
+
+        $dados = ['estudio_id' => $estudioId, 'rawg_id' => $rawgId, 'updated_at' => now()];
+
+        if ($imagens) {
+            $capa = $this->guardarImagem($detalhe['background_image'] ?? null, 'jogos');
+            if ($capa) {
+                $antigas = array_filter([$jogo->capa, $jogo->capa ? Imagens::caminhoMiniatura($jogo->capa) : null]);
+                $dados['capa'] = $capa;
+                $dados['cor'] = Imagens::corDominante($capa);
+                Storage::delete($antigas);
+                $mudancas[] = 'capa nova';
+            }
+
+            $screenshots = array_slice($this->rawg->screenshots($rawgId), 1, self::SCREENSHOTS_POR_JOGO);
+            if ($screenshots) {
+                $antigas = DB::table('imagens_jogo')->where('jogo_id', $jogoId)->pluck('caminho')->all();
+                DB::table('imagens_jogo')->where('jogo_id', $jogoId)->delete();
+                Storage::delete([...$antigas, ...array_map(fn ($c) => Imagens::caminhoMiniatura($c), $antigas)]);
+                foreach ($screenshots as $screenshot) {
+                    if ($caminho = $this->guardarImagem($screenshot['image'] ?? null, 'jogos/galeria')) {
+                        DB::table('imagens_jogo')->insert(['jogo_id' => $jogoId, 'caminho' => $caminho, 'created_at' => now(), 'updated_at' => now()]);
+                    }
+                }
+                $mudancas[] = 'galeria nova (' . count($screenshots) . ')';
+            }
+        }
+
+        DB::table('jogos')->where('id', $jogoId)->update($dados);
+
+        return $mudancas;
+    }
+
+    /** @param  array<int, array<string, mixed>>  $plataformas  itens {platform: {id, name, slug}} */
+    private function ligarPlataformas(int $jogoId, array $plataformas): void
+    {
+        if (! $plataformas) {
+            return; // resposta sem plataformas: mantém as que o jogo já tem
+        }
+        $this->ligar('jogo_plataforma', 'plataforma_id', $jogoId, array_filter(array_map(
+            fn ($item) => $this->guardarPlataforma($item['platform'] ?? []), $plataformas
+        )));
     }
 
     /**
@@ -303,7 +410,7 @@ class ImportadorRawg
                 $contagem['videos']++;
             }
         } catch (\Throwable $erro) {
-            report($erro);
+            report(new \RuntimeException(RawgCliente::semChave($erro->getMessage()))); // sem a chave no log
         }
 
         $this->resumo['videos'] = ($this->resumo['videos'] ?? 0) + $contagem['videos'];
@@ -325,6 +432,17 @@ class ImportadorRawg
         $existente = DB::table('estudios')->where('rawg_id', $rawgId)->value('id');
         if ($existente) {
             return $existente;
+        }
+
+        // Um estúdio com o mesmo nome criado à mão (ou do catálogo antigo) é o
+        // mesmo estúdio: passa a ter o rawg_id em vez de se criar um duplicado
+        if ($rawgId) {
+            $mesmoNome = DB::table('estudios')->whereNull('rawg_id')->whereRaw('lower(nome) = ?', [Str::lower($nome)])->value('id');
+            if ($mesmoNome) {
+                DB::table('estudios')->where('id', $mesmoNome)->update(['rawg_id' => $rawgId, 'updated_at' => now()]);
+
+                return $mesmoNome;
+            }
         }
 
         $this->resumo['estudios']++;
@@ -444,7 +562,7 @@ class ImportadorRawg
             DB::table('jogos')->where('id', $jogoId)->update($this->dadosDestaque([], $detalhe) + ['updated_at' => now()]);
             $this->guardarTags($jogoId, $detalhe['tags'] ?? []);
         } catch (\Throwable $erro) {
-            report($erro);
+            report(new \RuntimeException(RawgCliente::semChave($erro->getMessage()))); // sem a chave no log
         }
     }
 

@@ -195,11 +195,6 @@
     @apply border border-border bg-card-solid;
 }
 
-/* Cartão clicável: no hover a superfície clareia e o contorno ganha cor (sem brilho) */
-@utility cartao-hover {
-    @apply transition-[background-color,border-color] duration-200 hover:border-primary/50 hover:bg-secondary/60;
-}
-
 /* Palavra em destaque num título e nome da marca: gradiente azul -> magenta
    (escolha da Daniane depois da comparação antes/depois) */
 @utility texto-destaque {

@@ -56,6 +56,13 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      * (GET /api/me). Lista explícita de propósito: se um dia a tabela
      * ganhar uma coluna sensível, ela não aparece na API sem querer.
      */
+    /**
+     * Hash bcrypt de uma password que ninguém conhece. O login compara com
+     * este quando o email não existe, para demorar o mesmo que com uma conta
+     * real (senão o tempo de resposta revelava que emails estão registados).
+     */
+    public const HASH_FICTICIO = '$2y$12$MtSrtk9n0YCJWnrSgLn2ReMz3APZxqRtu5cxEbVihI9PcMrhU.A9K';
+
     const CAMPOS_API = ['id', 'name', 'email', 'avatar', 'user_type', 'email_verified_at', 'created_at'];
 
     /**

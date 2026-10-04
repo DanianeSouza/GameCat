@@ -49,6 +49,13 @@ class HomeController extends Controller
             'start_url' => '/',
             'scope' => '/',
             'display' => 'standalone',
+            // Com a app instalada, o Chrome abria uma janela nova da app a cada
+            // link do site clicado no browser ("captura de links"). Assim os
+            // links ficam no separador onde se clicou e, se a app já estiver
+            // aberta, é essa janela que navega (em vez de abrir outra).
+            'handle_links' => 'not-preferred',
+            'launch_handler' => ['client_mode' => ['navigate-existing', 'auto']],
+            'id' => '/',
             'background_color' => '#070b1d',
             'theme_color' => '#070b1d',
             'lang' => 'pt-PT',

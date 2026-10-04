@@ -1,7 +1,5 @@
 {{--
     Fundo animado de todo o site (decorativo, atrás de tudo):
-      - três "auroras" de luz azul, magenta e ciano a deslizar devagar;
-      - um chão em grelha, em perspetiva, a avançar como numa pista de jogo retro;
       - píxeis soltos a subir lentamente.
     Só usa transform/opacity (corre na placa gráfica) e para com
     "reduzir movimento". Estilos em resources/css/app.css (.fundo-site).
@@ -27,10 +25,6 @@
     mt_srand();
 @endphp
 <div class="fundo-site" aria-hidden="true">
-    <div class="fundo-site__aurora fundo-site__aurora--azul"></div>
-    <div class="fundo-site__aurora fundo-site__aurora--magenta"></div>
-    <div class="fundo-site__aurora fundo-site__aurora--ciano"></div>
-    <div class="fundo-site__chao"><div class="fundo-site__grelha"></div></div>
     <div class="fundo-site__pixeis fundo-site__pixeis--longe" style="box-shadow: {{ $camadaLonge }}"></div>
     <div class="fundo-site__pixeis fundo-site__pixeis--perto" style="box-shadow: {{ $camadaPerto }}"></div>
 </div>

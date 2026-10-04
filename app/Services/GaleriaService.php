@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Galeria de imagens (screenshots) de um jogo.
  *
- * Qualquer utilizador autenticado pode alterar a galeria (mesma regra da
- * edição do jogo), por isso cada alteração fica na auditoria (auditoria M1).
+ * Só administradores alteram a galeria (rotas /admin); cada alteração fica
+ * na auditoria. As imagens são gravadas sem metadados (EXIF).
  */
 class GaleriaService
 {
@@ -28,6 +28,7 @@ class GaleriaService
         try {
             foreach ($imagens as $imagem) {
                 $caminhos[] = $caminho = Storage::putFile(self::PASTA, $imagem);
+                Imagens::limparMetadados($caminho); // sem EXIF (localização GPS)
                 Imagens::criarMiniatura($caminho);
             }
 

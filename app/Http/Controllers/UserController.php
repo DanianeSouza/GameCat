@@ -118,8 +118,6 @@ class UserController extends Controller
     /** Perfil público: foto, estatísticas, conquistas, seguidores e reviews. (Público) */
     public function perfilPublico(int $id, PerfilQuery $perfis)
     {
-        // Uma conta apagada a pedido já não tem perfil
-        abort_if(DB::table('users')->where('id', $id)->whereNotNull('anonimizado_em')->exists(), 404);
 
         return view('users.perfil', $perfis->publico($id, Auth::id()));
     }

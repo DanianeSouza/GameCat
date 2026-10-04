@@ -15,9 +15,8 @@ use Illuminate\Support\Facades\Auth;
 /**
  * Páginas de jogos: catálogo, ficha, comparação, formulários e CSV.
  *
- * Acesso (routes/web.php): listas, ficha e comparar são públicas; editar
- * é para qualquer utilizador autenticado; criar, apagar e exportar são
- * só de administrador.
+ * Acesso (routes/web.php): listas e ficha são públicas; comparar é para
+ * quem tem sessão; criar, editar, apagar e exportar são só de administrador.
  *
  * Este controller só liga as peças: a validação está em JogoRequest, as
  * consultas em JogosQuery e as alterações em JogoService.

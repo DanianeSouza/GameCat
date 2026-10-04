@@ -7,9 +7,8 @@ use App\Queries\JogosQuery;
 use App\Services\GaleriaService;
 
 /**
- * Galeria de imagens de um jogo (além da capa). Qualquer utilizador
- * autenticado pode alterá-la, como a edição do jogo; cada alteração
- * fica na auditoria (ver GaleriaService).
+ * Galeria de imagens de um jogo (além da capa). Só administradores a
+ * alteram (rotas /admin); cada alteração fica na auditoria (ver GaleriaService).
  */
 class ImagemJogoController extends Controller
 {

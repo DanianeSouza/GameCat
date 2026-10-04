@@ -32,7 +32,6 @@ function lerPreferencia() {
 
 let ligado = lerPreferencia();
 
-export const somLigado = () => ligado;
 
 export function alternarSom() {
     ligado = !ligado;

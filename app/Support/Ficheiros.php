@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Storage;
  * Garante duas coisas que antes estavam espalhadas pelos controllers:
  *   1. o ficheiro antigo é apagado quando é substituído (sem ficheiros órfãos);
  *   2. se a gravação na base de dados falhar, o ficheiro novo é apagado
- *      (não fica lixo no disco nem um registo a apontar para nada).
+ *      (não fica lixo no disco nem um registo a apontar para nada);
+ *   3. a imagem é gravada sem metadados (EXIF com a localização GPS).
  */
 class Ficheiros
 {
@@ -29,6 +30,7 @@ class Ficheiros
         }
 
         $caminho = Storage::putFile($pasta, $novo);
+        Imagens::limparMetadados($caminho); // sem EXIF (localização GPS das fotos)
 
         try {
             $resultado = $gravar($caminho);

@@ -76,7 +76,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/descanso/partida', [DescansoController::class, 'comecar'])->middleware('throttle:60,1')->name('descanso.partida');
     Route::post('/descanso/pontuacao', [DescansoController::class, 'guardar'])->middleware('throttle:30,1')->name('descanso.pontuacao');
     Route::get('/estatisticas', [EstatisticasController::class, 'index'])->name('estatisticas');
-    Route::get('/utilizadores/{id}', [UserController::class, 'perfilPublico'])->name('users.perfil');
+    Route::get('/utilizadores/{id}', [UserController::class, 'perfilPublico'])->middleware('throttle:60,1')->name('users.perfil');
     Route::post('/pesquisas-recentes', [PesquisaController::class, 'guardar'])->middleware('throttle:60,1')->name('pesquisa.guardar');
     Route::delete('/pesquisas-recentes', [PesquisaController::class, 'limpar'])->name('pesquisa.limpar');
 

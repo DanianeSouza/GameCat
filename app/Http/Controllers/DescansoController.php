@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Queries\RankingQuery;
+use App\Services\RankingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -35,7 +36,7 @@ class DescansoController extends Controller
     }
 
     /** Guarda o resultado de uma partida e devolve o ranking atualizado. */
-    public function guardar(Request $request, RankingQuery $ranking): JsonResponse
+    public function guardar(Request $request, RankingQuery $ranking, RankingService $pontuacoes): JsonResponse
     {
         $dados = $request->validate([
             'jogo' => ['required', Rule::in(array_keys(RankingQuery::JOGOS))],
@@ -55,7 +56,7 @@ class DescansoController extends Controller
             throw \Illuminate\Validation\ValidationException::withMessages(['pontos' => 'Esta partida não contou para o ranking.']);
         }
 
-        $ranking->guardar($request->user()->id, $dados['jogo'], $dados['pontos']);
+        $pontuacoes->guardar($request->user()->id, $dados['jogo'], $dados['pontos']);
 
         return response()->json($ranking->ranking($dados['jogo'], $request->user()->id));
     }

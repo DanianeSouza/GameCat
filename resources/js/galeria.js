@@ -140,22 +140,68 @@ function iniciarLightbox(imagens) {
 
 // ---------- Trailers ----------
 
+/**
+ * Trailers como nas lojas e plataformas de vídeo:
+ *  - começam sozinhos, sem som, quando o leitor aparece no ecrã (os browsers
+ *    só deixam vídeos tocar sozinhos se estiverem sem som; o som liga-se nos
+ *    controlos do leitor) e param quando sai do ecrã;
+ *  - quando um acaba, passa ao seguinte da lista;
+ *  - se a pessoa carregar em pausa, não voltam a começar sozinhos;
+ *  - com "reduzir movimento" ou "poupança de dados" não começam sozinhos.
+ */
 function iniciarTrailers() {
     const seccao = document.querySelector('[data-trailers]');
     if (!seccao) return;
 
     const leitor = seccao.querySelector('[data-trailer-leitor]');
     const opcoes = [...seccao.querySelectorAll('[data-trailer]')];
+    const automatico = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+    let pausadoPelaPessoa = false;
+    let aTrocar = false;
 
-    opcoes.forEach((opcao) => opcao.addEventListener('click', () => {
+    const escolher = (opcao, tocar) => {
         opcoes.forEach((outra) => outra.setAttribute('aria-pressed', String(outra === opcao)));
+        aTrocar = true;
         leitor.pause();
         leitor.poster = opcao.dataset.poster || '';
         leitor.querySelector('source').src = opcao.dataset.trailer;
         leitor.setAttribute('aria-label', `Trailer: ${opcao.dataset.nome}`);
         leitor.load();
-        leitor.play().catch(() => {}); // pode ser bloqueado; fica pronto a carregar no play
+        aTrocar = false;
+        if (tocar) leitor.play().catch(() => {}); // pode ser bloqueado; fica pronto a carregar no play
+    };
+
+    opcoes.forEach((opcao) => opcao.addEventListener('click', () => {
+        pausadoPelaPessoa = false;
+        escolher(opcao, true);
     }));
+
+    // Pausa feita pela pessoa (e não por sair do ecrã ou trocar de trailer)
+    let pausaAutomatica = false;
+    leitor.addEventListener('pause', () => {
+        if (!pausaAutomatica && !aTrocar && !leitor.ended) pausadoPelaPessoa = true;
+        pausaAutomatica = false;
+    });
+    leitor.addEventListener('play', () => (pausadoPelaPessoa = false));
+
+    // No fim de um trailer, o seguinte (se houver)
+    leitor.addEventListener('ended', () => {
+        const atual = opcoes.findIndex((opcao) => opcao.getAttribute('aria-pressed') === 'true');
+        if (atual >= 0 && atual < opcoes.length - 1) escolher(opcoes[atual + 1], true);
+    });
+
+    if (!automatico || !('IntersectionObserver' in window)) return;
+
+    leitor.muted = true; // sem som: é a condição dos browsers para tocar sozinho
+    leitor.preload = 'metadata';
+    new IntersectionObserver(([entrada]) => {
+        if (entrada.isIntersecting) {
+            if (!pausadoPelaPessoa && leitor.paused) leitor.play().catch(() => {});
+        } else if (!leitor.paused) {
+            pausaAutomatica = true;
+            leitor.pause();
+        }
+    }, { threshold: 0.6 }).observe(leitor);
 }
 
 // ---------- Descrição: "Ler mais" ----------

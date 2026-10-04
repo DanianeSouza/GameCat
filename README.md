@@ -132,6 +132,9 @@ php artisan jogos:importar                          # atualiza o catálogo sem d
 php artisan jogos:importar --por-seccao=40          # mais jogos de cada secção
 php artisan jogos:importar --seccoes=android,ios    # só algumas secções (android, ios, pc, playstation, xbox, nintendo)
 php artisan jogos:extras                            # links das lojas e trailers dos jogos já importados (--todos para refazer)
+php artisan catalogo:reparar                        # mostra o que está errado (jogos repetidos, plataformas, estúdios) sem mudar nada
+php artisan catalogo:reparar --aplicar              # corrige com os dados da RAWG (junta repetidos, estúdio principal, plataformas)
+php artisan catalogo:reparar --aplicar --imagens    # e volta a descarregar a capa e a galeria de cada jogo
 php artisan jogos:cores                     # cor de destaque dos jogos que ainda não a têm (--todos recalcula)
 php artisan imagens:otimizar                # reduz as imagens (máx. 1600 px) e cria as miniaturas WebP dos cartões
 php artisan imagens:limpar-orfas             # apaga imagens que já nenhum jogo, estúdio ou utilizador usa (pede confirmação)

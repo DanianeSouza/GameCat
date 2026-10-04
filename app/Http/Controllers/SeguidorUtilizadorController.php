@@ -13,7 +13,8 @@ class SeguidorUtilizadorController extends Controller
     /** Começa ou deixa de seguir (ninguém se segue a si próprio). */
     public function toggle(int $id)
     {
-        $seguido = DB::table('users')->where('id', $id)->select('id', 'name')->firstOrFail();
+        // Contas suspensas ou apagadas não se podem seguir (404, como se não existissem)
+        $seguido = DB::table('users')->where('id', $id)->whereNull('suspenso_em')->select('id', 'name')->firstOrFail();
 
         if (Gate::denies('seguir-utilizador', $seguido)) {
             return back()->with('message', 'Não te podes seguir a ti próprio.');

@@ -45,16 +45,17 @@ class GestaoUtilizadoresService
         ]);
         $this->terminarAcessos($id);
 
-        Auditoria::registar('utilizador.suspenso', "Utilizador #{$id} ({$user->name}): {$motivo}");
+        // Na auditoria só o número da conta (o nome é dado pessoal, ver anonimizar)
+        Auditoria::registar('utilizador.suspenso', "Utilizador #{$id}: {$motivo}");
     }
 
     public function reativar(int $id): void
     {
-        $user = DB::table('users')->where('id', $id)->whereNull('anonimizado_em')->firstOrFail();
+        DB::table('users')->where('id', $id)->whereNull('anonimizado_em')->firstOrFail();
 
         DB::table('users')->where('id', $id)->update(['suspenso_em' => null, 'motivo_suspensao' => null, 'updated_at' => now()]);
 
-        Auditoria::registar('utilizador.reativado', "Utilizador #{$id} ({$user->name})");
+        Auditoria::registar('utilizador.reativado', "Utilizador #{$id}");
     }
 
     /**
@@ -99,7 +100,7 @@ class GestaoUtilizadoresService
     {
         $user = DB::table('users')->where('id', $id)->whereNull('anonimizado_em')->firstOrFail();
 
-        DB::transaction(function () use ($id) {
+        DB::transaction(function () use ($id, $user) {
             DB::table('users')->where('id', $id)->update([
                 'name' => self::NOME_REMOVIDO,
                 // .invalid: domínio reservado, nunca recebe emails (RFC 2606)
@@ -120,6 +121,13 @@ class GestaoUtilizadoresService
                 DB::table($tabela)->where('user_id', $id)->delete();
             }
             DB::table('seguidores_utilizador')->where('seguidor_id', $id)->orWhere('seguido_id', $id)->delete();
+
+            // Registos antigos da auditoria que tinham o nome da pessoa
+            if ($nome = trim((string) $user->name)) {
+                DB::table('registos_auditoria')->where('detalhes', 'like', '%' . $nome . '%')->get(['id', 'detalhes'])
+                    ->each(fn ($registo) => DB::table('registos_auditoria')->where('id', $registo->id)
+                        ->update(['detalhes' => str_replace($nome, self::NOME_REMOVIDO, $registo->detalhes)]));
+            }
         });
         $this->terminarAcessos($id);
 

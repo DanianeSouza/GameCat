@@ -21,11 +21,11 @@ return [
 
     /*
      * Administradores e moderadores têm de ativar a autenticação de dois
-     * fatores (2FA) antes de usar as áreas de gestão. Desligado por omissão
-     * para não bloquear quem está a testar o projeto; liga com
-     * EXIGIR_2FA_PAPEIS=true no .env (recomendado em produção).
+     * fatores (2FA) antes de usar as áreas de gestão. Por omissão só em
+     * produção (para não bloquear quem está a testar o projeto); muda com
+     * EXIGIR_2FA_PAPEIS=true/false no .env.
      */
-    'exigir_2fa_papeis' => (bool) env('EXIGIR_2FA_PAPEIS', false),
+    'exigir_2fa_papeis' => (bool) env('EXIGIR_2FA_PAPEIS', env('APP_ENV') === 'production'),
 
     /*
      * Proteção contra bots no registo: uma pessoa demora sempre alguns

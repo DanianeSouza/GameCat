@@ -68,7 +68,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api-login', function (Request $request) {
             $chave = Str::transliterate(Str::lower((string) $request->input('email'))) . '|' . $request->ip();
 
-            return Limit::perMinute(5)->by($chave);
+            // E 30 por minuto por IP (muitos emails diferentes a partir do mesmo sítio)
+            return [Limit::perMinute(5)->by($chave), Limit::perMinute(30)->by('api-ip|' . $request->ip())];
         });
 
         // Resto da API: 60 pedidos por minuto por utilizador (ou por IP sem

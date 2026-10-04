@@ -75,9 +75,7 @@ class ImportarJogos extends Command
             // aparece na mensagem (o URL do pedido leva-a como parâmetro).
             isset($barra) && $barra->clear();
             $this->limparCaches();
-            $chave = (string) config('services.rawg.key');
-            $mensagem = $chave !== '' ? str_replace($chave, '***', $erro->getMessage()) : $erro->getMessage();
-            $this->error('A importação parou: ' . $mensagem);
+            $this->error('A importação parou: ' . \App\Services\Rawg\RawgCliente::semChave($erro->getMessage()));
 
             return self::FAILURE;
         }

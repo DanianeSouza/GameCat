@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Queries\RankingQuery;
+use App\Services\RankingService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +20,7 @@ class LimparDadosAntigos extends Command
 
     protected $description = 'Apaga pedidos de password expirados e pontuações antigas que já não contam';
 
-    public function handle(RankingQuery $ranking): int
+    public function handle(RankingService $ranking): int
     {
         $pedidos = DB::table('pedidos_password')->where('expira_em', '<', now())->delete();
 
