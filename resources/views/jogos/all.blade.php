@@ -208,7 +208,7 @@
     @endauth
 @endsection
 
-{{-- Atalhos na gaveta ("Nesta página"), nas navegações gaveta e rail --}}
+{{-- Atalhos na gaveta do menu ("Nesta página") --}}
 @section('nesta-pagina')
     @php
         $filtrosNaGaveta = request()->only('genero', 'familia', 'plataforma', 'pegi', 'estudio_id', 'editora', 'loja', 'search');

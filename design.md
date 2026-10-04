@@ -90,17 +90,19 @@ Partials em `resources/views/partials/`: `animacao`, `avatar`, `botao-som`, `pla
 - Sem números inventados: estatísticas vêm sempre da base de dados.
 - Testar sempre em 375 px (telemóvel) e 1440 px (desktop).
 
-## Navegação (em comparação)
+## Navegação
 
-Três formas, escolhidas em `config/interface.php` (`GAMECAT_NAVEGACAO`) ou com
-`?navegacao=lateral|gaveta|rail` em qualquer endereço (fica na sessão):
+Escolhida na comparação (gaveta, em vez da barra lateral ou da barra de ícones):
 
-- **lateral**: a barra lateral original (por omissão).
-- **gaveta**: cabeçalho completo em cima; ao fazer scroll aparece a pílula
-  (Menu, pesquisa, topo) que abre a gaveta (`<dialog>`): pesquisa em jogos,
-  estúdios ou editoras, "Nesta página" (títulos `h2[id]` e separadores),
-  menu completo, vistos recentemente e conta. Pode ficar fixa ao lado.
-- **rail**: barra de ícones que abre ao passar o rato, com a mesma gaveta.
+- **Cabeçalho** (`partials/cabecalho`) só no topo: menu, logótipo, links
+  principais ao centro (o ativo leva o píxel azul por baixo), pesquisa e conta.
+- **Pílula** (`partials/pilula`): aparece quando o cabeçalho sai do ecrã, no
+  canto superior esquerdo (computador) ou em baixo ao centro (telemóvel):
+  Menu, pesquisa e voltar ao topo.
+- **Gaveta** (`partials/gaveta`, um `<dialog>`): pesquisa em jogos, estúdios
+  ou editoras, pesquisas recentes, "Nesta página" (títulos `h2[id]`,
+  separadores e atalhos da página com `@section('nesta-pagina')`), menu
+  completo, vistos recentemente e conta. No computador pode ficar fixa ao lado.
 
 Os links vêm todos de `App\Support\Navegacao`.
 
@@ -108,5 +110,5 @@ Os links vêm todos de `App\Support\Navegacao`.
 
 Catálogo, estúdios, editoras e jogos por editora/plataforma usam
 `->links('pagination::continuo')` + `data-lista-continua` na grelha: "Mostrar
-mais" acrescenta a página seguinte (carrega sozinho 2 vezes). Sem JavaScript
-ficam os números.
+mais" acrescenta a página seguinte, só quando se carrega no botão (nunca
+sozinho). Sem JavaScript ficam os números.

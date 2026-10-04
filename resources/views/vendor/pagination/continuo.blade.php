@@ -2,8 +2,7 @@
     Lista contínua (usar com ->links('pagination::continuo') e marcar a grelha
     com data-lista-continua). Em vez de saltar entre as páginas 1 2 3...,
     "Mostrar mais" acrescenta a página seguinte por baixo (lista-continua.js).
-    As duas primeiras cargas acontecem sozinhas ao chegar ao fim da lista;
-    depois é preciso carregar no botão, para o rodapé continuar alcançável.
+    Só carrega com o botão, nunca sozinho.
     Sem JavaScript (ou ao abrir um link com ?page=N) ficam os números.
 --}}
 @if ($paginator->hasPages())

@@ -1,5 +1,5 @@
 /**
- * Navegações "gaveta" e "rail" (ver config/interface.php e layouts/dashboard).
+ * Navegação do site (ver layouts/dashboard, partials/cabecalho e partials/gaveta).
  *
  * - Gaveta: <dialog id="gaveta"> aberto com showModal() (o browser trata do
  *   foco, do Esc e do fundo escuro). Botões [data-gaveta-abrir] abrem-na.
@@ -146,7 +146,7 @@ function botoesAbrir() {
 }
 
 function estaFixa() {
-    return document.documentElement.classList.contains('gaveta-fixa') && computador.matches && document.body.dataset.navegacao === 'gaveta';
+    return document.documentElement.classList.contains('gaveta-fixa') && computador.matches;
 }
 
 function abrirGaveta(origem) {

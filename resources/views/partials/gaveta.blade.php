@@ -1,5 +1,5 @@
 {{--
-    Gaveta de navegação (navegações "gaveta" e "rail"): um <dialog> que entra
+    Gaveta de navegação: um <dialog> que entra
     pela esquerda. Tem, por esta ordem:
       1. pesquisa (nos jogos, estúdios ou editoras; por omissão na lista da
          página atual) e as últimas pesquisas de quem tem sessão;
@@ -9,11 +9,10 @@
       3. o menu completo (partials/nav);
       4. "Vistos recentemente" (guardado no browser ao abrir uma ficha);
       5. conta e links legais.
-    No computador pode ficar "fixa" (vira barra lateral; só na variante gaveta).
+    No computador pode ficar "fixa" (vira barra lateral).
     $pesquisasGaveta vem do View Composer em AppServiceProvider.
 --}}
 @php
-    $variante = $variante ?? 'gaveta';
     $utilizador = auth()->user();
     $alvo = \App\Support\Navegacao::alvoPesquisa();
     $alvos = ['jogos' => ['jogos.index', 'Jogos'], 'estudios' => ['estudios.index', 'Estúdios'], 'editoras' => ['editoras.index', 'Editoras']];
@@ -23,12 +22,10 @@
         @include('partials.brand', ['compacto' => true])
         <h2 id="gaveta-titulo" class="sr-only">Menu</h2>
         <div class="ml-auto flex items-center gap-1">
-            @if ($variante === 'gaveta')
-                <button type="button" data-gaveta-fixar aria-pressed="false" class="botao-icone hidden lg:inline-flex" title="Fixar como barra lateral">
-                    <i data-lucide="pin" class="h-4 w-4"></i>
-                    <span class="sr-only">Fixar menu ao lado</span>
-                </button>
-            @endif
+            <button type="button" data-gaveta-fixar aria-pressed="false" class="botao-icone hidden lg:inline-flex" title="Fixar como barra lateral">
+                <i data-lucide="pin" class="h-4 w-4"></i>
+                <span class="sr-only">Fixar menu ao lado</span>
+            </button>
             <button type="button" data-gaveta-fechar class="botao-icone" aria-label="Fechar menu">
                 <i data-lucide="x" class="h-5 w-5"></i>
             </button>

@@ -1780,7 +1780,7 @@ img.img-suave.is-erro {
 }
 
 /* ------------------------------------------------------------------
- * Navegação "gaveta" e "rail" (config/interface.php)
+ * Navegação: cabeçalho, pílula e gaveta (ver navegacao.js)
  * Dentro de @layer components para as classes utilitárias (lg:hidden...)
  * continuarem a ganhar.
  * ------------------------------------------------------------------ */
@@ -1837,21 +1837,12 @@ img.img-suave.is-erro {
         gap: 0.75rem;
     }
 
-    /* Rail: a pesquisa já é larga a partir do portátil; gaveta: a partir de 1280px
-       (até lá o centro é dos links) */
-    .cabecalho--rail .cabecalho__pesquisa {
-        @apply lg:justify-start lg:px-3;
-    }
-
-    .cabecalho--rail .cabecalho__pesquisa-texto {
-        @apply lg:flex;
-    }
-
-    .cabecalho:not(.cabecalho--rail) .cabecalho__pesquisa {
+    /* A pesquisa só alarga a partir de 1280px (até lá o centro é dos links) */
+    .cabecalho__pesquisa {
         @apply xl:justify-start xl:px-3;
     }
 
-    .cabecalho:not(.cabecalho--rail) .cabecalho__pesquisa-texto {
+    .cabecalho__pesquisa-texto {
         @apply xl:flex;
     }
 
@@ -2028,17 +2019,17 @@ img.img-suave.is-erro {
 
     /* Gaveta fixada como barra lateral (computador, variante gaveta) */
     @media (min-width: 64rem) {
-        .gaveta-fixa body[data-navegacao='gaveta'] {
+        .gaveta-fixa body {
             padding-left: 20rem;
         }
 
-        .gaveta-fixa body[data-navegacao='gaveta'] .gaveta {
+        .gaveta-fixa body .gaveta {
             width: 20rem;
             z-index: 35;
             transition: none;
         }
 
-        .gaveta-fixa body[data-navegacao='gaveta'] .pilula {
+        .gaveta-fixa body .pilula {
             display: none;
         }
 
@@ -2048,17 +2039,17 @@ img.img-suave.is-erro {
 
         /* Com a gaveta fixa, o logótipo, o botão de menu e os links já estão ao lado:
            o cabeçalho fica só com a pesquisa (larga) e a conta */
-        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho [data-gaveta-abrir],
-        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__marca,
-        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__nav {
+        .gaveta-fixa body .cabecalho [data-gaveta-abrir],
+        .gaveta-fixa body .cabecalho__marca,
+        .gaveta-fixa body .cabecalho__nav {
             display: none;
         }
 
-        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__linha > .ml-auto {
+        .gaveta-fixa body .cabecalho__linha > .ml-auto {
             flex: 1;
         }
 
-        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__pesquisa {
+        .gaveta-fixa body .cabecalho__pesquisa {
             width: 100%;
             max-width: 28rem;
             margin-right: auto;
@@ -2066,108 +2057,16 @@ img.img-suave.is-erro {
             padding-inline: 0.75rem;
         }
 
-        .gaveta-fixa body[data-navegacao='gaveta'] .cabecalho__pesquisa-texto {
+        .gaveta-fixa body .cabecalho__pesquisa-texto {
             display: flex;
         }
-    }
-
-    /* ---------- Barra de ícones (rail) ---------- */
-    .rail {
-        @apply sticky top-0 z-40 hidden h-dvh w-[4.5rem] shrink-0 lg:block;
-    }
-
-    .rail__painel {
-        position: absolute;
-        inset: 0 auto 0 0;
-        width: 4.5rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-        padding: 0.75rem;
-        overflow: hidden;
-        border-right: 1px solid var(--color-border);
-        background: var(--color-background);
-        transition: width 0.22s var(--ease-out-soft), box-shadow 0.22s ease;
-    }
-
-    /* Abre ao passar o rato (com um pequeno atraso, para não abrir sem querer)
-       ou quando o teclado entra na barra */
-    .rail__painel:hover,
-    .rail__painel:focus-within {
-        width: 15.5rem;
-        box-shadow: 12px 0 40px -12px rgb(2 4 14 / 0.9);
-    }
-
-    .rail__painel:hover {
-        transition-delay: 0.12s;
-    }
-
-    .rail__topo {
-        @apply mb-3 flex h-12 items-center px-1.5;
-    }
-
-    .rail__item {
-        @apply relative flex h-11 w-full shrink-0 items-center gap-4 rounded-lg px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:bg-secondary/60 hover:text-foreground;
-    }
-
-    .rail__item svg {
-        @apply h-5 w-5 shrink-0;
-    }
-
-    .rail__item.is-active {
-        @apply bg-secondary text-foreground;
-    }
-
-    .rail__item.is-active::before {
-        content: '';
-        position: absolute;
-        left: -0.75rem;
-        top: 50%;
-        width: 6px;
-        height: 6px;
-        translate: 0 -50%;
-        background: var(--color-primary);
-    }
-
-    .rail__item--admin.is-active::before {
-        background: var(--color-gold);
-    }
-
-    .rail__rotulo {
-        display: flex;
-        flex: 1;
-        align-items: center;
-        min-width: 0;
-        opacity: 0;
-        transition: opacity 0.15s ease;
-    }
-
-    .rail__painel:hover .rail__rotulo,
-    .rail__painel:focus-within .rail__rotulo {
-        opacity: 1;
-        transition-delay: 0.12s;
-    }
-
-    /* Número de denúncias: ponto no ícone com a barra fechada */
-    .rail__badge {
-        @apply absolute top-1.5 left-7 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white;
-    }
-
-    .rail__divisor {
-        @apply my-2 h-px w-full shrink-0 bg-border;
-    }
-
-    .rail__credito {
-        @apply mt-auto px-3 text-[11px] whitespace-nowrap text-muted-foreground;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .pilula,
     .gaveta,
-    .gaveta::backdrop,
-    .rail__painel,
-    .rail__rotulo {
+    .gaveta::backdrop {
         transition: none !important;
     }
 }

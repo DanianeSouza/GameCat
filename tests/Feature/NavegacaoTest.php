@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * As três formas de navegação (config/interface.php) e as listas contínuas
+ * Navegação (cabeçalho, pílula e gaveta) e listas contínuas
  * ("Mostrar mais" em vez das páginas 1 2 3...).
  */
 class NavegacaoTest extends TestCase
@@ -26,53 +26,30 @@ class NavegacaoTest extends TestCase
         }
     }
 
-    public function test_por_omissao_usa_a_barra_lateral(): void
+    public function test_todas_as_paginas_tem_cabecalho_pilula_e_gaveta(): void
     {
         $this->get(route('jogos.index'))
             ->assertOk()
-            ->assertSee('data-navegacao="lateral"', false)
-            ->assertSee('id="menu-mobile"', false)
-            ->assertDontSee('id="gaveta"', false);
-    }
-
-    public function test_a_variante_gaveta_tem_cabecalho_pilula_e_gaveta(): void
-    {
-        $this->get(route('jogos.index', ['navegacao' => 'gaveta']))
-            ->assertOk()
-            ->assertSee('data-navegacao="gaveta"', false)
             ->assertSee('data-cabecalho', false)
             ->assertSee('data-pilula', false)
             ->assertSee('<dialog id="gaveta"', false)
             ->assertSee('aria-label="Principal"', false)
             ->assertSee('data-gaveta-fixar', false)
-            ->assertDontSee('id="menu-mobile"', false);
-
-        // A escolha fica na sessão para as páginas seguintes
-        $this->get(route('estudios.index'))->assertSee('data-navegacao="gaveta"', false);
+            // A barra lateral e o menu mobile antigos já não existem
+            ->assertDontSee('id="menu-mobile"', false)
+            ->assertDontSee('class="rail"', false);
     }
 
-    public function test_a_variante_rail_tem_a_barra_de_icones(): void
+    public function test_links_do_centro_marcam_a_pagina_atual(): void
     {
-        $this->get(route('jogos.index', ['navegacao' => 'rail']))
-            ->assertOk()
-            ->assertSee('class="rail"', false)
-            ->assertSee('<dialog id="gaveta"', false)
-            ->assertDontSee('data-gaveta-fixar', false)
-            ->assertDontSee('aria-label="Principal"', false);
-    }
-
-    public function test_valor_invalido_e_ignorado_e_a_configuracao_manda(): void
-    {
-        config(['interface.navegacao' => 'rail']);
-        $this->get(route('jogos.index', ['navegacao' => '<script>']))
-            ->assertOk()
-            ->assertSee('data-navegacao="rail"', false);
+        $html = $this->get(route('estudios.index'))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/class="cabecalho__link is-active"\s+aria-current="page"\s*>Estúdios</u', $html);
     }
 
     public function test_gaveta_mostra_as_pesquisas_recentes_de_quem_tem_sessao(): void
     {
         $user = User::factory()->create();
-        $this->actingAs($user)->get(route('jogos.index', ['search' => 'zelda', 'navegacao' => 'gaveta']))->assertOk();
+        $this->actingAs($user)->get(route('jogos.index', ['search' => 'zelda']))->assertOk();
 
         $this->actingAs($user)->get(route('estudios.index'))
             ->assertSee('Pesquisas recentes')
@@ -81,13 +58,13 @@ class NavegacaoTest extends TestCase
             ->assertSee('action="' . route('estudios.index') . '"', false);
     }
 
-    public function test_menu_da_administracao_aparece_na_barra_de_icones(): void
+    public function test_menu_da_administracao_aparece_na_gaveta(): void
     {
         $admin = User::factory()->create(['user_type' => User::USER_ADMIN]);
-        $this->actingAs($admin)->get(route('dashboard', ['navegacao' => 'rail']))
+        $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
             ->assertSee(route('admin.auditoria.index'), false)
-            ->assertSee('rail__item--admin', false);
+            ->assertSee('nav-link-admin', false);
     }
 
     public function test_catalogo_e_uma_lista_continua(): void

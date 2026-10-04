@@ -101,7 +101,7 @@ test('a pesquisa fica no histórico e aparece na pesquisa rápida', async ({ pag
 
 test('termina a sessão', async ({ page }) => {
     await entrar(page);
-    await page.locator('summary', { hasText: 'Menu da conta' }).click(); // abre o menu da conta na barra de topo
+    await page.locator('summary', { hasText: 'Menu da conta' }).click(); // abre o menu da conta no cabeçalho
     await page.getByRole('button', { name: 'Terminar sessão' }).click();
 
     await expect(page.getByRole('link', { name: 'Entrar' }).first()).toBeVisible();

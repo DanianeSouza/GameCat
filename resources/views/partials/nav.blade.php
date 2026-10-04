@@ -1,6 +1,6 @@
 {{--
-    Links de navegação, partilhados pela barra lateral (desktop), pelo menu
-    mobile e pela gaveta. $mobile = true usa alvos de toque maiores.
+    Links de navegação da gaveta (partials/gaveta).
+    $mobile = true usa alvos de toque maiores.
 --}}
 @php
     $mobile = $mobile ?? false;

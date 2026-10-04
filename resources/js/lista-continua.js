@@ -5,14 +5,13 @@
  *
  * - "Mostrar mais" vai buscar a página seguinte (o mesmo endereço com
  *   ?page=N), tira-lhe os cartões e acrescenta-os à grelha.
- * - Ao chegar perto do fim carrega sozinho, no máximo AUTOMATICAS vezes;
- *   depois só com clique, para o rodapé continuar alcançável.
+ * - Só carrega quando a pessoa carrega no botão (nunca sozinho), para o
+ *   rodapé continuar alcançável e ser ela a decidir.
  * - Ao voltar atrás (de uma ficha), volta a carregar as mesmas páginas e
  *   repõe o scroll, para a pessoa não perder o sítio.
  * - Depois de acrescentar, emite "gamecat:conteudo" (ícones, imagens...).
  * Se algo falhar, segue o link normal (página N), como sem JavaScript.
  */
-const AUTOMATICAS = 2;
 const CHAVE = 'gamecat:lista:';
 
 function chaveDaPagina() {
@@ -35,9 +34,7 @@ function iniciarLista(lista) {
 
     let botao = controlo.querySelector('[data-lista-continua-mais]');
     let paginasCarregadas = 1;
-    let automaticas = 0;
     let aCarregar = false;
-    let observador = null;
 
     const atualizarEstado = (ate, total, proxima) => {
         estado.replaceChildren('A mostrar ', Object.assign(document.createElement('strong'), { className: 'font-pixel text-foreground', textContent: ate }),
@@ -45,7 +42,6 @@ function iniciarLista(lista) {
         if (barra) barra.style.width = `${Math.round((ate / total) * 100)}%`;
 
         if (!proxima) {
-            observador?.disconnect();
             const fim = document.createElement('p');
             fim.className = 'text-sm text-muted-foreground';
             fim.textContent = 'Chegaste ao fim da lista.';
@@ -113,17 +109,6 @@ function iniciarLista(lista) {
         alvo?.focus({ preventScroll: false });
     });
 
-    // Perto do fim: carrega sozinho (até AUTOMATICAS vezes)
-    if ('IntersectionObserver' in window) {
-        observador = new IntersectionObserver(async ([entrada]) => {
-            if (!entrada.isIntersecting || aCarregar) return;
-            automaticas++;
-            if (automaticas >= AUTOMATICAS) observador.disconnect();
-            await carregarMais();
-        }, { rootMargin: '0px 0px 500px 0px' });
-        observador.observe(controlo);
-    }
-
     // Guarda o scroll ao sair (para "voltar atrás" repor o sítio)
     window.addEventListener('pagehide', guardarEstado);
 
@@ -142,7 +127,6 @@ function iniciarLista(lista) {
     }
     if (navegacao === 'back_forward' && guardado?.paginas > 1) {
         (async () => {
-            observador?.disconnect();
             while (paginasCarregadas < guardado.paginas && botao) {
                 if (!(await carregarMais())) break;
             }

@@ -38,16 +38,10 @@ class AppServiceProvider extends ServiceProvider
         // admins e moderadores. Vem por View Composer para a vista não
         // fazer consultas à base de dados (ver DenunciasQuery).
         // once(): o menu aparece em mais do que um sítio, a consulta só corre uma vez
-        View::composer(['partials.nav', 'partials.rail'], function ($view) {
+        View::composer('partials.nav', function ($view) {
             if (Auth::user()?->can('moderar')) {
                 $view->with('totalDenunciasPendentes', once(fn () => app(DenunciasQuery::class)->totalPendentes()));
             }
-        });
-
-        // Forma da navegação (lateral, gaveta ou rail): config/interface.php,
-        // ou ?navegacao=... para pré-visualizar (fica na sessão)
-        View::composer('layouts.dashboard', function ($view) {
-            $view->with('navegacao', \App\Support\Navegacao::variante());
         });
 
         // Gaveta: as últimas pesquisas de quem tem sessão (as mesmas do catálogo)

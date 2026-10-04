@@ -4,7 +4,6 @@
  * - Carrega as fontes do design (self-hosted, sem Google Fonts).
  * - Desenha os ícones Lucide: nas views basta escrever
  *   <i data-lucide="gamepad-2" class="h-5 w-5"></i>.
- * - Menu mobile (abrir/fechar).
  * - Fecha as mensagens de sucesso (flash).
  * - Botões "Partilhar" (Web Share API, com cópia do link como alternativa).
  * - Animações WebGL da Originkit (ver animacoes.js), carregadas só onde existem.
@@ -12,7 +11,7 @@
  * - Entradas ao fazer scroll, imagens com fade e a montra (ver movimento.js).
  * - Pesquisa rápida com Ctrl+K (ver pesquisa.js).
  * - Números a contar, favorito e estrelas animados (ver interacoes.js).
- * - Navegação gaveta/rail (ver navegacao.js) e listas contínuas (ver lista-continua.js).
+ * - Navegação: cabeçalho, pílula e gaveta (ver navegacao.js) e listas contínuas (ver lista-continua.js).
  */
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/bricolage-grotesque';
@@ -246,31 +245,6 @@ function desenharIcones() {
 // Exposto para scripts de páginas que acrescentam ícones depois de carregar
 window.desenharIcones = desenharIcones;
 
-function iniciarMenuMobile() {
-    const botao = document.querySelector('[data-menu-toggle]');
-    const menu = document.getElementById('menu-mobile');
-    if (!botao || !menu) return;
-
-    const definirEstado = (aberto) => {
-        menu.hidden = !aberto;
-        botao.setAttribute('aria-expanded', String(aberto));
-        botao.querySelector('[data-icon-open]')?.toggleAttribute('hidden', aberto);
-        botao.querySelector('[data-icon-close]')?.toggleAttribute('hidden', !aberto);
-        document.body.classList.toggle('overflow-hidden', aberto);
-    };
-
-    botao.addEventListener('click', () => definirEstado(menu.hidden));
-
-    document.addEventListener('keydown', (evento) => {
-        if (evento.key === 'Escape' && !menu.hidden) definirEstado(false);
-    });
-
-    // Se o ecrã passar a desktop com o menu aberto, fecha-o
-    window.matchMedia('(min-width: 1024px)').addEventListener('change', (mq) => {
-        if (mq.matches) definirEstado(false);
-    });
-}
-
 function iniciarFlash() {
     document.querySelectorAll('[data-flash-close]').forEach((botao) => {
         botao.addEventListener('click', () => botao.closest('[data-flash]')?.remove());
@@ -464,7 +438,6 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarAlternadores();
     iniciarFiltrosDeTabela();
     iniciarMenusSuspensos();
-    iniciarMenuMobile();
     iniciarFlash();
     iniciarPartilha();
     iniciarPreviewUpload();

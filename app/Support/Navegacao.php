@@ -5,34 +5,14 @@ namespace App\Support;
 use App\Models\User;
 
 /**
- * Links do menu, partilhados pelas três formas de navegação (barra lateral,
- * cabeçalho + gaveta e barra de ícones). Assim a lista existe num só sítio.
+ * Links do menu, partilhados pelo cabeçalho e pela gaveta (partials/cabecalho,
+ * partials/gaveta, partials/nav). Assim a lista existe num só sítio.
  *
  * Cada link: nome, rota, ativo (página atual), ícone Lucide e, nos de
  * administração, um número opcional (badge).
  */
 class Navegacao
 {
-    /** Formas de navegação disponíveis (ver config/interface.php). */
-    public const VARIANTES = ['lateral', 'gaveta', 'rail'];
-
-    /**
-     * Forma de navegação deste pedido: a escolhida para pré-visualizar
-     * (?navegacao=..., guardada na sessão) ou a da configuração.
-     */
-    public static function variante(): string
-    {
-        $pedido = request()->query('navegacao');
-        if (is_string($pedido) && in_array($pedido, self::VARIANTES, true) && request()->hasSession()) {
-            request()->session()->put('navegacao', $pedido);
-        }
-
-        $escolhida = request()->hasSession() ? request()->session()->get('navegacao') : null;
-        $escolhida ??= config('interface.navegacao', 'lateral');
-
-        return in_array($escolhida, self::VARIANTES, true) ? $escolhida : 'lateral';
-    }
-
     /** @return array<int, array{nome: string, rota: string, ativo: bool, icone: string}> */
     public static function catalogo(?User $utilizador): array
     {

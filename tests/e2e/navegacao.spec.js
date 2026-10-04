@@ -102,7 +102,7 @@ test('a zona de descanso tem uma atividade para visitantes e pede conta para as 
 
 test('as secções por plataforma levam aos jogos de cada uma', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('navigation', { name: 'Catálogo', exact: true }).getByRole('link', { name: 'Plataformas' }).click();
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Plataformas' }).click();
 
     await expect(page.getByRole('heading', { name: 'Mobile' })).toBeVisible();
     await page.getByRole('main').getByRole('link', { name: /Android/ }).click();

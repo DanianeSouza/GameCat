@@ -1,11 +1,10 @@
 {{--
-    Pílula que acompanha o scroll (navegações "gaveta" e "rail"): aparece
+    Pílula que acompanha o scroll: aparece
     quando o cabeçalho sai do ecrã. No computador fica no canto superior
     esquerdo; no telemóvel, em baixo ao centro (ao alcance do polegar).
     Fica "inert" enquanto está escondida (ver navegacao.js).
 --}}
-@php $variante = $variante ?? 'gaveta'; @endphp
-<div data-pilula inert @class(['pilula', 'lg:hidden' => $variante === 'rail'])>
+<div data-pilula inert class="pilula">
     <button type="button" data-gaveta-abrir aria-controls="gaveta" aria-expanded="false" aria-haspopup="dialog" class="pilula__botao pilula__botao--menu">
         <i data-lucide="menu" class="h-5 w-5"></i>
         <span>Menu</span>
