@@ -27,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\ProtecaoFormulariosPublicos::class,
+            // Email repetido no registo: não o diz no ecrã (avisa o dono por email)
+            \App\Http\Middleware\RegistoNeutro::class,
             // Contas suspensas pelo administrador saem logo (ver GestaoUtilizadoresService)
             \App\Http\Middleware\BloquearContasSuspensas::class,
         ]);

@@ -338,9 +338,9 @@
                             @for ($i = 5; $i >= 1; $i--)
                                 <input type="radio" id="rating-{{ $i }}" name="rating" value="{{ $i }}"
                                     @checked((int) old('rating', $minhaReview->rating ?? 0) === $i) @if ($i === 1) required @endif>
-                                <label for="rating-{{ $i }}" title="{{ $i }} {{ $i == 1 ? 'estrela' : 'estrelas' }}">
+                                <label for="rating-{{ $i }}" title="@contar($i, 'estrela')">
                                     <i data-lucide="star"></i>
-                                    <span class="sr-only">{{ $i }} {{ $i == 1 ? 'estrela' : 'estrelas' }}</span>
+                                    <span class="sr-only">@contar($i, 'estrela')</span>
                                 </label>
                             @endfor
                         </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PesquisasRecentesService;
 use App\Http\Requests\JogoRequest;
 use App\Queries\EstudiosQuery;
 use App\Queries\JogosQuery;
@@ -31,7 +32,7 @@ class JogoController extends Controller
     }
 
     /** Catálogo em capas, com pesquisa (mín. 2 letras) e filtros combináveis. (Público) */
-    public function index(Request $request)
+    public function index(Request $request, PesquisasRecentesService $historico)
     {
         // 24 por página (divide bem por 2, 3 e 4 colunas)
         $jogos = $this->jogos->listar(
@@ -43,7 +44,7 @@ class JogoController extends Controller
         // Com sessão iniciada, a pesquisa fica no histórico do utilizador
         $termo = is_string($request->query('search')) ? trim($request->query('search')) : '';
         if ($request->user() && mb_strlen($termo) >= JogosQuery::MIN_LETRAS_PESQUISA && (int) $request->query('page', 1) === 1) {
-            PesquisasRecentes::guardar($request->user()->id, $termo);
+            $historico->guardar($request->user()->id, $termo);
         }
 
         return view('jogos.all', [

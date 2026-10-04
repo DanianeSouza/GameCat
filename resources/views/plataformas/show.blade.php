@@ -18,7 +18,7 @@
                 <h1 class="page-title flex items-center gap-3">
                     <i data-lucide="{{ $icone }}" class="h-9 w-9 text-primary"></i> {{ $nome }}
                 </h1>
-                <p class="page-subtitle">{{ $jogos->total() }} {{ $jogos->total() == 1 ? 'jogo' : 'jogos' }}</p>
+                <p class="page-subtitle">@contar($jogos->total(), 'jogo')</p>
             </div>
             <div class="relative z-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
                 {{-- Pesquisa só nos jogos desta família (e da plataforma escolhida, se houver) --}}

@@ -30,7 +30,7 @@
                 <i data-lucide="star" class="h-4 w-4 fill-gold"></i> {{ number_format($jogo->media, 1) }}
             </span>
             <span class="text-xs font-medium text-muted-foreground">
-                {{ $jogo->total_reviews }} {{ $jogo->total_reviews == 1 ? 'review' : 'reviews' }}
+                @contar($jogo->total_reviews, 'review')
             </span>
         </div>
     </div>

@@ -199,4 +199,15 @@ class GestaoUtilizadoresTest extends TestCase
             ->assertSee('Enviar link de password')
             ->assertSee('Apagar conta (a pedido)');
     }
+
+    public function test_lista_de_utilizadores_e_paginada_e_pesquisa_no_servidor(): void
+    {
+        $admin = $this->admin();
+        User::factory()->count(55)->create();
+        User::factory()->create(['name' => 'Zacarias Único']);
+
+        $this->actingAs($admin)->get(route('admin.users.index'))->assertOk()->assertSee('57 contas')->assertSee('pager', false);
+        $this->actingAs($admin)->get(route('admin.users.index', ['search' => 'zacar']))
+            ->assertOk()->assertSee('Zacarias Único')->assertSee('1 conta');
+    }
 }

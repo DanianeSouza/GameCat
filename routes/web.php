@@ -51,6 +51,8 @@ Route::get('/estudios/{id}/jogos', [JogoController::class, 'porEstudio'])->name(
 Route::get('/jogos/{id}/detalhes', [JogoController::class, 'show'])->name('jogos.show');
 Route::get('/descanso', [DescansoController::class, 'index'])->name('descanso');
 Route::get('/termos', [HomeController::class, 'termos'])->name('termos');
+// Depois de um registo com um email que já tinha conta (ver RegistoNeutro)
+Route::view('/registo/enviado', 'auth.registo-enviado')->middleware('guest')->name('registo.enviado');
 Route::get('/privacidade', [HomeController::class, 'privacidade'])->name('privacidade');
 Route::get('/manifest.webmanifest', [HomeController::class, 'manifest'])->name('manifest');
 // Pesquisa rápida (Ctrl+K): JSON, limitada a 60 pedidos/minuto por IP

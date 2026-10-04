@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Queries\ComunidadeQuery;
 use App\Http\Requests\ReviewRequest;
 use App\Queries\JogosQuery;
 use App\Services\ComunidadeService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -33,10 +33,9 @@ class ReviewController extends Controller
      * Apaga uma review: o autor apaga a sua; admin e moderador apagam
      * qualquer uma (Gate "apagar-review"). Os outros recebem 403.
      */
-    public function destroy(int $id)
+    public function destroy(int $id, ComunidadeQuery $consultas)
     {
-        $review = DB::table('reviews')->where('id', $id)->first();
-        abort_unless($review, 404);
+        $review = $consultas->review($id);
         Gate::authorize('apagar-review', $review);
 
         $this->comunidade->apagarReview($review, Auth::user());

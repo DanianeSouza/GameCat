@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Queries\EstudiosQuery;
-use App\Support\Alternar;
+use App\Services\InteracoesService;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Auth;
 class SeguidorEstudioController extends Controller
 {
     /** Começa ou deixa de seguir o estúdio (404 se não existir). */
-    public function toggle(int $estudioId, EstudiosQuery $estudios)
+    public function toggle(int $estudioId, EstudiosQuery $estudios, InteracoesService $interacoes)
     {
         $estudios->encontrar($estudioId);
 
-        $aSeguir = Alternar::ligacao('seguidores_estudio', ['estudio_id' => $estudioId, 'user_id' => Auth::id()]);
+        $aSeguir = $interacoes->seguirEstudio($estudioId, Auth::id());
 
         return back()->with('message', $aSeguir
             ? 'A seguir este estúdio! Vais receber um email quando lançar um novo jogo.'

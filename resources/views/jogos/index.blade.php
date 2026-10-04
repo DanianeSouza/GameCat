@@ -30,7 +30,7 @@
                 <div class="min-w-0">
                     <h1 class="page-title">{{ $estudio->nome }}</h1>
                     <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                        <span class="font-bold text-primary">{{ $jogos->count() }} {{ $jogos->count() == 1 ? 'jogo' : 'jogos' }}</span>
+                        <span class="font-bold text-primary">@contar($jogos->count(), 'jogo')</span>
                         @if (! empty($estudio->localizacao))
                             <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="h-3.5 w-3.5"></i> {{ $estudio->localizacao }}</span>
                         @endif

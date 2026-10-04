@@ -323,31 +323,6 @@ function iniciarAlternadores() {
     });
 }
 
-/**
- * Pesquisa instantânea numa tabela: <input data-filter-rows="#tbody-id">
- * esconde as linhas cujo texto não contém o que foi escrito.
- */
-function iniciarFiltrosDeTabela() {
-    document.querySelectorAll('input[data-filter-rows]').forEach((input) => {
-        const corpo = document.querySelector(input.dataset.filterRows);
-        if (!corpo) return;
-        const semResultados = document.querySelector(input.dataset.filterEmpty || '');
-
-        input.addEventListener('input', () => {
-            const termo = input.value.trim().toLocaleLowerCase('pt');
-            let visiveis = 0;
-
-            corpo.querySelectorAll('tr[data-filter-text]').forEach((linha) => {
-                const corresponde = linha.dataset.filterText.toLocaleLowerCase('pt').includes(termo);
-                linha.hidden = !corresponde;
-                if (corresponde) visiveis++;
-            });
-
-            if (semResultados) semResultados.hidden = visiveis > 0;
-        });
-    });
-}
-
 /** Fecha os menus <details data-dropdown> ao clicar fora ou carregar em Esc. */
 function iniciarMenusSuspensos() {
     const fecharTodos = (exceto) => {
@@ -438,7 +413,6 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarMovimento();
     desenharIcones();
     iniciarAlternadores();
-    iniciarFiltrosDeTabela();
     iniciarMenusSuspensos();
     iniciarFlash();
     iniciarPartilha();

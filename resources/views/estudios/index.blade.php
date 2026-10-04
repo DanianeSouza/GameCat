@@ -79,7 +79,7 @@
                             </p>
                         @endif
                         <div class="mt-4 flex gap-2">
-                            <span class="chip">{{ $estudio->jogos_count }} {{ $estudio->jogos_count == 1 ? 'jogo' : 'jogos' }}</span>
+                            <span class="chip">@contar($estudio->jogos_count, 'jogo')</span>
                         </div>
                     </a>
 

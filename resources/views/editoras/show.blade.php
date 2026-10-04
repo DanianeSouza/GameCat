@@ -12,7 +12,7 @@
             @include('partials.fundo-capas', ['capas' => $jogos->pluck('capa')->take(8)->all()])
             <div class="relative">
                 <h1 class="page-title">{{ $editora->nome }}</h1>
-                <p class="page-subtitle">Editora · {{ $jogos->total() }} {{ $jogos->total() == 1 ? 'jogo' : 'jogos' }} no catálogo</p>
+                <p class="page-subtitle">Editora · @contar($jogos->total(), 'jogo') no catálogo</p>
             </div>
             @can('gerir-catalogo')
                 <a href="{{ route('editoras.edit', $editora->id) }}" class="btn-secondary relative shrink-0">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Queries\PesquisaRapidaQuery;
+use App\Services\PesquisasRecentesService;
 use App\Support\PesquisasRecentes;
 use App\Support\Plataformas;
 use Illuminate\Http\JsonResponse;
@@ -43,17 +44,17 @@ class PesquisaController extends Controller
     }
 
     /** Guarda uma pesquisa feita na caixa rápida (o catálogo guarda sozinho). */
-    public function guardar(Request $request): JsonResponse
+    public function guardar(Request $request, PesquisasRecentesService $historico): JsonResponse
     {
         $dados = $request->validate(['termo' => ['required', 'string', 'max:100']]);
-        PesquisasRecentes::guardar($request->user()->id, $dados['termo']);
+        $historico->guardar($request->user()->id, $dados['termo']);
 
         return response()->json(['recentes' => PesquisasRecentes::listar($request->user()->id)]);
     }
 
-    public function limpar(Request $request)
+    public function limpar(Request $request, PesquisasRecentesService $historico)
     {
-        PesquisasRecentes::limpar($request->user()->id);
+        $historico->limpar($request->user()->id);
 
         return $request->expectsJson()
             ? response()->json(['recentes' => []])

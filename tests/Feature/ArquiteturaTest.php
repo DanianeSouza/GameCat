@@ -55,6 +55,19 @@ class ArquiteturaTest extends TestCase
         $this->assertSame([], $violacoes, 'Estes controllers escrevem na BD em vez de usar um Service: ' . implode(', ', $violacoes));
     }
 
+    public function test_controllers_nao_consultam_a_base_de_dados_diretamente(): void
+    {
+        // Leituras pertencem a app/Queries; escritas a app/Services
+        $comDb = [];
+        foreach (glob(app_path('Http/Controllers/{,Api/}*.php'), GLOB_BRACE) as $ficheiro) {
+            if (str_contains(file_get_contents($ficheiro), 'DB::')) {
+                $comDb[] = basename($ficheiro);
+            }
+        }
+
+        $this->assertSame([], $comDb, 'Estes controllers usam DB:: diretamente: ' . implode(', ', $comDb));
+    }
+
     // ---------- Gates: o botão aparece a quem pode usá-lo ----------
 
     public function test_moderador_ve_e_usa_o_botao_de_apagar_review_de_outra_pessoa(): void

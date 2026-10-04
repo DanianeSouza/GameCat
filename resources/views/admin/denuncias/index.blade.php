@@ -22,7 +22,7 @@
                             </span>
                             <span class="flex items-center gap-1.5 rounded-lg border border-gold/20 bg-gold/10 px-2 py-1 text-xs font-bold text-gold">
                                 <i data-lucide="flag" class="h-3 w-3"></i>
-                                {{ $item->total_denuncias }} {{ $item->total_denuncias == 1 ? 'denúncia' : 'denúncias' }}
+                                @contar($item->total_denuncias, 'denúncia')
                             </span>
                         </div>
 

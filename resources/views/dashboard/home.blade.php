@@ -102,7 +102,7 @@
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-bold text-foreground group-hover:text-primary">{{ $estudio->nome }}</span>
                                     <span class="block truncate text-xs font-medium text-muted-foreground">
-                                        {{ $estudio->jogos_count }} {{ $estudio->jogos_count == 1 ? 'jogo' : 'jogos' }}
+                                        @contar($estudio->jogos_count, 'jogo')
                                     </span>
                                 </span>
                             </a>

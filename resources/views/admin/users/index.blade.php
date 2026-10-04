@@ -19,12 +19,13 @@
             </div>
 
             <div class="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-nowrap">
-                <div class="field-search w-full sm:w-64">
+                {{-- Pesquisa no servidor (a lista é paginada, 50 por página) --}}
+                <form action="{{ route('admin.users.index') }}" method="get" role="search" class="field-search w-full sm:w-64">
                     <i data-lucide="search"></i>
                     <label for="pesquisa-utilizadores" class="sr-only">Pesquisar utilizador</label>
-                    <input id="pesquisa-utilizadores" type="search" placeholder="Pesquisar utilizador…" class="field-input"
-                        data-filter-rows="#lista-utilizadores" data-filter-empty="#sem-utilizadores" autocomplete="off">
-                </div>
+                    <input id="pesquisa-utilizadores" type="search" name="search" value="{{ $pesquisa }}" placeholder="Pesquisar"
+                        minlength="2" class="field-input" autocomplete="off">
+                </form>
                 <a href="{{ route('admin.users.export') }}" download class="btn-secondary h-10 px-4 py-0" title="Exportar CSV">
                     <i data-lucide="download" class="h-4 w-4"></i>
                     <span class="hidden sm:inline">Exportar CSV</span>
@@ -52,7 +53,7 @@
                                 $papel = $papeis[$u->user_type] ?? $papeis[\App\Models\User::USER_NORMAL];
                                 $ehProprio = $u->id == Auth::id();
                             @endphp
-                            <tr data-filter-text="{{ $u->name }} {{ $papel['rotulo'] }} {{ $u->suspenso_em ? 'suspensa' : 'ativa' }}" @class(['opacity-60' => $u->anonimizado_em])>
+                            <tr @class(['opacity-60' => $u->anonimizado_em])>
                                 <td>
                                     <a href="{{ route('users.perfil', $u->id) }}" class="group flex items-center gap-3">
                                         @include('partials.avatar', ['nome' => $u->name, 'id' => $u->id, 'foto' => $u->avatar, 'classes' => 'h-9 w-9 text-xs'])
@@ -170,7 +171,14 @@
                     </tbody>
                 </table>
             </div>
-            <p id="sem-utilizadores" class="px-6 py-10 text-center text-sm text-muted-foreground" hidden>Nenhum utilizador corresponde à pesquisa.</p>
+            @if ($users->isEmpty())
+                <p class="px-6 py-10 text-center text-sm text-muted-foreground">Nenhum utilizador corresponde à pesquisa.</p>
+            @endif
+        </div>
+
+        <div class="flex flex-col items-center gap-2">
+            <p class="text-sm text-muted-foreground">@contar($users->total(), 'conta')</p>
+            {{ $users->links('pagination::catalogo') }}
         </div>
     </div>
 @endsection

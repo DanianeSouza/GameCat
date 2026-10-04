@@ -17,6 +17,12 @@ class PerfilQuery
      * @param  int|null  $visitanteId  quem está a ver a página (para o botão "Seguir")
      * @return array<string, mixed> chaves com os nomes usados na vista users.perfil
      */
+    /** Passkeys da própria pessoa (página "O meu perfil", secção Segurança). */
+    public function passkeys(int $userId): \Illuminate\Support\Collection
+    {
+        return DB::table('passkeys')->where('user_id', $userId)->orderByDesc('created_at')->get();
+    }
+
     public function publico(int $id, ?int $visitanteId): array
     {
         // Contas suspensas ou apagadas a pedido não têm perfil público

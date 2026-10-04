@@ -25,20 +25,40 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    public function test_nao_deixa_registar_duas_contas_com_o_mesmo_email(): void
+    public function test_email_repetido_nao_cria_conta_nem_diz_que_ja_existe(): void
     {
-        User::factory()->create(['email' => 'ja-existe@exemplo.com']);
+        \Illuminate\Support\Facades\Notification::fake();
+        $dono = User::factory()->create(['email' => 'ja-existe@exemplo.com']);
 
         $response = $this->from(route('register'))->post(route('register'), [
             'name' => 'Outra Pessoa',
-            'email' => 'ja-existe@exemplo.com',
+            'email' => 'JA-existe@exemplo.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'termos' => '1',
             ...$this->camposAntiBot(),
         ]);
 
-        $response->assertSessionHasErrors('email');
+        // Mesma mensagem de uma conta nova; nada criado; o dono é avisado por email
+        $response->assertRedirect(route('registo.enviado'))->assertSessionHasNoErrors();
+        $this->get(route('registo.enviado'))->assertSee('Enviámos um link de confirmação para o teu email.');
+        $this->assertSame(1, User::whereRaw('lower(email) = ?', ['ja-existe@exemplo.com'])->count());
+        $this->assertGuest();
+        \Illuminate\Support\Facades\Notification::assertSentTo($dono, \App\Notifications\TentativaRegistoNotification::class);
+    }
+
+    public function test_email_repetido_com_erros_no_formulario_mostra_so_os_erros(): void
+    {
+        User::factory()->create(['email' => 'ja-existe@exemplo.com']);
+
+        $this->from(route('register'))->post(route('register'), [
+            'name' => 'Outra Pessoa',
+            'email' => 'ja-existe@exemplo.com',
+            'password' => 'curta',
+            'password_confirmation' => 'curta',
+            'termos' => '1',
+            ...$this->camposAntiBot(),
+        ])->assertSessionHasErrors('password')->assertSessionDoesntHaveErrors('email');
     }
 
     public function test_conta_nova_fica_por_verificar_e_nao_acede_ao_dashboard(): void

@@ -56,7 +56,7 @@ class PesquisaRapidaQuery
             'estudios' => $estudios->map(fn ($estudio) => [
                 'id' => $estudio->id,
                 'nome' => $estudio->nome,
-                'detalhe' => $estudio->jogos_count . ' ' . ($estudio->jogos_count == 1 ? 'jogo' : 'jogos'),
+                'detalhe' => \App\Support\Texto::contar($estudio->jogos_count, 'jogo'),
                 'url' => route('jogos.porEstudio', $estudio->id),
             ])->all(),
             'sugestoes' => false,
@@ -105,7 +105,7 @@ class PesquisaRapidaQuery
             return $consulta->orderByRaw(...$primeiroOsQueComecam('estudios.nome'))->orderBy('estudios.nome')->limit(self::MAX_JOGOS)->get()
                 ->map(fn ($estudio) => [
                     'nome' => $estudio->nome,
-                    'detalhe' => $estudio->jogos_count . ' ' . ($estudio->jogos_count == 1 ? 'jogo' : 'jogos'),
+                    'detalhe' => \App\Support\Texto::contar($estudio->jogos_count, 'jogo'),
                     'url' => route('jogos.porEstudio', $estudio->id),
                     'capa' => $estudio->logo ? Imagens::urlMiniatura($estudio->logo) : null,
                 ])->all();
@@ -120,7 +120,7 @@ class PesquisaRapidaQuery
             return $consulta->orderByRaw(...$primeiroOsQueComecam('editoras.nome'))->orderBy('editoras.nome')->limit(self::MAX_JOGOS)->get()
                 ->map(fn ($editora) => [
                     'nome' => $editora->nome,
-                    'detalhe' => $editora->jogos_count . ' ' . ($editora->jogos_count == 1 ? 'jogo' : 'jogos'),
+                    'detalhe' => \App\Support\Texto::contar($editora->jogos_count, 'jogo'),
                     'url' => route('editoras.show', $editora->id),
                     'capa' => null,
                 ])->all();
@@ -130,7 +130,7 @@ class PesquisaRapidaQuery
             return app(PlataformasQuery::class)->procurar($texto, self::MAX_JOGOS)
                 ->map(fn ($plataforma) => [
                     'nome' => $plataforma->nome,
-                    'detalhe' => \App\Support\Plataformas::nome($plataforma->familia) . ' · ' . $plataforma->total . ' ' . ($plataforma->total == 1 ? 'jogo' : 'jogos'),
+                    'detalhe' => \App\Support\Plataformas::nome($plataforma->familia) . ' · ' . \App\Support\Texto::contar($plataforma->total, 'jogo'),
                     'url' => route('plataformas.show', [$plataforma->familia, 'plataforma' => $plataforma->slug]),
                     'capa' => null,
                 ])->all();

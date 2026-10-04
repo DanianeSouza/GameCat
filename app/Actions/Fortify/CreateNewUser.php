@@ -29,15 +29,7 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        Validator::make($input, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => RegrasEmail::registo(),
-            'password' => $this->passwordRules(),
-            'termos' => ['accepted'],
-        ], [
-            'termos.accepted' => 'Para criar conta tens de aceitar os Termos de Utilização.',
-            'password.confirmed' => 'As duas passwords não são iguais.',
-        ] + RegrasEmail::mensagens())->validate();
+        $this->validador($input)->validate();
 
         $user = User::create([
             'name' => $input['name'],
@@ -49,5 +41,25 @@ class CreateNewUser implements CreatesNewUsers
         $user->forceFill(['termos_aceites_em' => now()])->save();
 
         return $user;
+    }
+
+    /**
+     * Regras do formulário de registo. Não há regra "email único": um email
+     * repetido é tratado pelo middleware RegistoNeutro (sem dizer no ecrã que
+     * o email já tem conta); a base de dados recusa na mesma um duplicado.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function validador(array $input): \Illuminate\Validation\Validator
+    {
+        return Validator::make($input, [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => RegrasEmail::registo(),
+            'password' => $this->passwordRules(),
+            'termos' => ['accepted'],
+        ], [
+            'termos.accepted' => 'Para criar conta tens de aceitar os Termos de Utilização.',
+            'password.confirmed' => 'As duas passwords não são iguais.',
+        ] + RegrasEmail::mensagens());
     }
 }

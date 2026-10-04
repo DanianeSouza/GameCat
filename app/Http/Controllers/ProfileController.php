@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AlterarPasswordRequest;
 use App\Http\Requests\AvatarRequest;
 use App\Http\Requests\EliminarContaRequest;
+use App\Queries\PerfilQuery;
 use App\Services\ContaService;
 use App\Services\PasswordService;
 use App\Support\Avatares;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -28,14 +28,12 @@ class ProfileController extends Controller
     }
 
     /** Página do perfil, com as passkeys registadas (secção Segurança). */
-    public function edit()
+    public function edit(PerfilQuery $perfis, PasswordService $passwords)
     {
-        $passkeys = DB::table('passkeys')->where('user_id', Auth::id())->orderByDesc('created_at')->get();
-
         return view('profile.edit', [
             'user' => Auth::user(),
-            'passkeys' => $passkeys,
-            'passwordPendente' => app(PasswordService::class)->temPedidoPendente(Auth::user()),
+            'passkeys' => $perfis->passkeys(Auth::id()),
+            'passwordPendente' => $passwords->temPedidoPendente(Auth::user()),
         ]);
     }
 

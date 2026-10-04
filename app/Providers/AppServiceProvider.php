@@ -56,6 +56,9 @@ class AppServiceProvider extends ServiceProvider
                 ->whereNotNull('capa')->orderBy('id')->limit(8)->pluck('capa')->all()));
         });
 
+        // @contar($total, 'jogo') → "1 jogo" / "3 jogos" (ver App\Support\Texto)
+        \Illuminate\Support\Facades\Blade::directive('contar', fn (string $argumentos) => "<?php echo e(\\App\\Support\\Texto::contar({$argumentos})); ?>");
+
         // Regras de password usadas no registo, na alteração e na
         // recuperação de password (Password::default() em
         // PasswordValidationRules): mínimo 8 caracteres, com letras e

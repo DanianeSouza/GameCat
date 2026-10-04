@@ -59,4 +59,12 @@ class FuncoesPurasTest extends TestCase
         $this->assertContains('Colecionador', $nomes);
         $this->assertNotContains('Crítico Experiente', $nomes);
     }
+
+    public function test_contar_escreve_o_numero_com_singular_ou_plural(): void
+    {
+        $this->assertSame('1 jogo', \App\Support\Texto::contar(1, 'jogo'));
+        $this->assertSame('0 jogos', \App\Support\Texto::contar(0, 'jogo'));
+        $this->assertSame('3 denúncias', \App\Support\Texto::contar('3', 'denúncia'));
+        $this->assertSame('2 seguidores', \App\Support\Texto::contar(2, 'seguidor', 'seguidores'));
+    }
 }

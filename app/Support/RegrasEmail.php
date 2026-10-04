@@ -2,8 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\User;
-use Illuminate\Validation\Rule;
 
 /**
  * Regras do email no registo: formato estrito (RFC), domínio com extensão
@@ -25,7 +23,8 @@ class RegrasEmail
             $formato,
             // nome@dominio.extensao, extensão só com letras (2+)
             'regex:/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/',
-            Rule::unique(User::class),
+            // Sem "unique": dizer "já existe uma conta" revelava quem está
+            // registado (ver App\Http\Middleware\RegistoNeutro)
         ];
     }
 
@@ -35,7 +34,6 @@ class RegrasEmail
         return [
             'email.email' => 'Indica um email válido e que exista (ex.: nome@gmail.com).',
             'email.regex' => 'Indica um email válido e que exista (ex.: nome@gmail.com).',
-            'email.unique' => 'Já existe uma conta com este email.',
         ];
     }
 }

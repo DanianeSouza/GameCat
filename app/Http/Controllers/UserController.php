@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AlterarPapelRequest;
 use App\Http\Requests\SuspenderUtilizadorRequest;
-use App\Models\User;
 use App\Queries\PerfilQuery;
+use App\Queries\UtilizadoresQuery;
 use App\Services\ContaService;
 use App\Services\GestaoUtilizadoresService;
 use App\Support\ExportadorCsv;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -25,27 +25,17 @@ use Illuminate\Support\Facades\Gate;
 class UserController extends Controller
 {
     /** Lista de utilizadores com o papel de cada um. (Admin) */
-    public function index()
+    public function index(Request $request, UtilizadoresQuery $utilizadores)
     {
-        $users = DB::table('users')
-            ->select('id', 'name', 'email', 'avatar', 'user_type', 'suspenso_em', 'motivo_suspensao', 'anonimizado_em', 'two_factor_confirmed_at')
-            ->orderByRaw('anonimizado_em is not null') // as contas apagadas vão para o fim
-            ->orderBy('name')
-            ->get();
+        $pesquisa = is_string($request->query('search')) ? $request->query('search') : null;
 
-        return view('admin.users.index', compact('users'));
+        return view('admin.users.index', ['users' => $utilizadores->paraAdmin($pesquisa), 'pesquisa' => $pesquisa]);
     }
 
     /** CSV com todos os utilizadores. (Admin) */
-    public function exportarCsv()
+    public function exportarCsv(UtilizadoresQuery $utilizadores)
     {
-        $linhas = DB::table('users')
-            ->select('id', 'name', 'email', 'user_type', 'created_at')
-            ->orderBy('name')
-            ->cursor()
-            ->map(fn ($u) => [$u->id, $u->name, $u->email, User::ROTULOS_PAPEL[$u->user_type] ?? 'Normal', $u->created_at]);
-
-        return ExportadorCsv::descarregar('utilizadores.csv', ['ID', 'Nome', 'Email', 'Papel', 'Registado em'], $linhas);
+        return ExportadorCsv::descarregar('utilizadores.csv', ['ID', 'Nome', 'Email', 'Papel', 'Registado em'], $utilizadores->linhasCsv());
     }
 
     /**
@@ -112,7 +102,7 @@ class UserController extends Controller
     /** O utilizador alvo (404 se não existir), para o Gate decidir. */
     private function alvo(int $id): object
     {
-        return DB::table('users')->where('id', $id)->select('id', 'user_type')->first() ?? abort(404);
+        return app(UtilizadoresQuery::class)->alvo($id);
     }
 
     /** Perfil público: foto, estatísticas, conquistas, seguidores e reviews. (Público) */

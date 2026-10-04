@@ -187,7 +187,7 @@
                                 <i data-lucide="{{ $familia->icone }}" class="h-6 w-6 text-primary"></i>
                                 <span>
                                     <span class="block font-display text-lg font-bold text-foreground">{{ $familia->nome }}</span>
-                                    <span class="block text-xs text-muted-foreground">{{ $familia->total }} {{ $familia->total == 1 ? 'jogo' : 'jogos' }}</span>
+                                    <span class="block text-xs text-muted-foreground">@contar($familia->total, 'jogo')</span>
                                 </span>
                             </a>
                         @endforeach
@@ -249,7 +249,7 @@
                                 <span class="min-w-0">
                                     <span class="block truncate font-bold text-foreground group-hover:text-primary">{{ $estudio->nome }}</span>
                                     <span class="block text-xs text-muted-foreground">
-                                        {{ $estudio->jogos_count }} {{ $estudio->jogos_count == 1 ? 'jogo' : 'jogos' }}
+                                        @contar($estudio->jogos_count, 'jogo')
                                     </span>
                                 </span>
                             </span>

@@ -38,7 +38,7 @@
             <section class="space-y-3" aria-labelledby="titulo-encontradas">
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 id="titulo-encontradas" class="section-title">
-                        {{ $encontradas->count() }} {{ $encontradas->count() == 1 ? 'plataforma' : 'plataformas' }} para «{{ $pesquisa }}»
+                        @contar($encontradas->count(), 'plataforma') para «{{ $pesquisa }}»
                     </h2>
                     <a href="{{ route('plataformas.index') }}" class="link-muted"><i data-lucide="x" class="h-3.5 w-3.5"></i> Limpar</a>
                 </div>
@@ -74,7 +74,7 @@
                                     <span class="flex items-center gap-2 font-display text-2xl font-bold text-foreground group-hover:text-primary">
                                         <i data-lucide="{{ $familia->icone }}" class="h-5 w-5 text-primary"></i> {{ $familia->nome }}
                                     </span>
-                                    <span class="mt-1 block text-sm text-muted-foreground">{{ $familia->total }} {{ $familia->total == 1 ? 'jogo' : 'jogos' }}</span>
+                                    <span class="mt-1 block text-sm text-muted-foreground">@contar($familia->total, 'jogo')</span>
                                 </span>
                                 <i data-lucide="arrow-right" class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary"></i>
                             </span>

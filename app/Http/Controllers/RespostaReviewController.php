@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Queries\ComunidadeQuery;
 use App\Http\Requests\RespostaRequest;
 use App\Services\ComunidadeService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -19,9 +19,9 @@ class RespostaReviewController extends Controller
     }
 
     /** Publica uma resposta (404 se a review não existir). */
-    public function store(RespostaRequest $request, int $reviewId)
+    public function store(RespostaRequest $request, int $reviewId, ComunidadeQuery $consultas)
     {
-        DB::table('reviews')->where('id', $reviewId)->firstOrFail();
+        $consultas->review($reviewId); // 404 se não existir
 
         $this->comunidade->publicarResposta($reviewId, Auth::id(), $request->validated('comentario'));
 
@@ -29,10 +29,9 @@ class RespostaReviewController extends Controller
     }
 
     /** Apaga uma resposta: o autor, ou admin/moderador (Gate "apagar-resposta"). */
-    public function destroy(int $id)
+    public function destroy(int $id, ComunidadeQuery $consultas)
     {
-        $resposta = DB::table('respostas_review')->where('id', $id)->first();
-        abort_unless($resposta, 404);
+        $resposta = $consultas->resposta($id);
         Gate::authorize('apagar-resposta', $resposta);
 
         $this->comunidade->apagarResposta($resposta, Auth::user());

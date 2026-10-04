@@ -33,7 +33,7 @@
                     @include('partials.mosaico-capas', ['capas' => $editora->capas, 'classes' => 'h-28'])
                     <span class="relative -mt-4 px-4 pb-4">
                         <span class="block truncate font-display text-lg font-bold text-foreground group-hover:text-primary">{{ $editora->nome }}</span>
-                        <span class="block text-xs text-muted-foreground">{{ $editora->jogos_count }} {{ $editora->jogos_count == 1 ? 'jogo' : 'jogos' }}</span>
+                        <span class="block text-xs text-muted-foreground">@contar($editora->jogos_count, 'jogo')</span>
                     </span>
                 </a>
             @empty

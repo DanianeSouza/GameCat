@@ -65,11 +65,11 @@
                 </div>
                 <ol class="mt-6 flex h-56 items-end gap-1 sm:gap-1.5">
                     @foreach ($porAno as $linha)
-                        <li class="group/coluna relative flex h-full min-w-0 flex-1 flex-col justify-end" title="{{ $linha->ano }}: {{ $linha->total }} {{ $linha->total == 1 ? 'jogo' : 'jogos' }}">
+                        <li class="group/coluna relative flex h-full min-w-0 flex-1 flex-col justify-end" title="{{ $linha->ano }}: @contar($linha->total, 'jogo')">
                             <span class="mb-1 hidden text-center text-[10px] font-bold text-foreground tabular-nums group-hover/coluna:block">{{ $linha->total }}</span>
                             <span class="grafico__coluna block rounded-t-md bg-primary group-hover/coluna:to-cyan"
                                 style="--p: {{ $linha->total / $maxAno }}; --i: {{ $loop->index }}"></span>
-                            <span class="sr-only">{{ $linha->ano }}: {{ $linha->total }} {{ $linha->total == 1 ? 'jogo' : 'jogos' }}</span>
+                            <span class="sr-only">{{ $linha->ano }}: @contar($linha->total, 'jogo')</span>
                         </li>
                     @endforeach
                 </ol>
