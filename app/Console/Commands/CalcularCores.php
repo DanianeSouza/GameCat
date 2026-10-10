@@ -2,9 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Support\Imagens;
+use App\Services\ManutencaoService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Calcula a cor de destaque dos jogos que ainda não a têm (por exemplo,
@@ -19,7 +18,7 @@ class CalcularCores extends Command
 
     protected $description = 'Calcula a cor de destaque de cada jogo a partir da capa';
 
-    public function handle(): int
+    public function handle(ManutencaoService $manutencao): int
     {
         if (! extension_loaded('gd')) {
             $this->error('A extensão GD do PHP não está ativa (ver php.ini: extension=gd).');
@@ -27,18 +26,11 @@ class CalcularCores extends Command
             return self::FAILURE;
         }
 
-        $jogos = DB::table('jogos')
-            ->whereNotNull('capa')
-            ->when(! $this->option('todos'), fn ($consulta) => $consulta->whereNull('cor'))
-            ->get(['id', 'capa']);
+        $jogos = $manutencao->jogosSemCor((bool) $this->option('todos'));
 
         $calculadas = 0;
-        $this->withProgressBar($jogos, function ($jogo) use (&$calculadas) {
-            $cor = Imagens::corDominante($jogo->capa);
-            if ($cor) {
-                DB::table('jogos')->where('id', $jogo->id)->update(['cor' => $cor]);
-                $calculadas++;
-            }
+        $this->withProgressBar($jogos, function ($jogo) use ($manutencao, &$calculadas) {
+            $calculadas += (int) $manutencao->calcularCor($jogo);
         });
 
         $this->newLine(2);

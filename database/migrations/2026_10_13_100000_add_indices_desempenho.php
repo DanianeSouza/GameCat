@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Índices para as consultas mais frequentes (auditoria de outubro, M12):
+ * Índices para as consultas mais frequentes:
  * jogos de um estúdio, reviews de um jogo, ordenar por nome/data e o
  * ranking da zona de descanso (melhor pontuação de cada pessoa).
  *

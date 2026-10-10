@@ -19,6 +19,8 @@ class InicioQuery
 {
     public const CACHE = 'secoes-inicio';
 
+    public const CACHE_FUNDO = 'fundo-capas';
+
     private const POR_SECCAO = 12;
 
     private const TAGS_AMIGOS = ['co-op', 'online-co-op', 'local-co-op', 'split-screen', 'cooperative'];
@@ -27,6 +29,17 @@ class InicioQuery
 
     public function __construct(private JogosQuery $jogos)
     {
+    }
+
+    /**
+     * 8 capas para o fundo decorativo dos cabeçalhos (cache de 10 minutos).
+     *
+     * @return array<int, string>
+     */
+    public function capasFundo(): array
+    {
+        return Cache::remember(self::CACHE_FUNDO, 600, fn () => DB::table('jogos')
+            ->whereNotNull('capa')->orderBy('id')->limit(8)->pluck('capa')->all());
     }
 
     /**

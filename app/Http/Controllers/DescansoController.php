@@ -7,6 +7,7 @@ use App\Services\RankingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Zona de descanso: a página (pública, com uma atividade para visitantes)
@@ -53,7 +54,7 @@ class DescansoController extends Controller
         if ($segundos === null
             || $segundos < $ritmo['minimo_segundos']
             || $dados['pontos'] > $ritmo['por_segundo'] * $segundos + 50) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['pontos' => 'Esta partida não contou para o ranking.']);
+            throw ValidationException::withMessages(['pontos' => 'Esta partida não contou para o ranking.']);
         }
 
         $pontuacoes->guardar($request->user()->id, $dados['jogo'], $dados['pontos']);

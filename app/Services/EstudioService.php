@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
+use App\Queries\JogosQuery;
 use App\Support\Auditoria;
 use App\Support\CachesCatalogo;
 use App\Support\Ficheiros;
-use App\Support\FicheirosJogos;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -17,6 +17,10 @@ use Illuminate\Support\Facades\Storage;
 class EstudioService
 {
     private const PASTA_LOGOS = 'estudios';
+
+    public function __construct(private JogosQuery $jogos)
+    {
+    }
 
     /** @param  array<string, mixed>  $dados  nome e localização validados */
     public function criar(array $dados, ?UploadedFile $logo): int
@@ -46,7 +50,7 @@ class EstudioService
 
     /**
      * Apaga o estúdio, os jogos dele (em cascata na base de dados) e todos
-     * os ficheiros: logo, capas e galerias (auditoria B10).
+     * os ficheiros: logo, capas e galerias.
      *
      * @return bool false se o estúdio já não existia (apagado por outra pessoa)
      */
@@ -59,7 +63,7 @@ class EstudioService
         }
 
         $idsJogos = DB::table('jogos')->where('estudio_id', $id)->pluck('id')->all();
-        $ficheiros = array_filter([...FicheirosJogos::caminhos($idsJogos), $estudio->logo]);
+        $ficheiros = array_filter([...$this->jogos->ficheiros($idsJogos), $estudio->logo]);
 
         DB::table('estudios')->where('id', $id)->delete();
         Storage::delete($ficheiros);

@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Queries\DashboardQuery;
+use App\Queries\EstudiosQuery;
 use App\Services\PasswordService;
-use App\Support\EstudiosCache;
+use App\Services\SessoesService;
+use App\Support\CachesCatalogo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -64,21 +66,19 @@ class AuditoriaOutubroTest extends TestCase
     public function test_caches_de_estudios_e_dashboard_funcionam_em_ficheiro(): void
     {
         config(['cache.default' => 'file']);
-        EstudiosCache::limpar();
-        Cache::forget(DashboardQuery::CACHE_ESTATISTICAS);
+        CachesCatalogo::limpar();
         DB::table('estudios')->insert(['nome' => 'Estúdio Cache', 'created_at' => now(), 'updated_at' => now()]);
 
-        EstudiosCache::obter();
-        $this->assertSame('Estúdio Cache', EstudiosCache::obter()->first()->nome); // vem da cache
-        $this->assertIsArray(Cache::get(EstudiosCache::CHAVE));
+        app(EstudiosQuery::class)->paraMenus();
+        $this->assertSame('Estúdio Cache', app(EstudiosQuery::class)->paraMenus()->first()->nome); // vem da cache
+        $this->assertIsArray(Cache::get(EstudiosQuery::CACHE_MENUS));
 
         app(DashboardQuery::class)->estatisticasAdmin();
         $segunda = app(DashboardQuery::class)->estatisticasAdmin();
         $this->assertInstanceOf(\Illuminate\Support\Collection::class, $segunda['estudiosEmFoco']);
         $this->assertIsArray(Cache::get(DashboardQuery::CACHE_ESTATISTICAS)['estudiosEmFoco']);
 
-        EstudiosCache::limpar();
-        Cache::forget(DashboardQuery::CACHE_ESTATISTICAS);
+        CachesCatalogo::limpar();
     }
 
     // ---------- Mudar a password termina as outras sessões ----------
@@ -91,9 +91,16 @@ class AuditoriaOutubroTest extends TestCase
             ['id' => 'sessao-noutro-pc', 'user_id' => $user->id, 'ip_address' => '1.1.1.1', 'user_agent' => 'x', 'payload' => '', 'last_activity' => time()],
         ]);
 
-        PasswordService::terminarOutrasSessoes($user);
+        DB::table('sessions')->insert([
+            ['id' => 'esta-sessao', 'user_id' => $user->id, 'ip_address' => '1.1.1.1', 'user_agent' => 'x', 'payload' => '', 'last_activity' => time()],
+        ]);
+        $user->createToken('telemovel');
+
+        app(SessoesService::class)->terminar($user->id, manter: 'esta-sessao');
 
         $this->assertDatabaseMissing('sessions', ['id' => 'sessao-noutro-pc']);
+        $this->assertDatabaseHas('sessions', ['id' => 'esta-sessao']);
+        $this->assertSame(0, $user->tokens()->count());
         $this->assertNotSame('antigo', $user->fresh()->remember_token);
     }
 

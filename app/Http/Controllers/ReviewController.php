@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Queries\ComunidadeQuery;
 use App\Http\Requests\ReviewRequest;
+use App\Queries\ComunidadeQuery;
 use App\Queries\JogosQuery;
 use App\Services\ComunidadeService;
 use Illuminate\Support\Facades\Auth;

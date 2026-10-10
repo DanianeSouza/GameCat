@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Queries\ComunidadeQuery;
 use App\Http\Requests\RespostaRequest;
+use App\Queries\ComunidadeQuery;
 use App\Services\ComunidadeService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;

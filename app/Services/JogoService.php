@@ -4,11 +4,11 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Notifications\NovoJogoNotification;
+use App\Queries\JogosQuery;
 use App\Support\Auditoria;
 use App\Support\CachesCatalogo;
 use App\Support\Ficheiros;
 use App\Support\Imagens;
-use App\Support\FicheirosJogos;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -26,6 +26,10 @@ class JogoService
 {
     /** Pasta (no disco "public") onde ficam as capas. */
     private const PASTA_CAPAS = 'jogos';
+
+    public function __construct(private JogosQuery $jogos)
+    {
+    }
 
     /**
      * @param  array<string, mixed>  $dados  campos validados, sem a capa
@@ -56,7 +60,7 @@ class JogoService
 
     /**
      * Atualiza o jogo. Sem capa nova mantém a atual; com capa nova, a
-     * antiga é apagada do disco (auditoria B10).
+     * antiga é apagada do disco.
      *
      * @param  array<string, mixed>  $dados
      */
@@ -88,7 +92,7 @@ class JogoService
     public function apagar(int $id): object
     {
         $jogo = DB::table('jogos')->where('id', $id)->firstOrFail();
-        $ficheiros = FicheirosJogos::caminhos([$id]);
+        $ficheiros = $this->jogos->ficheiros([$id]);
 
         DB::table('jogos')->where('id', $id)->delete();
         Storage::delete($ficheiros);
@@ -139,8 +143,7 @@ class JogoService
      * Envia um email aos utilizadores que seguem o estúdio.
      *
      * Se o servidor de email falhar, o jogo já está criado: o erro fica
-     * em storage/logs/laravel.log em vez de mostrar um erro 500 ao admin
-     * (auditoria M7).
+     * em storage/logs/laravel.log em vez de mostrar um erro 500 ao admin.
      */
     private function avisarSeguidores(int $jogoId, int $estudioId, string $nomeJogo): void
     {

@@ -6,17 +6,40 @@ use App\Support\Pesquisa;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Consultas de LEITURA sobre estúdios. As alterações estão em
- * App\Services\EstudioService; a lista completa para menus de seleção
- * está em App\Support\EstudiosCache (com cache).
+ * Leituras sobre estúdios. As alterações estão em EstudioService.
  */
 class EstudiosQuery
 {
+    /** Cache da lista para menus; limpa em CachesCatalogo::limpar(). */
+    public const CACHE_MENUS = 'estudios.lista_completa.v3';
+
     /**
-     * Lista paginada (12 por página: 3-4 linhas de cartões) com o número
+     * Todos os estúdios por ordem alfabética, para os menus de seleção
+     * (formulários de jogos e filtro do catálogo). Fica 1 hora em cache.
+     *
+     * A cache do Laravel 13 não guarda objetos: guarda-se um array de
+     * arrays e devolve-se como objetos, que é o que as vistas usam.
+     *
+     * @return Collection<int, object>
+     */
+    public function paraMenus(): Collection
+    {
+        $linhas = Cache::get(self::CACHE_MENUS);
+
+        if (! is_array($linhas)) {
+            $linhas = DB::table('estudios')->orderBy('nome')->get()->map(fn ($estudio) => (array) $estudio)->all();
+            Cache::put(self::CACHE_MENUS, $linhas, 3600);
+        }
+
+        return collect($linhas)->map(fn ($estudio) => (object) $estudio);
+    }
+
+    /**
+     * Lista paginada com o número
      * de jogos de cada estúdio e pesquisa em qualquer parte do nome.
      */
     public function listar(?string $pesquisa, int $porPagina = 18): LengthAwarePaginator

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Rawg\ImportadorRawg;
+use App\Services\Rawg\RawgCliente;
 use App\Support\CachesCatalogo;
 use App\Support\Plataformas;
 use Illuminate\Console\Command;
@@ -75,7 +76,7 @@ class ImportarJogos extends Command
             // aparece na mensagem (o URL do pedido leva-a como parâmetro).
             isset($barra) && $barra->clear();
             $this->limparCaches();
-            $this->error('A importação parou: ' . \App\Services\Rawg\RawgCliente::semChave($erro->getMessage()));
+            $this->error('A importação parou: ' . RawgCliente::semChave($erro->getMessage()));
 
             return self::FAILURE;
         }

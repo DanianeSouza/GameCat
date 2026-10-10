@@ -23,8 +23,7 @@ class ComunidadeService
      * (uma review por utilizador e jogo).
      *
      * A tabela tem unique(user_id, jogo_id): num duplo clique, o segundo
-     * pedido que tentar inserir é recusado pela base de dados e passa a
-     * atualizar (auditoria B3).
+     * pedido é recusado pela base de dados e passa a atualizar.
      *
      * @param  array{rating: int, comentario?: ?string}  $dados
      */

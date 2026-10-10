@@ -3,9 +3,9 @@
 namespace App\Services\Rawg;
 
 use App\Services\EstudioService;
+use App\Services\ManutencaoService;
 use App\Support\Imagens;
 use App\Support\Plataformas;
-use App\Support\Premios;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -157,6 +157,7 @@ class ImportadorRawg
     public function __construct(
         private RawgCliente $rawg,
         private EstudioService $estudios,
+        private ManutencaoService $manutencao,
     ) {
     }
 
@@ -267,7 +268,7 @@ class ImportadorRawg
             $this->atualizarExtras($jogoId, (int) $jogo['id']);
         }
 
-        Premios::aplicar();
+        $this->manutencao->marcarPremios();
 
         return $this->resumo;
     }

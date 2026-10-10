@@ -2,14 +2,15 @@
 
 namespace App\Support;
 
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Registo de auditoria: grava uma linha sempre que acontece uma ação
  * administrativa ou de moderação (criar/apagar jogos, mudar papéis,
- * apagar reviews de outros…). Consultado em admin/auditoria.
+ * apagar reviews de outros…), com quem a fez (o utilizador com sessão).
+ * É a única peça de app/Support que escreve na base de dados: funciona
+ * como um "log" chamado pelos serviços. A leitura está em AuditoriaQuery.
  */
 class Auditoria
 {
@@ -27,14 +28,4 @@ class Auditoria
         ]);
     }
 
-    /** Registos com o nome de quem fez a ação, os mais recentes primeiro. */
-    public static function listar(int $porPagina = 30): LengthAwarePaginator
-    {
-        return DB::table('registos_auditoria')
-            ->leftJoin('users', 'registos_auditoria.user_id', 'users.id')
-            ->select('registos_auditoria.*', 'users.name as utilizador_nome')
-            ->orderByDesc('registos_auditoria.created_at')
-            ->orderByDesc('registos_auditoria.id')
-            ->paginate($porPagina);
-    }
 }

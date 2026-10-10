@@ -224,18 +224,20 @@ Rota → Middleware → Form Request → Controller → Service (escrita) / Quer
 | `routes/web.php`, `routes/api.php` | Endereços e quem lhes pode aceder (`auth`, `admin`, `moderator`, `exigir2fa`, limites de pedidos). |
 | `app/Http/Middleware` | `ForcarHttps`, `SecurityHeaders`, `ProtecaoFormulariosPublicos` (bots), `Exigir2faPapeis`, papéis e idioma. |
 | `app/Http/Requests` | Validação de cada formulário, num só sítio (ex.: `JogoRequest` serve para criar e editar). |
-| `app/Http/Controllers` | Recebem o pedido, chamam um Service ou uma Query e devolvem a resposta. Não escrevem SQL de escrita (há um teste que o garante). |
-| `app/Services` | Casos de uso que **alteram** dados: `JogoService`, `EstudioService`, `ComunidadeService`, `GaleriaService`, `ContaService`. Em `Rawg/` fica a importação da API RAWG. |
-| `app/Queries` | Consultas de **leitura**: `JogosQuery`, `EstudiosQuery`, `EditorasQuery`, `PlataformasQuery`, `DashboardQuery`, `PerfilQuery`, `DenunciasQuery`, `PesquisaRapidaQuery`, `EstatisticasQuery`. |
+| `app/Http/Controllers` | Recebem o pedido, chamam um Service ou uma Query e devolvem a resposta. Não tocam na base de dados. |
+| `app/Services` | Casos de uso que **alteram** dados: `JogoService`, `EstudioService`, `ComunidadeService`, `GaleriaService`, `ContaService`, `GestaoUtilizadoresService`, `PasswordService`, `SessoesService`, `InteracoesService`, `ManutencaoService`... Em `Rawg/` fica a importação e a reparação do catálogo com a API RAWG. |
+| `app/Queries` | Consultas de **leitura**: `JogosQuery`, `EstudiosQuery`, `EditorasQuery`, `PlataformasQuery`, `InicioQuery`, `DashboardQuery`, `PerfilQuery`, `UtilizadoresQuery`, `ComunidadeQuery`, `DenunciasQuery`, `PesquisaRapidaQuery`, `AuditoriaQuery`, `ApiQuery`, `EstatisticasQuery`, `RankingQuery`. |
 | `app/Support/Plataformas.php` | Famílias de plataformas (Android, iOS, PC, PlayStation, Xbox, Nintendo) e secções (Mobile, PC, Consolas). A família de cada plataforma é deduzida do slug da RAWG. |
-| `app/Console/Commands` | Comandos `php artisan` do projeto (`jogos:importar`, `jogos:extras`, `jogos:cores`, `imagens:otimizar`, `imagens:limpar-orfas`). |
+| `app/Console/Commands` | Comandos `php artisan` do projeto (`jogos:importar`, `jogos:extras`, `jogos:cores`, `catalogo:reparar`, `imagens:otimizar`, `imagens:limpar-orfas`, `dados:limpar`). Só mostram o progresso; o trabalho é feito pelos Services. |
 | `app/Providers/PermissoesServiceProvider.php` | Todas as permissões (Gates), usadas nas rotas, nos controllers e nas vistas com `@can`. |
-| `app/Support` | Peças pequenas partilhadas: auditoria, exportação CSV, ficheiros, imagens, pesquisa LIKE, máscara de email, badges, cache. |
+| `app/Support` | Peças pequenas sem base de dados: exportação CSV, ficheiros, imagens, pesquisa LIKE, máscara de email, plurais (`@contar`) e datas (`@haQuanto`), badges, prémios. A exceção é `Auditoria::registar()`, que funciona como um log chamado pelos Services. |
 | `app/Models` | `User` (papéis: `isAdmin()`, `isModerator()`, `podeModerar()`) e `Jogo` (constante `PEGIS`, pesquisa Scout). |
 | `config/seguranca.php`, `config/legal.php` | Opções de segurança (HTTPS, 2FA, anti-bot) e dados dos Termos (responsável, contacto, data). |
 | `resources/views` | Vistas Blade. As páginas de erro estão em `resources/views/errors`. |
 | `resources/js` | `movimento.js` (montra, entradas, inclinação 3D, transição de capas), `pesquisa.js` (Ctrl+K), `animacoes.js` (Originkit). |
 | `tests/Feature`, `tests/e2e` | Testes PHPUnit e testes no browser (Playwright + axe). |
+
+Regra das camadas: **só `app/Queries` e `app/Services` usam a base de dados** (`DB::`). O teste `ArquiteturaTest::test_so_queries_e_services_acedem_a_base_de_dados` falha se um controller, comando, provider ou peça de `app/Support` o fizer.
 
 O projeto usa o query builder (`DB::table`) em vez de Models Eloquent, por isso as permissões usam Gates (que aceitam os objetos simples devolvidos pelo `DB::table`) em vez de Policies.
 

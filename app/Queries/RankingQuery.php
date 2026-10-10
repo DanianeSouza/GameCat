@@ -2,6 +2,7 @@
 
 namespace App\Queries;
 
+use App\Support\Avatares;
 use Illuminate\Support\Facades\DB;
 
 /** Ranking dos jogos da zona de descanso: o melhor resultado de cada pessoa. */
@@ -45,7 +46,7 @@ class RankingQuery
             ->map(fn ($linha, $i) => [
                 'posicao' => $i + 1,
                 'nome' => $linha->name,
-                'avatar' => \App\Support\Avatares::url($linha->avatar),
+                'avatar' => Avatares::url($linha->avatar),
                 'pontos' => (int) $linha->pontos,
                 'eu' => $userId && (int) $linha->id === $userId,
             ])->all();

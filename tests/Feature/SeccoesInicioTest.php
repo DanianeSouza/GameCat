@@ -58,7 +58,7 @@ class SeccoesInicioTest extends TestCase
 
         $id = $this->jogo('The Witcher 3: Wild Hunt', ['data_lancamento' => '2015-05-18']);
         $manual = $this->jogo('Outro', ['premios' => 'Prémio escrito pelo admin']);
-        $this->assertSame(1, Premios::aplicar());
+        $this->assertSame(1, app(\App\Services\ManutencaoService::class)->marcarPremios());
         $this->assertSame('Jogo do Ano · The Game Awards 2015', DB::table('jogos')->where('id', $id)->value('premios'));
         $this->assertSame('Prémio escrito pelo admin', DB::table('jogos')->where('id', $manual)->value('premios'));
 

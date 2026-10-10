@@ -7,8 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Validação do formulário de jogo, partilhada por criar (store) e editar
- * (update) — antes as mesmas regras estavam repetidas nos dois métodos.
+ * Validação do formulário de jogo, a mesma para criar (store) e editar (update).
  *
  * Quem pode usar o formulário é decidido nas rotas (middleware), por isso
  * authorize() devolve sempre true.

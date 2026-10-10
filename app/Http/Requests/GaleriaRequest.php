@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Validação do envio de imagens para a galeria de um jogo.
- * No máximo 10 imagens por envio, 2 MB cada (auditoria M3).
+ * No máximo 10 imagens por envio, 2 MB cada.
  */
 class GaleriaRequest extends FormRequest
 {

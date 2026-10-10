@@ -5,13 +5,12 @@ namespace App\Services;
 use App\Models\User;
 use App\Support\Auditoria;
 use App\Support\Avatares;
-use App\Support\Imagens;
 use App\Support\Ficheiros;
+use App\Support\Imagens;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -27,10 +26,10 @@ class ContaService
      *
      *  - não existe: cria uma conta Normal, já verificada, com uma password
      *    aleatória (a pessoa entra sempre pelo botão da Google);
-     *  - existe mas nunca foi verificada: protege contra "pré-sequestro de
-     *    conta" (auditoria M5) — alguém pode tê-la criado com o email da
-     *    vítima e uma password que conhece. Confirmamos o email, trocamos a
-     *    password e cancelamos os tokens da API, para o atacante perder o acesso.
+     *  - existe mas nunca foi verificada: alguém pode tê-la criado com o
+     *    email desta pessoa e uma password que conhece ("pré-sequestro de
+     *    conta"). Confirmamos o email, trocamos a password e cancelamos os
+     *    tokens da API, para esse alguém perder o acesso.
      */
     public function contaDaGoogle(string $email, ?string $nome): User
     {
@@ -94,7 +93,7 @@ class ContaService
         if ($foto) {
             DB::table('users')->where('id', $utilizadorId)->update(['avatar' => null, 'updated_at' => now()]);
             if ($ficheiro = Avatares::ficheiro($foto)) {
-                Storage::delete($ficheiro);
+                Imagens::apagar($ficheiro);
             }
         }
     }
@@ -111,7 +110,7 @@ class ContaService
         $user->delete();
 
         if ($ficheiro = Avatares::ficheiro($foto)) {
-            Storage::delete($ficheiro);
+            Imagens::apagar($ficheiro);
         }
     }
 

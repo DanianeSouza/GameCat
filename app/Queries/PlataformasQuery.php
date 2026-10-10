@@ -14,6 +14,28 @@ use Illuminate\Support\Facades\DB;
 class PlataformasQuery
 {
     /**
+     * Dados da página /plataformas. Com uma pesquisa (2+ letras) junta as
+     * plataformas encontradas e deixa só as famílias que correspondem, pelo
+     * nome ou por terem uma dessas plataformas.
+     *
+     * @return array{familias: Collection<string, object>, porSeccao: Collection<string, Collection>, encontradas: Collection|null}
+     */
+    public function paraLista(string $pesquisa = ''): array
+    {
+        $familias = $this->familias();
+        $encontradas = null;
+
+        if (mb_strlen($pesquisa) >= JogosQuery::MIN_LETRAS_PESQUISA) {
+            $encontradas = $this->procurar($pesquisa);
+            $comResultado = $encontradas->pluck('familia')->unique();
+            $familias = $familias->filter(fn ($familia) => $comResultado->contains($familia->familia)
+                || str_contains(mb_strtolower($familia->nome), mb_strtolower($pesquisa)));
+        }
+
+        return ['familias' => $familias, 'porSeccao' => $familias->groupBy('seccao'), 'encontradas' => $encontradas];
+    }
+
+    /**
      * Uma linha por família (android, ios, pc, playstation, xbox, nintendo,
      * outra), com ->total (jogos), ->capas (até 3) e ->plataformas.
      * Famílias sem jogos ficam de fora, exceto se $incluirVazias.

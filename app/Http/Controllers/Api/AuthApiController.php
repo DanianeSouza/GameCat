@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
-use Laravel\Sanctum\PersonalAccessToken;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\BloquearContasSuspensas;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Autenticação da API REST.
@@ -51,7 +52,7 @@ class AuthApiController extends Controller
         }
 
         if ($user->estaSuspenso()) {
-            return response()->json(['message' => \App\Http\Middleware\BloquearContasSuspensas::mensagem($user)], 403);
+            return response()->json(['message' => BloquearContasSuspensas::mensagem($user)], 403);
         }
 
         if (! $user->hasVerifiedEmail()) {

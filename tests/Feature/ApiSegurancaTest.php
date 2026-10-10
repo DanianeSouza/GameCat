@@ -43,6 +43,13 @@ class ApiSegurancaTest extends TestCase
             ->assertJsonMissingPath('password');
     }
 
+    public function test_respostas_da_api_levam_os_cabecalhos_de_seguranca(): void
+    {
+        $this->getJson('/api/jogos')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+    }
+
     public function test_login_api_com_credenciais_certas_devolve_token(): void
     {
         $user = User::factory()->create();

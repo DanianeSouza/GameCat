@@ -2,13 +2,12 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Cabeçalhos de segurança enviados em todas as respostas web.
+ * Cabeçalhos de segurança enviados em todas as respostas (site e API).
  */
 class SecurityHeaders
 {
@@ -32,9 +31,9 @@ class SecurityHeaders
      *   browser recusa abrir o site por http, mesmo que alguém escreva
      *   http:// ou um atacante tente "descer" a ligação.
      *
-     * @param  Closure(Request): (Response)  $next
+     * @param  \Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         // O nonce tem de existir antes de a vista ser desenhada
         $nonce = config('seguranca.csp') ? Vite::useCspNonce() : null;

@@ -2,9 +2,10 @@
 
 namespace App\Services\Rawg;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
-use RuntimeException;
 
 /**
  * Cliente HTTP da API RAWG (https://rawg.io/apidocs).
@@ -142,7 +143,7 @@ class RawgCliente
 
         try {
             $resposta = Http::timeout(30)->retry(2, 500, throw: false)->get($url);
-        } catch (\Illuminate\Http\Client\ConnectionException) {
+        } catch (ConnectionException) {
             return null; // sem rede: o jogo fica sem esta imagem
         }
 
@@ -160,13 +161,13 @@ class RawgCliente
     private function pedir(string $caminho, array $parametros = []): array
     {
         if (! $this->chave) {
-            throw new RuntimeException('Falta a chave da RAWG: define RAWG_API_KEY no ficheiro .env.');
+            throw new \RuntimeException('Falta a chave da RAWG: define RAWG_API_KEY no ficheiro .env.');
         }
 
         $resposta = $this->http()->get($caminho, $parametros + ['key' => $this->chave]);
 
         if ($resposta->status() === 401) {
-            throw new RuntimeException('A RAWG recusou a chave (401). Confirma o RAWG_API_KEY no .env.');
+            throw new \RuntimeException('A RAWG recusou a chave (401). Confirma o RAWG_API_KEY no .env.');
         }
 
         // Outros erros (500, sem internet…) lançam exceção com o código HTTP
@@ -179,6 +180,6 @@ class RawgCliente
             ->acceptJson()
             ->timeout(30)
             // Repete até 2 vezes em falhas temporárias (rede, 429, 5xx)
-            ->retry(2, 1000, fn ($erro) => ! ($erro instanceof \Illuminate\Http\Client\RequestException) || $erro->response->status() >= 429, throw: false);
+            ->retry(2, 1000, fn ($erro) => ! ($erro instanceof RequestException) || $erro->response->status() >= 429, throw: false);
     }
 }

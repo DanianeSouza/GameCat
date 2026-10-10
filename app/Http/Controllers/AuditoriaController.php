@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Auditoria;
+use App\Queries\AuditoriaQuery;
 
 /**
  * Registo de auditoria (Admin): quem fez que ação administrativa ou de
- * moderação, e quando. As linhas são gravadas por Auditoria::registar().
+ * moderação, e quando.
  */
 class AuditoriaController extends Controller
 {
     /** Lista paginada, as ações mais recentes primeiro. */
-    public function index()
+    public function index(AuditoriaQuery $auditoria)
     {
-        return view('admin.auditoria.index', ['registos' => Auditoria::listar()]);
+        return view('admin.auditoria.index', ['registos' => $auditoria->listar()]);
     }
 }

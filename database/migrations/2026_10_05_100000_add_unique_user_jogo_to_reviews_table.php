@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Cada utilizador só pode ter UMA review por jogo (auditoria B3).
+ * Cada utilizador só pode ter UMA review por jogo.
  *
  * O ReviewController já tratava isto ("atualiza em vez de duplicar"), mas
  * dois pedidos ao mesmo tempo (duplo clique) conseguiam criar duas linhas.

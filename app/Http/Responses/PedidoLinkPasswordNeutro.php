@@ -7,10 +7,9 @@ use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 
 /**
  * "Esqueci-me da password": a resposta é sempre a mesma, exista ou não uma
- * conta com o email indicado. Antes, "Não encontrámos nenhum utilizador"
- * deixava qualquer pessoa descobrir que emails estão registados
- * (enumeração de contas). O mesmo vale para o "aguarde um pouco", que só
- * aparecia a contas que existem.
+ * conta com o email indicado. Uma mensagem diferente ("Não encontrámos
+ * nenhum utilizador", ou o "aguarde um pouco" que só aparece a contas que
+ * existem) deixaria descobrir que emails estão registados.
  *
  * Erros que não revelam nada (ex.: email mal escrito) continuam a aparecer,
  * porque esses são apanhados pela validação antes de chegar aqui.

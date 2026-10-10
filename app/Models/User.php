@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -35,8 +35,7 @@ use Laravel\Sanctum\HasApiTokens;
 #[Hidden([
     'password',
     'remember_token',
-    // Segredos do 2FA: nunca podem sair do servidor (por exemplo, numa
-    // resposta JSON da API). Ver auditoria, problema A3.
+    // Segredos do 2FA: nunca saem do servidor (por exemplo, numa resposta JSON da API)
     'two_factor_secret',
     'two_factor_recovery_codes',
 ])]

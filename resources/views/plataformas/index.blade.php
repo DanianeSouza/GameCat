@@ -4,8 +4,6 @@
 
 {{-- Secções do catálogo: Mobile, PC e Consolas, cada família num cartão com capas --}}
 @section('content')
-    @php $porSeccao = $familias->groupBy('seccao'); @endphp
-
     <div class="space-y-10">
         <header class="page-header">
             {{-- Ícones das plataformas a girar à volta do catálogo (resources/js/cenas/orbitas.js) --}}

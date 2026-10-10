@@ -6,6 +6,7 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Middleware\BloquearContasSuspensas;
+use App\Http\Responses\PedidoLinkPasswordNeutro;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -15,6 +16,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Fortify;
 
 /**
@@ -31,8 +33,8 @@ class FortifyServiceProvider extends ServiceProvider
         // "Esqueci-me da password" responde sempre igual (não revela se o
         // email tem conta): ver PedidoLinkPasswordNeutro
         $this->app->bind(
-            \Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse::class,
-            fn ($app, array $parametros) => new \App\Http\Responses\PedidoLinkPasswordNeutro($parametros['status'] ?? ''),
+            FailedPasswordResetLinkRequestResponse::class,
+            fn ($app, array $parametros) => new PedidoLinkPasswordNeutro($parametros['status'] ?? ''),
         );
     }
 

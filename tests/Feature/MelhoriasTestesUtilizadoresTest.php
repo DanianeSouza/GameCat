@@ -4,7 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Notifications\ConfirmarNovaPasswordNotification;
-use App\Support\PesquisasRecentes;
+use App\Queries\PesquisaRapidaQuery;
+use App\Services\PesquisasRecentesService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -157,7 +158,7 @@ class MelhoriasTestesUtilizadoresTest extends TestCase
         $this->actingAs($user)->get(route('jogos.index', ['search' => 'Forza']))->assertOk();
         $this->actingAs($user)->get(route('jogos.index', ['search' => 'Halo']))->assertOk();
 
-        $this->assertSame(['Halo', 'Forza'], PesquisasRecentes::listar($user->id));
+        $this->assertSame(['Halo', 'Forza'], app(PesquisaRapidaQuery::class)->recentes($user->id));
         $this->actingAs($user)->get(route('jogos.index'))->assertSee('Pesquisas recentes')->assertSee('Forza');
 
         // Visitantes não guardam nada
@@ -180,14 +181,14 @@ class MelhoriasTestesUtilizadoresTest extends TestCase
     public function test_historico_guarda_so_as_ultimas_pesquisas(): void
     {
         $user = User::factory()->create();
-        foreach (range(1, PesquisasRecentes::MAXIMO + 3) as $i) {
+        foreach (range(1, PesquisasRecentesService::MAXIMO + 3) as $i) {
             $this->travel(1)->seconds();
-            PesquisasRecentes::guardar($user->id, "termo {$i}");
+            app(PesquisasRecentesService::class)->guardar($user->id, "termo {$i}");
         }
 
-        $lista = PesquisasRecentes::listar($user->id);
-        $this->assertCount(PesquisasRecentes::MAXIMO, $lista);
-        $this->assertSame('termo ' . (PesquisasRecentes::MAXIMO + 3), $lista[0]);
+        $lista = app(PesquisaRapidaQuery::class)->recentes($user->id);
+        $this->assertCount(PesquisasRecentesService::MAXIMO, $lista);
+        $this->assertSame('termo ' . (PesquisasRecentesService::MAXIMO + 3), $lista[0]);
     }
 
     // ---------- Permissões e privacidade ----------

@@ -3,6 +3,8 @@
 namespace App\Queries;
 
 use App\Models\User;
+use App\Support\Mascara;
+use App\Support\Pesquisa;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
@@ -21,11 +23,17 @@ class UtilizadoresQuery
             ->orderBy('name');
 
         $pesquisa = trim((string) $pesquisa);
-        if (mb_strlen($pesquisa) >= 2) {
-            \App\Support\Pesquisa::contem($consulta, 'name', $pesquisa);
+        if (mb_strlen($pesquisa) >= JogosQuery::MIN_LETRAS_PESQUISA) {
+            Pesquisa::contem($consulta, 'name', $pesquisa);
         }
 
-        return $consulta->paginate(self::POR_PAGINA)->withQueryString();
+        // O admin só vê o email parcialmente escondido (minimização de dados, RGPD)
+        return $consulta->paginate(self::POR_PAGINA)->withQueryString()
+            ->through(function (object $u) {
+                $u->email = Mascara::email($u->email);
+
+                return $u;
+            });
     }
 
     /** Linhas do CSV de utilizadores (lidas aos poucos, sem carregar tudo para a memória). */

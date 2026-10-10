@@ -151,9 +151,7 @@ Route::middleware(['auth', 'verified', 'moderator', 'exigir2fa'])->prefix('admin
     Route::delete('/denuncias/{reviewId}/ignorar', [DenunciaController::class, 'ignorar'])->name('admin.denuncias.ignorar');
 });
 
-// Rotas não encontradas: abort(404) responde com o código 404 (e não 200)
-// e mostra resources/views/errors/404.blade.php, a mesma página usada
-// quando um jogo ou estúdio não existe (auditoria B2)
+// Endereços desconhecidos: página 404 (errors/404.blade.php) com o código 404
 Route::fallback(function () {
     abort(404);
 });

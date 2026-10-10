@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
-use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class BloquearContasSuspensas
 {
-    public function handle(Request $request, Closure $next, string $guarda = 'web'): Response
+    public function handle(Request $request, \Closure $next, string $guarda = 'web'): Response
     {
         $user = $request->user($guarda === 'api' ? 'sanctum' : null);
 

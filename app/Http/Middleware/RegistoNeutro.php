@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Actions\Fortify\CreateNewUser;
 use App\Models\User;
 use App\Notifications\TentativaRegistoNotification;
-use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -14,8 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Registo sem revelar que emails já têm conta.
  *
- * Antes, "Já existe uma conta com este email." deixava qualquer pessoa
- * descobrir se alguém estava registado. Agora, se o resto do formulário
+ * Dizer "Já existe uma conta com este email" deixaria qualquer pessoa
+ * descobrir se alguém está registado. Por isso, se o resto do formulário
  * estiver certo e o email já existir: não se cria nada, o dono do email
  * recebe um aviso por email e quem preencheu vê a mesma mensagem de
  * "Enviámos um link para o teu email" que uma conta nova vê.
@@ -26,7 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class RegistoNeutro
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         if (! $request->isMethod('post') || ! $request->routeIs('register.store')) {
             return $next($request);

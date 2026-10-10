@@ -5,9 +5,8 @@ namespace App\Queries;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Reviews e respostas pelo id, para os controllers decidirem permissões
- * (Gates) antes de chamar o ComunidadeService. Antes, este mesmo
- * DB::table(...)->first() estava repetido em três controllers.
+ * Reviews e respostas pelo id, para os controllers verificarem as
+ * permissões (Gates) antes de chamar o ComunidadeService.
  */
 class ComunidadeQuery
 {

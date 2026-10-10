@@ -3,10 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Support\Alternar;
+use App\Services\InteracoesService;
 use App\Support\ExportadorCsv;
 use App\Support\Ficheiros;
 use App\Support\Mascara;
+use App\Support\Texto;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -55,17 +56,23 @@ class ArquiteturaTest extends TestCase
         $this->assertSame([], $violacoes, 'Estes controllers escrevem na BD em vez de usar um Service: ' . implode(', ', $violacoes));
     }
 
-    public function test_controllers_nao_consultam_a_base_de_dados_diretamente(): void
+    public function test_so_queries_e_services_acedem_a_base_de_dados(): void
     {
-        // Leituras pertencem a app/Queries; escritas a app/Services
-        $comDb = [];
-        foreach (glob(app_path('Http/Controllers/{,Api/}*.php'), GLOB_BRACE) as $ficheiro) {
-            if (str_contains(file_get_contents($ficheiro), 'DB::')) {
-                $comDb[] = basename($ficheiro);
-            }
-        }
+        // Leituras pertencem a app/Queries e escritas a app/Services. A única
+        // exceção é o registo de auditoria, chamado pelos serviços como um log.
+        $excecoes = [app_path('Support/Auditoria.php')];
 
-        $this->assertSame([], $comDb, 'Estes controllers usam DB:: diretamente: ' . implode(', ', $comDb));
+        $comDb = collect(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path())))
+            ->filter(fn (\SplFileInfo $f) => $f->getExtension() === 'php')
+            ->map(fn (\SplFileInfo $f) => $f->getPathname())
+            ->reject(fn (string $f) => str_contains($f, '/Queries/') || str_contains($f, '/Services/') || in_array($f, $excecoes, true))
+            // Só código: "DB::" num comentário não conta
+            ->filter(fn (string $f) => preg_match('/^(?!\s*(\*|\/\/)).*\bDB::/m', file_get_contents($f)))
+            ->map(fn (string $f) => str_replace(app_path() . '/', '', $f))
+            ->values()
+            ->all();
+
+        $this->assertSame([], $comDb, 'Usam DB:: fora de Queries/Services: ' . implode(', ', $comDb));
     }
 
     // ---------- Gates: o botão aparece a quem pode usá-lo ----------
@@ -153,15 +160,27 @@ class ArquiteturaTest extends TestCase
 
     // ---------- Peças de app/Support ----------
 
-    public function test_alternar_cria_e_depois_remove_a_ligacao(): void
+    public function test_favorito_liga_e_depois_desliga(): void
     {
         $chave = ['jogo_id' => $this->criarJogo(), 'user_id' => User::factory()->create()->id];
 
-        $this->assertTrue(Alternar::ligacao('favoritos', $chave));
+        $interacoes = app(InteracoesService::class);
+
+        $this->assertTrue($interacoes->favorito($chave['jogo_id'], $chave['user_id']));
         $this->assertDatabaseHas('favoritos', $chave);
 
-        $this->assertFalse(Alternar::ligacao('favoritos', $chave));
+        $this->assertFalse($interacoes->favorito($chave['jogo_id'], $chave['user_id']));
         $this->assertDatabaseMissing('favoritos', $chave);
+    }
+
+    public function test_plurais_e_tempo_decorrido(): void
+    {
+        $this->assertSame('1 jogo', Texto::contar(1, 'jogo'));
+        $this->assertSame('3 seguidores', Texto::contar(3, 'seguidor', 'seguidores'));
+
+        app()->setLocale('pt');
+        $this->assertSame('há 3 dias', Texto::haQuanto(now()->subDays(3)));
+        $this->assertSame('', Texto::haQuanto(null));
     }
 
     public function test_mascara_de_email(): void

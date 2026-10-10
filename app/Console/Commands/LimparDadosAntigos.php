@@ -2,10 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Queries\RankingQuery;
-use App\Services\RankingService;
+use App\Services\ManutencaoService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Limpeza periódica das tabelas que crescem sozinhas (corre todos os dias
@@ -20,17 +18,9 @@ class LimparDadosAntigos extends Command
 
     protected $description = 'Apaga pedidos de password expirados e pontuações antigas que já não contam';
 
-    public function handle(RankingService $ranking): int
+    public function handle(ManutencaoService $manutencao): int
     {
-        $pedidos = DB::table('pedidos_password')->where('expira_em', '<', now())->delete();
-
-        $pontuacoes = 0;
-        DB::table('pontuacoes')->select('user_id', 'jogo')->groupBy('user_id', 'jogo')
-            ->havingRaw('count(*) > ?', [RankingQuery::MAX_POR_PESSOA])
-            ->get()
-            ->each(function ($grupo) use ($ranking, &$pontuacoes) {
-                $pontuacoes += $ranking->podar((int) $grupo->user_id, $grupo->jogo);
-            });
+        ['pedidos' => $pedidos, 'pontuacoes' => $pontuacoes] = $manutencao->limparDadosAntigos();
 
         $this->info("Pedidos de password expirados: {$pedidos} · Pontuações antigas: {$pontuacoes}");
 

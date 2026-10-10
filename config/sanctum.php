@@ -50,8 +50,8 @@ return [
     |
     */
 
-    // Os tokens da API expiram ao fim de 7 dias (10080 minutos). Um token
-    // roubado deixa de funcionar sozinho (auditoria M6).
+    // Os tokens da API expiram ao fim de 7 dias (10080 minutos): um token
+    // roubado deixa de funcionar sozinho
     'expiration' => 10080,
 
     /*

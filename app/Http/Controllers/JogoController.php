@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\PesquisasRecentesService;
 use App\Http\Requests\JogoRequest;
 use App\Queries\EstudiosQuery;
 use App\Queries\JogosQuery;
+use App\Queries\PesquisaRapidaQuery;
 use App\Services\JogoService;
-use App\Support\EstudiosCache;
+use App\Services\PesquisasRecentesService;
 use App\Support\ExportadorCsv;
-use App\Support\PesquisasRecentes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -32,7 +31,7 @@ class JogoController extends Controller
     }
 
     /** Catálogo em capas, com pesquisa (mín. 2 letras) e filtros combináveis. (Público) */
-    public function index(Request $request, PesquisasRecentesService $historico)
+    public function index(Request $request, PesquisasRecentesService $historico, PesquisaRapidaQuery $pesquisa)
     {
         // 24 por página (divide bem por 2, 3 e 4 colunas)
         $jogos = $this->jogos->listar(
@@ -49,9 +48,9 @@ class JogoController extends Controller
 
         return view('jogos.all', [
             'jogos' => $jogos,
-            'pesquisasRecentes' => $request->user() ? PesquisasRecentes::listar($request->user()->id) : [],
+            'pesquisasRecentes' => $request->user() ? $pesquisa->recentes($request->user()->id) : [],
             ...$this->jogos->opcoesFiltro(),
-            'estudiosFiltro' => EstudiosCache::obter(),
+            'estudiosFiltro' => $this->estudios->paraMenus(),
         ]);
     }
 
@@ -82,31 +81,17 @@ class JogoController extends Controller
         ]);
     }
 
-    /** Ficha do jogo com galeria, reviews e respostas. (Público) */
+    /** Ficha do jogo com galeria, reviews e respostas (sem autores para visitantes). (Público) */
     public function show(int $id)
     {
-        $ficha = $this->jogos->ficha($id, Auth::id());
-
-        // Visitantes sem sessão veem as reviews, mas não quem as escreveu
-        if (Auth::guest()) {
-            $anonimizar = function (object $item) {
-                $item->username = 'Membro da comunidade';
-                $item->user_avatar = null;
-
-                return $item;
-            };
-            $ficha['reviews'] = $ficha['reviews']->map($anonimizar);
-            $ficha['respostas'] = $ficha['respostas']->map(fn ($grupo) => $grupo->map($anonimizar));
-        }
-
-        return view('jogos.show', $ficha);
+        return view('jogos.show', $this->jogos->ficha($id, Auth::id()));
     }
 
     /** Formulário de novo jogo; pode vir com o estúdio já escolhido. (Admin) */
     public function create(Request $request)
     {
         return view('jogos.create', [
-            'estudios' => EstudiosCache::obter(),
+            'estudios' => $this->estudios->paraMenus(),
             'plataformasPorFamilia' => $this->jogos->plataformasPorFamilia(),
             'estudioSelecionado' => $request->integer('estudio_id') ?: null,
         ]);
@@ -125,15 +110,12 @@ class JogoController extends Controller
     {
         return view('jogos.edit', [
             'jogo' => $this->jogos->encontrar($id),
-            'estudios' => EstudiosCache::obter(),
+            'estudios' => $this->estudios->paraMenus(),
             'plataformasPorFamilia' => $this->jogos->plataformasPorFamilia(),
         ]);
     }
 
-    /**
-     * Grava a edição e volta à lista do estúdio NOVO (se a edição mudou o
-     * estúdio, o jogo já não aparece no antigo — auditoria B11).
-     */
+    /** Grava a edição e volta à lista do estúdio novo (se mudou, o jogo já não está no antigo). (Admin) */
     public function update(JogoRequest $request, int $id)
     {
         $this->servico->atualizar($id, $request->dados(), $request->file('capa'));

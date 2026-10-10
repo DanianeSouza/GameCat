@@ -3,11 +3,12 @@
 namespace App\Providers;
 
 use App\Queries\DenunciasQuery;
+use App\Queries\InicioQuery;
+use App\Queries\PesquisaRapidaQuery;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -44,25 +45,24 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        // Gaveta: as últimas pesquisas de quem tem sessão (as mesmas do catálogo)
+        // Gaveta: as 5 últimas pesquisas de quem tem sessão
         View::composer('partials.gaveta', function ($view) {
-            $view->with('pesquisasGaveta', Auth::id() ? array_slice(\App\Support\PesquisasRecentes::listar(Auth::id()), 0, 5) : []);
+            $view->with('pesquisasGaveta', Auth::id() ? app(PesquisaRapidaQuery::class)->recentes(Auth::id(), 5) : []);
         });
 
-        // Capas para o fundo decorativo dos cabeçalhos (partials/fundo-capas):
-        // 8 jogos com capa, guardados em cache 10 minutos
+        // Capas do fundo decorativo dos cabeçalhos (partials/fundo-capas)
         View::composer('partials.fundo-capas', function ($view) {
-            $view->with('capasFundo', Cache::remember(\App\Support\CachesCatalogo::FUNDO_CAPAS, 600, fn () => DB::table('jogos')
-                ->whereNotNull('capa')->orderBy('id')->limit(8)->pluck('capa')->all()));
+            $view->with('capasFundo', app(InicioQuery::class)->capasFundo());
         });
 
-        // @contar($total, 'jogo') → "1 jogo" / "3 jogos" (ver App\Support\Texto)
-        \Illuminate\Support\Facades\Blade::directive('contar', fn (string $argumentos) => "<?php echo e(\\App\\Support\\Texto::contar({$argumentos})); ?>");
+        // Atalhos das vistas (ver App\Support\Texto):
+        //   @contar($total, 'jogo')   → "1 jogo" / "3 jogos"
+        //   @haQuanto($data)          → "há 3 dias"
+        Blade::directive('contar', fn (string $argumentos) => "<?php echo e(\\App\\Support\\Texto::contar({$argumentos})); ?>");
+        Blade::directive('haQuanto', fn (string $argumentos) => "<?php echo e(\\App\\Support\\Texto::haQuanto({$argumentos})); ?>");
 
-        // Regras de password usadas no registo, na alteração e na
-        // recuperação de password (Password::default() em
-        // PasswordValidationRules): mínimo 8 caracteres, com letras e
-        // números (auditoria B5).
+        // Regras de password (registo, alteração e recuperação): mínimo 8
+        // caracteres, com letras e números
         Password::defaults(fn () => Password::min(8)->letters()->numbers());
 
         // Login da API (POST /api/login): no máximo 5 tentativas por minuto

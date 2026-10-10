@@ -3,13 +3,14 @@
 namespace App\Queries;
 
 use App\Support\Badges;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Dados do perfil público de um utilizador (/utilizadores/{id}).
  *
  * Só lê colunas públicas (id, nome, foto, data de registo): o email e o
- * papel nunca saem daqui (auditoria B1).
+ * papel nunca saem daqui.
  */
 class PerfilQuery
 {
@@ -18,7 +19,7 @@ class PerfilQuery
      * @return array<string, mixed> chaves com os nomes usados na vista users.perfil
      */
     /** Passkeys da própria pessoa (página "O meu perfil", secção Segurança). */
-    public function passkeys(int $userId): \Illuminate\Support\Collection
+    public function passkeys(int $userId): Collection
     {
         return DB::table('passkeys')->where('user_id', $userId)->orderByDesc('created_at')->get();
     }

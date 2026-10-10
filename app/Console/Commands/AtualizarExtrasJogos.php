@@ -2,11 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ManutencaoService;
 use App\Services\Rawg\ImportadorRawg;
-use Illuminate\Console\Command;
-use App\Support\Premios;
 use App\Support\CachesCatalogo;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Console\Command;
 
 /**
  * Completa os jogos já importados com dados da RAWG, sem voltar a
@@ -25,19 +24,11 @@ class AtualizarExtrasJogos extends Command
 
     protected $description = 'Completa os jogos já importados (lojas, trailers, notas, etiquetas e prémios) para as secções do início';
 
-    public function handle(ImportadorRawg $importador): int
+    public function handle(ImportadorRawg $importador, ManutencaoService $manutencao): int
     {
-        $consulta = DB::table('jogos')->whereNotNull('rawg_id')->select('id', 'rawg_id', 'nome');
-
-        if (! $this->option('todos')) {
-            $consulta->where(fn ($q) => $q->whereNull('popularidade')->orWhere(fn ($q) => $q
-                ->whereNotExists(fn ($q) => $q->from('jogo_videos')->whereColumn('jogo_videos.jogo_id', 'jogos.id'))
-                ->whereNotExists(fn ($q) => $q->from('jogo_loja')->whereColumn('jogo_loja.jogo_id', 'jogos.id')->whereNotNull('jogo_loja.url'))));
-        }
-
-        $jogos = $consulta->orderBy('id')->get();
+        $jogos = $manutencao->jogosPorCompletar((bool) $this->option('todos'));
         if ($jogos->isEmpty()) {
-            Premios::aplicar();
+            $manutencao->marcarPremios();
             $this->info('Todos os jogos já estão completos. Usa --todos para atualizar mesmo assim.');
 
             return self::SUCCESS;
@@ -57,7 +48,7 @@ class AtualizarExtrasJogos extends Command
 
         $barra->finish();
         $this->newLine(2);
-        $premios = Premios::aplicar();
+        $premios = $manutencao->marcarPremios();
         CachesCatalogo::limpar();
         $this->table(['Links de lojas', 'Trailers', 'Prémios marcados'], [[$total['lojas'], $total['videos'], $premios]]);
         $this->info('Concluído. Dados: RAWG (rawg.io).');

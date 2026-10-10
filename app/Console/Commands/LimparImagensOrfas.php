@@ -2,9 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Support\Imagens;
+use App\Services\ManutencaoService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -28,9 +27,9 @@ class LimparImagensOrfas extends Command
     /** Pastas onde o site guarda imagens. */
     private const PASTAS = ['jogos', 'estudios', 'avatars'];
 
-    public function handle(): int
+    public function handle(ManutencaoService $manutencao): int
     {
-        $emUso = $this->imagensEmUso();
+        $emUso = $manutencao->imagensEmUso();
 
         $orfas = collect(self::PASTAS)
             ->flatMap(fn ($pasta) => Storage::allFiles($pasta))
@@ -62,20 +61,5 @@ class LimparImagensOrfas extends Command
         $this->info(sprintf('%d imagens apagadas: %.1f MB libertados.', $orfas->count(), $tamanho / 1048576));
 
         return self::SUCCESS;
-    }
-
-    /** @return array<string, true> caminho → true (pesquisa rápida com isset) */
-    private function imagensEmUso(): array
-    {
-        $caminhos = collect()
-            ->merge(DB::table('jogos')->whereNotNull('capa')->pluck('capa'))
-            ->merge(DB::table('imagens_jogo')->pluck('caminho'))
-            ->merge(DB::table('estudios')->whereNotNull('logo')->pluck('logo'))
-            ->merge(DB::table('users')->whereNotNull('avatar')->pluck('avatar'));
-
-        return $caminhos
-            ->merge($caminhos->map(fn ($caminho) => Imagens::caminhoMiniatura($caminho)))
-            ->mapWithKeys(fn ($caminho) => [$caminho => true])
-            ->all();
     }
 }

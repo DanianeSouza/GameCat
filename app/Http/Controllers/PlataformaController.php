@@ -22,18 +22,9 @@ class PlataformaController extends Controller
      */
     public function index(Request $request, PlataformasQuery $plataformas)
     {
-        $familias = $plataformas->familias();
         $pesquisa = is_string($request->query('search')) ? trim($request->query('search')) : '';
-        $encontradas = null;
 
-        if (mb_strlen($pesquisa) >= JogosQuery::MIN_LETRAS_PESQUISA) {
-            $encontradas = $plataformas->procurar($pesquisa);
-            $familiasComResultado = $encontradas->pluck('familia')->unique();
-            $familias = $familias->filter(fn ($familia) => $familiasComResultado->contains($familia->familia)
-                || str_contains(mb_strtolower($familia->nome), mb_strtolower($pesquisa)));
-        }
-
-        return view('plataformas.index', ['familias' => $familias, 'encontradas' => $encontradas, 'pesquisa' => $pesquisa]);
+        return view('plataformas.index', [...$plataformas->paraLista($pesquisa), 'pesquisa' => $pesquisa]);
     }
 
     /** Jogos de uma família (ex.: /plataformas/playstation), filtráveis por plataforma (PS5, PS4...). */

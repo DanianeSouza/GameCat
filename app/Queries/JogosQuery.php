@@ -2,6 +2,7 @@
 
 namespace App\Queries;
 
+use App\Support\Imagens;
 use App\Support\Pesquisa;
 use App\Support\Plataformas;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -291,7 +292,43 @@ class JogosQuery
 
         $semelhantes = $this->semelhantes($jogo);
 
+        // Visitantes sem sessão leem as reviews, mas não veem quem as escreveu
+        if ($utilizadorId === null) {
+            $reviews = $reviews->map(self::semAutor(...));
+            $respostas = $respostas->map(fn (Collection $grupo) => $grupo->map(self::semAutor(...)));
+        }
+
         return compact('jogo', 'reviews', 'totalReviews', 'respostas', 'mediaRating', 'minhaReview', 'ehFavorito', 'imagensGaleria', 'semelhantes', 'editoras', 'lojas', 'videos');
+    }
+
+    public const AUTOR_ANONIMO = 'Membro da comunidade';
+
+    /**
+     * Ficheiros no disco (capa, galeria e miniaturas) dos jogos indicados.
+     * Lidos antes de apagar os jogos: a base de dados apaga as linhas em
+     * cascata, mas os ficheiros têm de ser apagados à parte.
+     *
+     * @param  array<int>  $idsJogos
+     * @return array<int, string>
+     */
+    public function ficheiros(array $idsJogos): array
+    {
+        if (empty($idsJogos)) {
+            return [];
+        }
+
+        $originais = DB::table('jogos')->whereIn('id', $idsJogos)->whereNotNull('capa')->pluck('capa')
+            ->merge(DB::table('imagens_jogo')->whereIn('jogo_id', $idsJogos)->pluck('caminho'));
+
+        return $originais->merge($originais->map(fn ($caminho) => Imagens::caminhoMiniatura($caminho)))->all();
+    }
+
+    private static function semAutor(object $item): object
+    {
+        $item->username = self::AUTOR_ANONIMO;
+        $item->user_avatar = null;
+
+        return $item;
     }
 
     /**

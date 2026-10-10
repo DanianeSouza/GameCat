@@ -36,7 +36,7 @@ class PermissoesServiceProvider extends ServiceProvider
         Gate::define('apagar-review', fn (User $user, object $review) => $this->eAutorOuModerador($user, $review));
         Gate::define('apagar-resposta', fn (User $user, object $resposta) => $this->eAutorOuModerador($user, $resposta));
 
-        // Ninguém denuncia a própria review (auditoria B6)
+        // Ninguém denuncia a própria review
         Gate::define('denunciar-review', fn (User $user, object $review) => (int) $review->user_id !== (int) $user->id);
 
         // Ninguém se segue a si próprio

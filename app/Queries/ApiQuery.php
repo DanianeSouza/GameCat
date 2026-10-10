@@ -3,6 +3,7 @@
 namespace App\Queries;
 
 use App\Support\Imagens;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -10,10 +11,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Leituras da API REST (routes/api.php) com uma lista FECHADA de campos.
  *
- * Antes a API devolvia "jogos.*" e "estudios.*": caminhos internos do disco,
- * rawg_id, popularidade, cor... e qualquer coluna nova que se acrescentasse
- * à tabela passava a sair na API sem ninguém dar por isso. Agora só sai o
- * que está aqui (o mesmo princípio de User::CAMPOS_API).
+ * Só sai o que está listado aqui (o mesmo princípio de User::CAMPOS_API):
+ * com "jogos.*", caminhos internos do disco, rawg_id ou qualquer coluna
+ * nova da tabela apareceriam na API sem ninguém dar por isso.
  */
 class ApiQuery
 {
@@ -65,7 +65,7 @@ class ApiQuery
         return $estudio ? $this->estudio($estudio) : null;
     }
 
-    private function baseJogos(): \Illuminate\Database\Query\Builder
+    private function baseJogos(): Builder
     {
         return DB::table('jogos')->join('estudios', 'jogos.estudio_id', 'estudios.id')->select(self::CAMPOS_JOGO);
     }

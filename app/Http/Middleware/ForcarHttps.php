@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -17,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ForcarHttps
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         if (config('seguranca.forcar_https') && ! $request->isSecure()) {
             return redirect()->secure($request->getRequestUri(), 301);

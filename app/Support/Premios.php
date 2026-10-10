@@ -2,13 +2,12 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Prémios conhecidos: a categoria "Jogo do Ano" dos The Game Awards
  * (vencedor e indicados de cada edição). A RAWG não tem dados de prémios,
- * por isso a lista está aqui e é aplicada aos jogos do catálogo pelo nome
+ * por isso a lista está aqui e é aplicada aos jogos do catálogo (ManutencaoService::marcarPremios) pelo nome
  * e pelo ano de lançamento (para não confundir "God of War" de 2018 com o
  * de 2005). O admin também pode escrever o prémio no formulário do jogo.
  */
@@ -63,18 +62,4 @@ class Premios
         return null;
     }
 
-    /** Aplica a lista a todos os jogos (não apaga prémios escritos pelo admin). @return int jogos marcados */
-    public static function aplicar(): int
-    {
-        $marcados = 0;
-        DB::table('jogos')->whereNull('premios')->select('id', 'nome', 'data_lancamento')->orderBy('id')
-            ->each(function ($jogo) use (&$marcados) {
-                if ($premio = self::para($jogo->nome, $jogo->data_lancamento)) {
-                    DB::table('jogos')->where('id', $jogo->id)->update(['premios' => $premio]);
-                    $marcados++;
-                }
-            });
-
-        return $marcados;
-    }
 }

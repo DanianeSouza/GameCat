@@ -5,7 +5,6 @@
 @section('content')
     @php
         $ehProprio = Auth::id() == $utilizador->id;
-        $quando = fn ($data) => \Carbon\Carbon::parse($data)->locale(app()->getLocale())->diffForHumans();
         $estatisticas = [
             ['rotulo' => 'Reviews', 'valor' => $totalReviews, 'icone' => 'message-square'],
             ['rotulo' => 'Média das notas', 'valor' => $mediaDada ? number_format($mediaDada, 1) : '-', 'icone' => 'star'],
@@ -29,8 +28,8 @@
                     ])
                 </div>
                 <div class="min-w-0 flex-1">
-                    {{-- O papel (admin/moderador) não é mostrado de propósito: não
-                         indicar publicamente que contas valem a pena atacar (auditoria B1) --}}
+                    {{-- O papel (admin/moderador) não aparece de propósito: não dizer
+                         publicamente que contas valem a pena atacar --}}
                     <h1 class="text-2xl font-bold md:text-3xl">{{ $utilizador->name }}</h1>
                     <p class="mt-1 text-sm font-bold text-primary">
                         Membro desde {{ \Carbon\Carbon::parse($utilizador->created_at)->format('d/m/Y') }}
@@ -121,7 +120,7 @@
                             <div class="min-w-0">
                                 <a href="{{ route('jogos.show', $review->jogo_id) }}#review-{{ $review->id }}"
                                     class="font-display text-lg font-bold hover:text-cyan">{{ $review->jogo_nome }}</a>
-                                <time class="mt-0.5 block text-xs text-muted-foreground" datetime="{{ $review->created_at }}">{{ $quando($review->created_at) }}</time>
+                                <time class="mt-0.5 block text-xs text-muted-foreground" datetime="{{ $review->created_at }}">@haQuanto($review->created_at)</time>
                             </div>
                             <span class="chip-rating shrink-0 px-2 py-1">
                                 <i data-lucide="star" class="h-4 w-4 fill-gold"></i> {{ number_format($review->rating, 1) }}

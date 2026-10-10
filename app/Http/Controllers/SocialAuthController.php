@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\BloquearContasSuspensas;
 use App\Services\ContaService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -32,13 +33,13 @@ class SocialAuthController extends Controller
      */
     public function callback(ContaService $contas)
     {
-        // Se o utilizador cancelar na Google ou a resposta vier inválida, a
-        // Socialite lança uma exceção: em vez de um erro 500, volta ao login
-        // com uma mensagem (auditoria M5).
+        // Se a pessoa cancelar na Google ou a resposta vier inválida, a
+        // Socialite lança uma exceção: volta ao login com uma mensagem, sem erro 500.
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Throwable $erro) {
-            Log::info('Login com a Google cancelado ou inválido.', ['erro' => $erro->getMessage()]);
+            // Só o tipo de erro: a mensagem pode trazer o código de autorização da Google
+            Log::info('Login com a Google cancelado ou inválido.', ['erro' => $erro::class]);
 
             return redirect()->route('login')->with('message', 'Não foi possível entrar com a Google. Tenta novamente.');
         }
@@ -55,7 +56,7 @@ class SocialAuthController extends Controller
 
         // Conta suspensa pelo administrador: a Google não abre a porta
         if ($user->estaSuspenso()) {
-            return redirect()->route('login')->withErrors(['email' => \App\Http\Middleware\BloquearContasSuspensas::mensagem($user)]);
+            return redirect()->route('login')->withErrors(['email' => BloquearContasSuspensas::mensagem($user)]);
         }
 
         // Conta com 2FA: a Google não chega, pede também o código da app

@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -34,7 +33,7 @@ class ProtecaoFormulariosPublicos
 
     public const CAMPO_TEMPO = 'formulario_inicio';
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         if (! $request->isMethod('post') || ! $request->routeIs(...self::ROTAS)) {
             return $next($request);

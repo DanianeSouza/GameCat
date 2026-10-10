@@ -48,8 +48,6 @@
                     <tbody id="lista-utilizadores">
                         @foreach ($users as $u)
                             @php
-                                // Email parcialmente escondido (minimização de dados, RGPD)
-                                $emailMascarado = \App\Support\Mascara::email($u->email);
                                 $papel = $papeis[$u->user_type] ?? $papeis[\App\Models\User::USER_NORMAL];
                                 $ehProprio = $u->id == Auth::id();
                             @endphp
@@ -63,7 +61,7 @@
                                         @endif
                                     </a>
                                 </td>
-                                <td class="font-mono text-xs whitespace-nowrap text-muted-foreground">{{ $emailMascarado }}</td>
+                                <td class="font-mono text-xs whitespace-nowrap text-muted-foreground">{{ $u->email }}</td>
                                 <td>
                                     <span class="inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-bold {{ $papel['chip'] }}">{{ $papel['rotulo'] }}</span>
                                 </td>

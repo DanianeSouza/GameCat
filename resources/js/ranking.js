@@ -115,7 +115,7 @@ export function iniciarRankings() {
             partidas.delete(jogo);
             const resposta = await enviar(painel.dataset.enviar, { jogo, pontos });
             if (!resposta.ok) {
-                // Antes falhava em silêncio: agora a pessoa sabe que não contou
+                // A pessoa fica a saber que a partida não contou (e porquê)
                 const erro = await resposta.json().catch(() => ({}));
                 const aviso = painel.querySelector('[data-ranking-aviso]');
                 if (aviso) aviso.textContent = resposta.status === 429 ? 'Muitas partidas seguidas: esta não contou.' : (erro.message || 'Esta partida não contou para o ranking.');

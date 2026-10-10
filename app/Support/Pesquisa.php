@@ -7,10 +7,9 @@ use Illuminate\Database\Query\Builder;
 /**
  * Ajudas para pesquisas de texto com LIKE.
  *
- * No LIKE, "%" e "_" são curingas: sem cuidado, pesquisar "%" devolvia a
- * tabela inteira (auditoria B7). Aqui esses caracteres são "escapados" com
- * "!" e o ESCAPE é declarado na própria consulta, por isso o comportamento
- * é igual em MySQL e SQLite (usado nos testes).
+ * No LIKE, "%" e "_" são curingas: pesquisar "%" devolveria a tabela
+ * inteira. Aqui são "escapados" com "!" e o ESCAPE vai na própria
+ * consulta, por isso funciona igual em MySQL e SQLite (usado nos testes).
  */
 class Pesquisa
 {

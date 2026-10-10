@@ -62,9 +62,9 @@ class ProfileController extends Controller
     }
 
     /** Passo 2b: o botão da página. Funciona mesmo sem sessão iniciada (ex.: noutro dispositivo). */
-    public function confirmarNovaPassword(string $codigo, PasswordService $passwords)
+    public function confirmarNovaPassword(Request $request, string $codigo, PasswordService $passwords)
     {
-        if (! $passwords->confirmar($codigo)) {
+        if (! $passwords->confirmar($codigo, Auth::id(), $request->hasSession() ? $request->session()->getId() : null)) {
             return redirect()->route(Auth::check() ? 'profile.edit' : 'login')
                 ->with('aviso', 'Este link já foi usado ou expirou. Pede uma nova password no teu perfil.');
         }
@@ -78,8 +78,7 @@ class ProfileController extends Controller
      * passkeys): guarda a página onde o utilizador estava para voltar lá.
      *
      * Só aceita páginas do próprio site: o endereço vem do cabeçalho
-     * Referer, que um atacante controla (redirecionamento aberto,
-     * auditoria M4).
+     * Referer, que um atacante controla (evita um redirecionamento aberto).
      */
     public function confirmarPassword(Request $request)
     {

@@ -105,7 +105,7 @@ class NovasFuncionalidadesTest extends TestCase
         $this->criarJogo('Sea of Thieves', $rare, ['genero' => 'Aventura', 'pegi' => '12', 'data_lancamento' => '2018-03-20']);
         $this->criarJogo('Banjo-Kazooie', $rare, ['genero' => 'Plataformas', 'data_lancamento' => '1998-06-29']);
 
-        $this->actingAs(\App\Models\User::factory()->create())->get(route('estatisticas'))
+        $this->actingAs(User::factory()->create())->get(route('estatisticas'))
             ->assertOk()
             ->assertViewHas('totalJogos', 2)
             ->assertViewHas('porAno', fn ($anos) => $anos->count() === 21 && $anos->sum('total') === 2) // 1998 a 2018, sem buracos
@@ -116,7 +116,7 @@ class NovasFuncionalidadesTest extends TestCase
 
     public function test_estatisticas_sem_jogos_mostram_estado_vazio(): void
     {
-        $this->actingAs(\App\Models\User::factory()->create())->get(route('estatisticas'))->assertOk()->assertSee('Ainda não há jogos no catálogo');
+        $this->actingAs(User::factory()->create())->get(route('estatisticas'))->assertOk()->assertSee('Ainda não há jogos no catálogo');
     }
 
     public function test_estatisticas_so_para_quem_tem_sessao(): void
@@ -161,7 +161,7 @@ class NovasFuncionalidadesTest extends TestCase
         $novo = DB::table('jogos')->insertGetId(['nome' => 'B Novo', 'data_lancamento' => '2024-01-01', 'estudio_id' => $estudio, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('jogos')->insert(['nome' => 'C Sem Reviews', 'data_lancamento' => '2010-01-01', 'estudio_id' => $estudio, 'created_at' => now(), 'updated_at' => now()]);
         foreach ([[$antigo, 5], [$novo, 2]] as [$jogo, $nota]) {
-            DB::table('reviews')->insert(['jogo_id' => $jogo, 'user_id' => \App\Models\User::factory()->create()->id, 'rating' => $nota, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('reviews')->insert(['jogo_id' => $jogo, 'user_id' => User::factory()->create()->id, 'rating' => $nota, 'created_at' => now(), 'updated_at' => now()]);
         }
 
         $nomes = fn ($ordem) => $this->get(route('jogos.index', ['ordem' => $ordem]))->viewData('jogos')->pluck('nome')->all();

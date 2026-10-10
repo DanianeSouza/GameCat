@@ -9,8 +9,8 @@ use App\Queries\UtilizadoresQuery;
 use App\Services\ContaService;
 use App\Services\GestaoUtilizadoresService;
 use App\Support\ExportadorCsv;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 /**

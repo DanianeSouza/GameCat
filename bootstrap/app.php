@@ -22,10 +22,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // local): protege os links dos emails contra cabeçalhos Host falsos.
         $middleware->trustHosts();
 
+        // Cabeçalhos de segurança em todas as respostas, incluindo erros (401, 404...)
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         $middleware->web(append: [
             \App\Http\Middleware\IgnorarFiltrosEmArray::class,
             \App\Http\Middleware\SetLocale::class,
-            \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\ProtecaoFormulariosPublicos::class,
             // Email repetido no registo: não o diz no ecrã (avisa o dono por email)
             \App\Http\Middleware\RegistoNeutro::class,

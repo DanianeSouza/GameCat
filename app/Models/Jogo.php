@@ -8,18 +8,18 @@ use Laravel\Scout\Searchable;
 /**
  * Modelo Eloquent do Jogo.
  *
- * Os controllers usam sobretudo DB::table('jogos') (query builder)
- * diretamente; este modelo serve principalmente para validações como
- * "exists:jogos,id" e para a pesquisa full-text com o Laravel Scout
- * (trait Searchable), que exige Eloquent.
+ * As leituras e escritas usam o query builder (DB::table) em app/Queries e
+ * app/Services; este modelo existe para a pesquisa full-text com o
+ * Laravel Scout (trait Searchable), que exige Eloquent, e para as
+ * constantes do domínio (PEGI, géneros).
  */
 class Jogo extends Model
 {
     use Searchable;
 
     /**
-     * Classificações PEGI oficiais. O formulário de jogo só deixa escolher
-     * estes valores e a validação recusa qualquer outro (auditoria B4).
+     * Classificações PEGI oficiais: o formulário só mostra estas e a
+     * validação recusa qualquer outra.
      */
     const PEGIS = ['3', '7', '12', '16', '18'];
 

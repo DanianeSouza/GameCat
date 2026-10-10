@@ -5,7 +5,6 @@
 @section('content')
     @php
         $ehAdmin = auth()->user()?->can('gerir-catalogo') ?? false;
-        $quando = fn ($data) => \Carbon\Carbon::parse($data)->locale(app()->getLocale())->diffForHumans();
     @endphp
 
     <div class="space-y-8">
@@ -380,7 +379,7 @@
                                 </a>
                                 <div class="min-w-0">
                                     @if (auth()->check() && ! $review->autor_removido)<a href="{{ route('users.perfil', $review->user_id) }}" class="block truncate font-bold text-foreground hover:text-primary">{{ $review->username }}</a>@else<span @class(['block truncate font-bold', 'text-foreground' => ! $review->autor_removido, 'italic text-muted-foreground' => $review->autor_removido])>{{ $review->username }}</span>@endif
-                                    <time class="text-xs text-muted-foreground" datetime="{{ $review->created_at }}">{{ $quando($review->created_at) }}</time>
+                                    <time class="text-xs text-muted-foreground" datetime="{{ $review->created_at }}">@haQuanto($review->created_at)</time>
                                 </div>
                             </div>
                             <div class="flex shrink-0 items-center gap-3">
@@ -447,7 +446,7 @@
                                             <div class="mb-1 flex items-center justify-between gap-2">
                                                 @if (auth()->check() && ! $resposta->autor_removido)<a href="{{ route('users.perfil', $resposta->user_id) }}" class="truncate text-sm font-bold text-foreground hover:text-primary">{{ $resposta->username }}</a>@else<span @class(['truncate text-sm font-bold', 'text-foreground' => ! $resposta->autor_removido, 'italic text-muted-foreground' => $resposta->autor_removido])>{{ $resposta->username }}</span>@endif
                                                 <div class="flex shrink-0 items-center gap-2">
-                                                    <time class="text-[10px] text-muted-foreground" datetime="{{ $resposta->created_at }}">{{ $quando($resposta->created_at) }}</time>
+                                                    <time class="text-[10px] text-muted-foreground" datetime="{{ $resposta->created_at }}">@haQuanto($resposta->created_at)</time>
                                                     @can('apagar-resposta', $resposta)
                                                         <form action="{{ route('respostas.destroy', $resposta->id) }}" method="POST"
                                                             data-confirmar-envio="Apagar esta resposta?">

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Queries\ComunidadeQuery;
 use App\Http\Requests\DenunciaRequest;
+use App\Queries\ComunidadeQuery;
 use App\Queries\DenunciasQuery;
 use App\Services\ComunidadeService;
 use Illuminate\Support\Facades\Auth;
@@ -28,7 +28,7 @@ class DenunciaController extends Controller
         return view('admin.denuncias.index', ['reviewsDenunciadas' => $denuncias->fila()]);
     }
 
-    /** Denuncia uma review (uma vez por pessoa; nunca a própria — auditoria B6). */
+    /** Denuncia uma review (uma vez por pessoa; nunca a própria). */
     public function store(DenunciaRequest $request, int $reviewId, ComunidadeQuery $consultas)
     {
         $review = $consultas->review($reviewId);

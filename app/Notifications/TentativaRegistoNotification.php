@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 /**
  * Alguém tentou criar uma conta com um email que já está registado.
  * O site não o diz no ecrã (seria uma forma de descobrir quem tem conta);
- * avisa antes o dono do email, por email (ver RegistoNeutro).
+ * em vez disso, avisa o dono do email (ver RegistoNeutro).
  */
 class TentativaRegistoNotification extends Notification
 {

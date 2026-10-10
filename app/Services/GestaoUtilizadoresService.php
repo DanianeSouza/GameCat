@@ -4,10 +4,10 @@ namespace App\Services;
 
 use App\Support\Auditoria;
 use App\Support\Avatares;
+use App\Support\Imagens;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -32,20 +32,18 @@ class GestaoUtilizadoresService
 {
     public const NOME_REMOVIDO = 'Utilizador removido';
 
+    public function __construct(private SessoesService $sessoes)
+    {
+    }
+
     public function suspender(int $id, string $motivo): void
     {
-        $user = DB::table('users')->where('id', $id)->firstOrFail();
+        DB::table('users')->where('id', $id)->firstOrFail();
 
-        DB::table('users')->where('id', $id)->update([
-            'suspenso_em' => now(),
-            'motivo_suspensao' => $motivo,
-            // Um "lembrar-me" antigo deixa de servir
-            'remember_token' => Str::random(60),
-            'updated_at' => now(),
-        ]);
-        $this->terminarAcessos($id);
+        DB::table('users')->where('id', $id)->update(['suspenso_em' => now(), 'motivo_suspensao' => $motivo, 'updated_at' => now()]);
+        $this->sessoes->terminar($id);
 
-        // Na auditoria só o número da conta (o nome é dado pessoal, ver anonimizar)
+        // Na auditoria fica só o número da conta: o nome é um dado pessoal
         Auditoria::registar('utilizador.suspenso', "Utilizador #{$id}: {$motivo}");
     }
 
@@ -107,7 +105,6 @@ class GestaoUtilizadoresService
                 'email' => "removido-{$id}@gamecat.invalid",
                 'password' => Hash::make(Str::random(64)),
                 'avatar' => null,
-                'remember_token' => Str::random(60),
                 'two_factor_secret' => null,
                 'two_factor_recovery_codes' => null,
                 'two_factor_confirmed_at' => null,
@@ -122,30 +119,21 @@ class GestaoUtilizadoresService
             }
             DB::table('seguidores_utilizador')->where('seguidor_id', $id)->orWhere('seguido_id', $id)->delete();
 
-            // Registos antigos da auditoria que tinham o nome da pessoa
+            // Linhas antigas da auditoria que ainda tinham o nome da pessoa
             if ($nome = trim((string) $user->name)) {
                 DB::table('registos_auditoria')->where('detalhes', 'like', '%' . $nome . '%')->get(['id', 'detalhes'])
                     ->each(fn ($registo) => DB::table('registos_auditoria')->where('id', $registo->id)
                         ->update(['detalhes' => str_replace($nome, self::NOME_REMOVIDO, $registo->detalhes)]));
             }
         });
-        $this->terminarAcessos($id);
+        $this->sessoes->terminar($id);
 
         if ($ficheiro = Avatares::ficheiro($user->avatar)) {
-            Storage::delete($ficheiro);
+            Imagens::apagar($ficheiro);
         }
 
-        // Na auditoria fica só o id: o nome e o email eram dados pessoais
+        // Na auditoria fica só o número: o nome e o email eram dados pessoais
         Auditoria::registar('utilizador.anonimizado', "Conta #{$id} apagada a pedido (reviews mantidas sem autor)");
     }
 
-    /** Fecha todas as sessões (driver "database") e tokens da API da conta. */
-    private function terminarAcessos(int $id): void
-    {
-        DB::table('sessions')->where('user_id', $id)->delete();
-        DB::table('personal_access_tokens')
-            ->where('tokenable_type', \App\Models\User::class)
-            ->where('tokenable_id', $id)
-            ->delete();
-    }
 }
