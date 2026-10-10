@@ -60,16 +60,17 @@ class ArquiteturaTest extends TestCase
     {
         // Leituras pertencem a app/Queries e escritas a app/Services. A única
         // exceção é o registo de auditoria, chamado pelos serviços como um log.
-        $excecoes = [app_path('Support/Auditoria.php')];
+        // Os caminhos usam sempre "/" para o teste funcionar também no Windows.
+        $raiz = str_replace('\\', '/', app_path()) . '/';
+        $excecoes = ['Support/Auditoria.php'];
 
         $comDb = collect(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path())))
             ->filter(fn (\SplFileInfo $f) => $f->getExtension() === 'php')
-            ->map(fn (\SplFileInfo $f) => $f->getPathname())
-            ->reject(fn (string $f) => str_contains($f, '/Queries/') || str_contains($f, '/Services/') || in_array($f, $excecoes, true))
+            ->mapWithKeys(fn (\SplFileInfo $f) => [str_replace($raiz, '', str_replace('\\', '/', $f->getPathname())) => $f->getPathname()])
+            ->reject(fn (string $caminho, string $relativo) => str_starts_with($relativo, 'Queries/') || str_starts_with($relativo, 'Services/') || in_array($relativo, $excecoes, true))
             // Só código: "DB::" num comentário não conta
-            ->filter(fn (string $f) => preg_match('/^(?!\s*(\*|\/\/)).*\bDB::/m', file_get_contents($f)))
-            ->map(fn (string $f) => str_replace(app_path() . '/', '', $f))
-            ->values()
+            ->filter(fn (string $caminho) => preg_match('/^(?!\s*(\*|\/\/)).*\bDB::/m', file_get_contents($caminho)))
+            ->keys()
             ->all();
 
         $this->assertSame([], $comDb, 'Usam DB:: fora de Queries/Services: ' . implode(', ', $comDb));
