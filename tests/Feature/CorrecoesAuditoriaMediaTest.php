@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\ConfirmarNovaPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +12,6 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
-use Mockery;
 use Tests\TestCase;
 
 /**
@@ -131,7 +131,7 @@ class CorrecoesAuditoriaMediaTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 1);
 
         $codigo = null;
-        Notification::assertSentTo($user, \App\Notifications\ConfirmarNovaPasswordNotification::class, function ($notificacao) use (&$codigo, $user) {
+        Notification::assertSentTo($user, ConfirmarNovaPasswordNotification::class, function ($notificacao) use (&$codigo, $user) {
             $codigo = basename(parse_url($notificacao->toMail($user)->actionUrl, PHP_URL_PATH));
 
             return true;
@@ -169,14 +169,14 @@ class CorrecoesAuditoriaMediaTest extends TestCase
         $googleUser = (new GoogleUser)->map(['email' => $email, 'name' => 'Pessoa Google'])
             ->setRaw(['email' => $email, 'email_verified' => $verificado]);
 
-        $driver = Mockery::mock();
+        $driver = \Mockery::mock();
         $driver->shouldReceive('user')->andReturn($googleUser);
         Socialite::shouldReceive('driver')->with('google')->andReturn($driver);
     }
 
     public function test_cancelar_login_google_volta_ao_login_sem_erro_500(): void
     {
-        $driver = Mockery::mock();
+        $driver = \Mockery::mock();
         $driver->shouldReceive('user')->andThrow(new \Exception('access_denied'));
         Socialite::shouldReceive('driver')->with('google')->andReturn($driver);
 

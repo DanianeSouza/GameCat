@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Services\Rawg\RawgCliente;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -93,7 +96,7 @@ class ImportarJogosTest extends TestCase
 
     public function test_recusa_imagens_fora_da_rawg_e_ficheiros_que_nao_sao_imagens(): void
     {
-        $cliente = new \App\Services\Rawg\RawgCliente();
+        $cliente = new RawgCliente();
 
         $this->assertNull($cliente->descarregarImagem('http://media.rawg.io/capa.jpg'));    // sem https
         $this->assertNull($cliente->descarregarImagem('https://169.254.169.254/latest'));   // outro servidor
@@ -103,15 +106,15 @@ class ImportarJogosTest extends TestCase
 
     public function test_falha_de_rede_nao_mostra_a_chave_e_limpa_as_caches(): void
     {
-        \Illuminate\Support\Facades\Cache::put('fundo-capas', ['velha'], 600);
-        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('cURL error 6 em https://api.rawg.test/api/games?key=chave-de-teste'));
+        Cache::put('fundo-capas', ['velha'], 600);
+        Http::fake(fn () => throw new ConnectionException('cURL error 6 em https://api.rawg.test/api/games?key=chave-de-teste'));
 
         $this->artisan('jogos:importar')
             ->expectsOutputToContain('***')
             ->doesntExpectOutputToContain('chave-de-teste')
             ->assertFailed();
 
-        $this->assertFalse(\Illuminate\Support\Facades\Cache::has('fundo-capas'));
+        $this->assertFalse(Cache::has('fundo-capas'));
     }
 
     public function test_importa_jogos_com_dados_convertidos_para_o_catalogo(): void

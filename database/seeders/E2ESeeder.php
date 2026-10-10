@@ -23,6 +23,9 @@ class E2ESeeder extends Seeder
 
     public const PASSWORD = 'XboxE2e2026';
 
+    /** Conta ainda por confirmar (teste dos separadores na confirmação do email). */
+    public const EMAIL_POR_CONFIRMAR = 'e2e-novo@xboxcrm.test';
+
     /** nome, estúdio, género, PEGI, data, cor da capa, plataformas (slugs), editora, lojas (slugs) */
     private const JOGOS = [
         ['Forza Horizon 5', 'Playground Games', 'Corrida', '3', '2021-11-09', [0, 140, 255], ['xbox-series-x', 'pc'], 'Xbox Game Studios', ['steam', 'xbox-store']],
@@ -46,6 +49,13 @@ class E2ESeeder extends Seeder
             'email' => self::EMAIL,
             'password' => Hash::make(self::PASSWORD),
             'email_verified_at' => now(),
+            'user_type' => User::USER_NORMAL,
+        ]);
+        User::forceCreate([
+            'name' => 'Tiago Novo',
+            'email' => self::EMAIL_POR_CONFIRMAR,
+            'password' => Hash::make(self::PASSWORD),
+            'termos_aceites_em' => now(),
             'user_type' => User::USER_NORMAL,
         ]);
 

@@ -26,7 +26,8 @@ use Illuminate\Support\Str;
  *     sem jogos por causa desta arrumação (os do catálogo antigo) são apagados.
  *     Um estúdio vazio criado à mão por um admin fica.
  *
- * Sem $aplicar só faz o relatório (nada muda na base de dados).
+ * Sem $aplicar só faz o relatório (nada muda na base de dados): o passo 3
+ * compara cada jogo com a ficha da RAWG e desfaz a comparação no fim.
  */
 class ReparadorCatalogo
 {
@@ -168,15 +169,19 @@ class ReparadorCatalogo
 
     private function corrigirDaRawg(bool $aplicar, bool $imagens, ?callable $progresso): void
     {
-        if (! $aplicar) {
-            return; // sem aplicar não se sabe o que mudaria sem pedir tudo à RAWG
+        // Sem chave não há como comparar com a RAWG
+        if (blank(config('services.rawg.key'))) {
+            return;
         }
 
         foreach (DB::table('jogos')->whereNotNull('rawg_id')->orderBy('id')->get(['id', 'nome', 'rawg_id']) as $jogo) {
             $progresso && $progresso($jogo->nome);
             try {
                 $this->estudiosAfetados[] = (int) DB::table('jogos')->where('id', $jogo->id)->value('estudio_id');
-                $mudancas = $this->importador->sincronizarJogo($jogo->id, (int) $jogo->rawg_id, $imagens);
+                // Sem aplicar, compara e desfaz: o relatório mostra o que seria corrigido
+                $mudancas = $aplicar
+                    ? $this->importador->sincronizarJogo($jogo->id, (int) $jogo->rawg_id, $imagens)
+                    : $this->importador->compararJogo($jogo->id, (int) $jogo->rawg_id);
                 if ($mudancas) {
                     $this->relatorio['corrigidos'][] = "{$jogo->nome}: " . implode('; ', $mudancas);
                 }

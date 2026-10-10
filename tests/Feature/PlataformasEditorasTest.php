@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use App\Support\Plataformas;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -150,7 +151,7 @@ class PlataformasEditorasTest extends TestCase
     public function test_api_devolve_as_plataformas_do_jogo(): void
     {
         $jogo = $this->criarJogo('Minecraft', ['android', 'pc']);
-        $token = \App\Models\User::factory()->create()->createToken('t')->plainTextToken;
+        $token = User::factory()->create()->createToken('t')->plainTextToken;
 
         $this->withToken($token)->getJson("/api/jogos/{$jogo}")
             ->assertOk()

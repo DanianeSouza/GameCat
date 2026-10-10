@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -120,7 +121,7 @@ class MelhoriasTestesUtilizadoresTest extends TestCase
 
     public function test_a_rota_antiga_do_fortify_para_mudar_password_ja_nao_existe(): void
     {
-        $this->assertFalse(\Illuminate\Support\Facades\Route::has('user-password.update'));
+        $this->assertFalse(Route::has('user-password.update'));
     }
 
     // ---------- Registo ----------

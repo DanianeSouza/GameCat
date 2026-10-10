@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Support\Imagens;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -252,7 +253,7 @@ class NovasFuncionalidadesTest extends TestCase
         $this->actingAs(User::factory()->create(['user_type' => User::USER_ADMIN]))
             ->put(route('jogos.update', $jogo), [
                 'nome' => 'Halo', 'data_lancamento' => '2020-05-01', 'estudio_id' => $estudio,
-                'capa' => new \Illuminate\Http\UploadedFile($caminho, 'capa.jpg', 'image/jpeg', null, true),
+                'capa' => new UploadedFile($caminho, 'capa.jpg', 'image/jpeg', null, true),
             ]);
 
         $this->assertNotNull(DB::table('jogos')->where('id', $jogo)->value('cor'));

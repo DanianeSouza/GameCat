@@ -6,6 +6,7 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Middleware\BloquearContasSuspensas;
+use App\Http\Responses\EmailVerificadoResponse;
 use App\Http\Responses\PedidoLinkPasswordNeutro;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -17,6 +18,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\VerifyEmailResponse;
 use Laravel\Fortify\Fortify;
 
 /**
@@ -36,6 +38,9 @@ class FortifyServiceProvider extends ServiceProvider
             FailedPasswordResetLinkRequestResponse::class,
             fn ($app, array $parametros) => new PedidoLinkPasswordNeutro($parametros['status'] ?? ''),
         );
+
+        // Link do email de confirmação: página própria que trata dos separadores
+        $this->app->singleton(VerifyEmailResponse::class, EmailVerificadoResponse::class);
     }
 
     /**

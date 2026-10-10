@@ -106,3 +106,20 @@ test('termina a sessão', async ({ page }) => {
 
     await expect(page.getByRole('link', { name: 'Entrar' }).first()).toBeVisible();
 });
+
+test('ao abrir o link do email noutro separador, a página "Verifica o teu email" avança sozinha', async ({ context }) => {
+    const espera = await context.newPage();
+    await espera.goto('/login');
+    await espera.getByLabel('Email').fill('e2e-novo@xboxcrm.test');
+    await espera.getByLabel('Password').fill(PASSWORD);
+    await espera.getByRole('button', { name: /entrar/i }).click();
+    await expect(espera).toHaveURL(/\/email\/verify$/);
+
+    // O separador aberto pelo link avisa os outros (o mesmo que separadores.js faz em "Email confirmado")
+    const pedidoDashboard = espera.waitForRequest((pedido) => pedido.url().endsWith('/dashboard'));
+    const novo = await context.newPage();
+    await novo.goto('/');
+    await novo.evaluate(() => new BroadcastChannel('gamecat-conta').postMessage({ tipo: 'email-verificado' }));
+
+    await pedidoDashboard;
+});

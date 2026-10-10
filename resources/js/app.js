@@ -30,6 +30,7 @@ import { iniciarInteracoes } from './interacoes.js';
 import { iniciarNavegacao } from './navegacao.js';
 import { iniciarListasContinuas } from './lista-continua.js';
 import { iniciarSugestoes } from './sugestoes.js';
+import { iniciarSeparadores } from './separadores.js';
 import { prepararImagensSuaves } from './movimento.js';
 
 import {
@@ -431,6 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarNavegacao();
     iniciarListasContinuas();
     iniciarSugestoes();
+    iniciarSeparadores();
 });
 
 // Conteúdo acrescentado depois de carregar (ex.: "Mostrar mais" nas listas)

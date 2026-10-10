@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -91,7 +92,7 @@ class EstudioTest extends TestCase
     public function test_upload_de_logo_recusa_ficheiro_que_nao_e_imagem(): void
     {
         $admin = User::factory()->create(['user_type' => User::USER_ADMIN]);
-        $ficheiro = \Illuminate\Http\UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml');
+        $ficheiro = UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml');
 
         $response = $this->actingAs($admin)->post(route('estudios.store'), [
             'nome' => 'Estúdio Com Logo Inválido',

@@ -353,6 +353,22 @@ class ImportadorRawg
         return $mudancas;
     }
 
+    /**
+     * O que sincronizarJogo() mudaria, sem mudar nada: faz a sincronização
+     * dentro de uma transação e desfaz tudo no fim (imagens não são tocadas).
+     *
+     * @return array<int, string> diferenças entre o catálogo e a RAWG
+     */
+    public function compararJogo(int $jogoId, int $rawgId): array
+    {
+        DB::beginTransaction();
+        try {
+            return $this->sincronizarJogo($jogoId, $rawgId);
+        } finally {
+            DB::rollBack();
+        }
+    }
+
     /** @param  array<int, array<string, mixed>>  $plataformas  itens {platform: {id, name, slug}} */
     private function ligarPlataformas(int $jogoId, array $plataformas): void
     {

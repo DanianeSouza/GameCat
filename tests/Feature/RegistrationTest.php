@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\TentativaRegistoNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -27,7 +29,7 @@ class RegistrationTest extends TestCase
 
     public function test_email_repetido_nao_cria_conta_nem_diz_que_ja_existe(): void
     {
-        \Illuminate\Support\Facades\Notification::fake();
+        Notification::fake();
         $dono = User::factory()->create(['email' => 'ja-existe@exemplo.com']);
 
         $response = $this->from(route('register'))->post(route('register'), [
@@ -44,7 +46,7 @@ class RegistrationTest extends TestCase
         $this->get(route('registo.enviado'))->assertSee('Enviámos um link de confirmação para o teu email.');
         $this->assertSame(1, User::whereRaw('lower(email) = ?', ['ja-existe@exemplo.com'])->count());
         $this->assertGuest();
-        \Illuminate\Support\Facades\Notification::assertSentTo($dono, \App\Notifications\TentativaRegistoNotification::class);
+        Notification::assertSentTo($dono, TentativaRegistoNotification::class);
     }
 
     public function test_email_repetido_com_erros_no_formulario_mostra_so_os_erros(): void

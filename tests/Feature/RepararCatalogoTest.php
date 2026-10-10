@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Queries\VerificacaoCatalogoQuery;
 use App\Services\Rawg\ImportadorRawg;
 use App\Services\Rawg\ReparadorCatalogo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -109,6 +110,22 @@ class RepararCatalogoTest extends TestCase
         $this->assertDatabaseHas('jogos', ['id' => $antigo]);
     }
 
+    public function test_sem_aplicar_mostra_as_diferencas_para_a_rawg_sem_mudar_nada(): void
+    {
+        $feral = $this->estudio('Feral Interactive', 1);
+        $jogo = $this->jogo('Batman: Arkham City', $feral, 13537, ['xbox-one']);
+
+        $this->artisan('catalogo:reparar')
+            ->expectsOutputToContain('Jogos diferentes da RAWG (a corrigir): 1')
+            ->expectsOutputToContain('Feral Interactive → Rocksteady Studios')
+            ->assertSuccessful();
+
+        // Tudo como estava: estúdio, plataformas e nenhum estúdio novo
+        $this->assertSame($feral, (int) DB::table('jogos')->where('id', $jogo)->value('estudio_id'));
+        $this->assertSame(['xbox-one'], DB::table('jogo_plataforma')->join('plataformas', 'plataformas.id', 'plataforma_id')->where('jogo_id', $jogo)->pluck('slug')->all());
+        $this->assertDatabaseMissing('estudios', ['nome' => 'Rocksteady Studios']);
+    }
+
     public function test_junta_o_jogo_antigo_ao_da_rawg_e_corrige_estudio_e_plataformas(): void
     {
         $feral = $this->estudio('Feral Interactive', 1);
@@ -195,5 +212,34 @@ class RepararCatalogoTest extends TestCase
         $this->assertSame('Rocksteady Studios', DB::table('estudios')->where('id', $jogo->estudio_id)->value('nome'));
         // Plataformas da ficha completa, não as da lista
         $this->assertEqualsCanonicalizing(['pc', 'playstation3'], DB::table('jogo_plataforma')->join('plataformas', 'plataformas.id', 'plataforma_id')->where('jogo_id', $jogo->id)->pluck('slug')->all());
+    }
+
+    // ---------- catalogo:verificar ----------
+
+    public function test_verificar_encontra_imagens_repetidas_estudios_de_portes_e_repetidos(): void
+    {
+        Storage::put('jogos/a.jpg', 'mesma imagem');
+        Storage::put('jogos/b.jpg', 'mesma imagem');
+        $feral = $this->estudio('Feral Interactive');
+        $outro = $this->estudio('Rare');
+        $a = $this->jogo('Jogo A', $feral, 1, ['pc']);
+        $b = $this->jogo('Jogo B', $outro, 2, ['pc']);
+        DB::table('jogos')->where('id', $a)->update(['capa' => 'jogos/a.jpg']);
+        DB::table('imagens_jogo')->insert(['jogo_id' => $b, 'caminho' => 'jogos/b.jpg', 'created_at' => now(), 'updated_at' => now()]);
+        $this->jogo('Jogo B', $outro);
+        DB::table('imagens_jogo')->insert(['jogo_id' => $a, 'caminho' => 'jogos/sumiu.jpg', 'created_at' => now(), 'updated_at' => now()]);
+
+        $problemas = app(VerificacaoCatalogoQuery::class)->problemas();
+
+        $this->assertSame(['Jogo A, Jogo B'], $problemas['imagens_repetidas']);
+        $this->assertCount(1, $problemas['estudio_de_portes']);
+        $this->assertCount(1, $problemas['nomes_repetidos']);
+        $this->assertCount(1, $problemas['sem_plataformas']);
+        $this->assertCount(1, $problemas['sem_rawg']);
+        $this->assertSame(['Jogo A: jogos/sumiu.jpg'], $problemas['ficheiros_em_falta']);
+
+        $this->artisan('catalogo:verificar')
+            ->expectsOutputToContain('A mesma imagem em jogos diferentes: 1')
+            ->assertSuccessful();
     }
 }

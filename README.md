@@ -132,7 +132,8 @@ php artisan jogos:importar                          # atualiza o catálogo sem d
 php artisan jogos:importar --por-seccao=40          # mais jogos de cada secção
 php artisan jogos:importar --seccoes=android,ios    # só algumas secções (android, ios, pc, playstation, xbox, nintendo)
 php artisan jogos:extras                            # links das lojas e trailers dos jogos já importados (--todos para refazer)
-php artisan catalogo:reparar                        # mostra o que está errado (jogos repetidos, plataformas, estúdios) sem mudar nada
+php artisan catalogo:verificar                      # procura dados suspeitos sem precisar da RAWG (imagens repetidas entre jogos, estúdios de portes, nomes repetidos, imagens em falta)
+php artisan catalogo:reparar                        # compara cada jogo com a ficha da RAWG e mostra o que está diferente, sem mudar nada
 php artisan catalogo:reparar --aplicar              # corrige com os dados da RAWG (junta repetidos, estúdio principal, plataformas)
 php artisan catalogo:reparar --aplicar --imagens    # e volta a descarregar a capa e a galeria de cada jogo
 php artisan jogos:cores                     # cor de destaque dos jogos que ainda não a têm (--todos recalcula)
@@ -228,7 +229,7 @@ Rota → Middleware → Form Request → Controller → Service (escrita) / Quer
 | `app/Services` | Casos de uso que **alteram** dados: `JogoService`, `EstudioService`, `ComunidadeService`, `GaleriaService`, `ContaService`, `GestaoUtilizadoresService`, `PasswordService`, `SessoesService`, `InteracoesService`, `ManutencaoService`... Em `Rawg/` fica a importação e a reparação do catálogo com a API RAWG. |
 | `app/Queries` | Consultas de **leitura**: `JogosQuery`, `EstudiosQuery`, `EditorasQuery`, `PlataformasQuery`, `InicioQuery`, `DashboardQuery`, `PerfilQuery`, `UtilizadoresQuery`, `ComunidadeQuery`, `DenunciasQuery`, `PesquisaRapidaQuery`, `AuditoriaQuery`, `ApiQuery`, `EstatisticasQuery`, `RankingQuery`. |
 | `app/Support/Plataformas.php` | Famílias de plataformas (Android, iOS, PC, PlayStation, Xbox, Nintendo) e secções (Mobile, PC, Consolas). A família de cada plataforma é deduzida do slug da RAWG. |
-| `app/Console/Commands` | Comandos `php artisan` do projeto (`jogos:importar`, `jogos:extras`, `jogos:cores`, `catalogo:reparar`, `imagens:otimizar`, `imagens:limpar-orfas`, `dados:limpar`). Só mostram o progresso; o trabalho é feito pelos Services. |
+| `app/Console/Commands` | Comandos `php artisan` do projeto (`jogos:importar`, `jogos:extras`, `jogos:cores`, `catalogo:verificar`, `catalogo:reparar`, `imagens:otimizar`, `imagens:limpar-orfas`, `dados:limpar`). Só mostram o progresso; o trabalho é feito pelos Services. |
 | `app/Providers/PermissoesServiceProvider.php` | Todas as permissões (Gates), usadas nas rotas, nos controllers e nas vistas com `@can`. |
 | `app/Support` | Peças pequenas sem base de dados: exportação CSV, ficheiros, imagens, pesquisa LIKE, máscara de email, plurais (`@contar`) e datas (`@haQuanto`), badges, prémios. A exceção é `Auditoria::registar()`, que funciona como um log chamado pelos Services. |
 | `app/Models` | `User` (papéis: `isAdmin()`, `isModerator()`, `podeModerar()`) e `Jogo` (constante `PEGIS`, pesquisa Scout). |

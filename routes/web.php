@@ -21,6 +21,7 @@ use App\Http\Controllers\JogoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VerificacaoEmailController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\FavoritoController;
@@ -65,6 +66,13 @@ Route::get('/password/confirmar/{codigo}', [ProfileController::class, 'mostrarCo
 Route::post('/password/confirmar/{codigo}', [ProfileController::class, 'confirmarNovaPassword'])->middleware('throttle:10,1')->name('password.alterar.aplicar');
 Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirecionar'])->name('auth.google.redirect');
 Route::get('/auth/google/callback', [SocialAuthController::class, 'callback'])->name('auth.google.callback');
+
+// Confirmação do email: estado (a página de espera pergunta de vez em quando)
+// e a página aberta pelo link do email
+Route::middleware('auth')->group(function () {
+    Route::get('/email/estado', [VerificacaoEmailController::class, 'estado'])->middleware('throttle:30,1')->name('email.estado');
+    Route::get('/email/confirmado', [VerificacaoEmailController::class, 'confirmado'])->middleware('verified')->name('email.confirmado');
+});
 
 // Dashboard — só autenticados
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');

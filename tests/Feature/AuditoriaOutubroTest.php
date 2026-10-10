@@ -3,17 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\ConfirmarNovaPasswordNotification;
 use App\Queries\DashboardQuery;
 use App\Queries\EstudiosQuery;
 use App\Services\PasswordService;
 use App\Services\SessoesService;
 use App\Support\CachesCatalogo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
-use Mockery;
 use Tests\TestCase;
 
 /**
@@ -36,7 +39,7 @@ class AuditoriaOutubroTest extends TestCase
 
         $googleUser = (new GoogleUser)->map(['email' => 'com2fa@gmail.com', 'name' => 'Pessoa'])
             ->setRaw(['email' => 'com2fa@gmail.com', 'email_verified' => true]);
-        $driver = Mockery::mock();
+        $driver = \Mockery::mock();
         $driver->shouldReceive('user')->andReturn($googleUser);
         Socialite::shouldReceive('driver')->with('google')->andReturn($driver);
 
@@ -75,7 +78,7 @@ class AuditoriaOutubroTest extends TestCase
 
         app(DashboardQuery::class)->estatisticasAdmin();
         $segunda = app(DashboardQuery::class)->estatisticasAdmin();
-        $this->assertInstanceOf(\Illuminate\Support\Collection::class, $segunda['estudiosEmFoco']);
+        $this->assertInstanceOf(Collection::class, $segunda['estudiosEmFoco']);
         $this->assertIsArray(Cache::get(DashboardQuery::CACHE_ESTATISTICAS)['estudiosEmFoco']);
 
         CachesCatalogo::limpar();
@@ -144,7 +147,7 @@ class AuditoriaOutubroTest extends TestCase
     public function test_falha_no_email_anula_o_pedido_de_password(): void
     {
         $user = User::factory()->create();
-        \Illuminate\Support\Facades\Notification::shouldReceive('send')->andThrow(new \RuntimeException('SMTP em baixo'));
+        Notification::shouldReceive('send')->andThrow(new \RuntimeException('SMTP em baixo'));
 
         $this->assertFalse(app(PasswordService::class)->pedir($user, 'NovaPass123'));
         $this->assertDatabaseMissing('pedidos_password', ['user_id' => $user->id]);
@@ -153,11 +156,11 @@ class AuditoriaOutubroTest extends TestCase
 
     public function test_abrir_o_link_do_email_nao_muda_a_password(): void
     {
-        $user = User::factory()->create(['password' => \Illuminate\Support\Facades\Hash::make('Antiga123')]);
-        \Illuminate\Support\Facades\Notification::fake();
+        $user = User::factory()->create(['password' => Hash::make('Antiga123')]);
+        Notification::fake();
         app(PasswordService::class)->pedir($user, 'NovaPass123');
         $codigo = null;
-        \Illuminate\Support\Facades\Notification::assertSentTo($user, \App\Notifications\ConfirmarNovaPasswordNotification::class, function ($n) use (&$codigo) {
+        Notification::assertSentTo($user, ConfirmarNovaPasswordNotification::class, function ($n) use (&$codigo) {
             $codigo = (new \ReflectionProperty($n, 'codigo'))->getValue($n);
 
             return true;
@@ -165,11 +168,11 @@ class AuditoriaOutubroTest extends TestCase
 
         // Um antivírus a "visitar" o link: só vê a página
         $this->get(route('password.alterar.confirmar', $codigo))->assertOk()->assertSee('Confirmar nova password');
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Antiga123', $user->fresh()->password));
+        $this->assertTrue(Hash::check('Antiga123', $user->fresh()->password));
 
         // A pessoa carrega no botão
         $this->post(route('password.alterar.aplicar', $codigo))->assertRedirect();
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('NovaPass123', $user->fresh()->password));
+        $this->assertTrue(Hash::check('NovaPass123', $user->fresh()->password));
     }
 
     public function test_limpeza_guarda_so_as_melhores_pontuacoes_e_apaga_pedidos_expirados(): void

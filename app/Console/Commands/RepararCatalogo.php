@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
  * RAWG os jogos sem rawg_id, corrige estúdio/plataformas/editoras de cada
  * jogo e junta estúdios repetidos. Ver App\Services\Rawg\ReparadorCatalogo.
  *
- *   php artisan catalogo:reparar               só mostra o que vai mudar (nada é alterado)
+ *   php artisan catalogo:reparar               compara com a RAWG e mostra o que vai mudar (nada é alterado)
  *   php artisan catalogo:reparar --aplicar     aplica as correções
  *   php artisan catalogo:reparar --aplicar --imagens   e volta a descarregar capas e galerias
  *   php artisan catalogo:reparar --sem-procurar        não procura na RAWG os jogos sem rawg_id
@@ -47,7 +47,7 @@ class RepararCatalogo extends Command
             'juntados' => 'Jogos repetidos juntados ao da RAWG',
             'ligados' => 'Jogos ligados à RAWG pelo nome',
             'sem_correspondencia' => 'Sem correspondência na RAWG (ficam como estão)',
-            'corrigidos' => 'Jogos corrigidos',
+            'corrigidos' => $aplicar ? 'Jogos corrigidos' : 'Jogos diferentes da RAWG (a corrigir)',
             'estudios_juntados' => 'Estúdios repetidos juntados',
             'estudios_apagados' => 'Estúdios que ficaram vazios (apagados)',
             'erros' => 'Erros',
@@ -67,7 +67,7 @@ class RepararCatalogo extends Command
         $this->line('');
         $aplicar
             ? $this->info('Catálogo arrumado.')
-            : $this->comment('Nada foi alterado. Corre com --aplicar para fazer as correções (os jogos da RAWG só são corrigidos com --aplicar).');
+            : $this->comment('Nada foi alterado. Corre com --aplicar para fazer as correções.');
 
         return self::SUCCESS;
     }
