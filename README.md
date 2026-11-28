@@ -1,6 +1,12 @@
 # GameCat
 
 [![Testes](https://github.com/DanianeSouza/GameCat/actions/workflows/testes.yml/badge.svg)](https://github.com/DanianeSouza/GameCat/actions/workflows/testes.yml)
+[![Laravel](https://img.shields.io/badge/Laravel_13-FF2D20?style=flat&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP_8.3-777BB4?style=flat&logo=php&logoColor=white)](https://www.php.net)
+[![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)](https://react.dev)
+[![Tailwind](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)](https://www.mysql.com)
+[![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat&logo=playwright&logoColor=white)](https://playwright.dev)
 
 Catálogo de jogos de **mobile, PC e consolas** (Android, iOS, PC, PlayStation, Xbox e Nintendo), com estúdios, editoras, lojas e reviews da comunidade, feito em Laravel.
 
@@ -8,8 +14,28 @@ Catálogo de jogos de **mobile, PC e consolas** (Android, iOS, PC, PlayStation, 
 
 Projeto académico de **Daniane Souza**, desenvolvido para a unidade curricular **Testes e Qualidade de Software**. Além das funcionalidades, o foco é a qualidade: testes automáticos (PHPUnit e Playwright), acessibilidade WCAG 2.1 AA, segurança e conformidade com o RGPD.
 
+## Destaques
+
+- **Catálogo real** com jogos importados da API RAWG, filtros, comparador, pesquisa rápida (`Ctrl+K`) e estatísticas.
+- **Comunidade:** reviews, respostas, favoritos, seguir estúdios e utilizadores, denúncias e moderação por papéis.
+- **Segurança:** 2FA e passkeys, login com Google, limites de pedidos, cabeçalhos de segurança, CSP e proteção contra bots.
+- **Privacidade (RGPD):** exportar os meus dados, eliminar conta, Termos e Política de Privacidade.
+- **Qualidade:** testes PHPUnit e Playwright, verificação de acessibilidade WCAG 2.1 AA com axe-core e auditoria de dependências, tudo a correr no GitHub Actions.
+- **Arquitetura em camadas** (Controller → Service / Query), garantida por um teste automático.
+
+## Capturas de ecrã
+
+<!-- Guarda as capturas em docs/screenshots/ com estes nomes e elas aparecem aqui -->
+| Página inicial | Ficha do jogo |
+| --- | --- |
+| ![Página inicial](docs/screenshots/inicio.png) | ![Ficha do jogo](docs/screenshots/jogo.png) |
+| **Catálogo e filtros** | **Estatísticas** |
+| ![Catálogo](docs/screenshots/catalogo.png) | ![Estatísticas](docs/screenshots/estatisticas.png) |
+
 ## Índice
 
+- [Destaques](#destaques)
+- [Capturas de ecrã](#capturas-de-ecrã)
 - [Funcionalidades](#funcionalidades)
 - [Tecnologias](#tecnologias)
 - [Instalação](#instalação)

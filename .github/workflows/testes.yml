@@ -37,7 +37,7 @@ env:
 jobs:
   phpunit:
     name: Testes PHP (PHPUnit)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
@@ -81,7 +81,7 @@ jobs:
 
   e2e:
     name: Testes E2E (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     needs: phpunit # só vale a pena se os testes PHP passarem
 
@@ -142,7 +142,7 @@ jobs:
 
   dependencias:
     name: Dependências (vulnerabilidades)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
