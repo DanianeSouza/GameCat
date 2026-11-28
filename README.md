@@ -23,6 +23,12 @@ Projeto académico de **Daniane Souza**, desenvolvido para a unidade curricular 
 - **Qualidade:** testes PHPUnit e Playwright, verificação de acessibilidade WCAG 2.1 AA com axe-core e auditoria de dependências, tudo a correr no GitHub Actions.
 - **Arquitetura em camadas** (Controller → Service / Query), garantida por um teste automático.
 
+## Demonstração em vídeo
+
+[![Vídeo de demonstração do GameCat](https://img.youtube.com/vi/EpEHxcE96Xs/maxresdefault.jpg)](https://youtu.be/EpEHxcE96Xs)
+
+Percurso pelas principais funcionalidades (clica na imagem para ver no YouTube).
+
 ## Capturas de ecrã
 
 <!-- Guarda as capturas em docs/screenshots/ com estes nomes e elas aparecem aqui -->
@@ -35,6 +41,7 @@ Projeto académico de **Daniane Souza**, desenvolvido para a unidade curricular 
 ## Índice
 
 - [Destaques](#destaques)
+- [Demonstração em vídeo](#demonstração-em-vídeo)
 - [Capturas de ecrã](#capturas-de-ecrã)
 - [Funcionalidades](#funcionalidades)
 - [Tecnologias](#tecnologias)
