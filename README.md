@@ -1,7 +1,6 @@
 # GameCat
 
-<!-- Troca UTILIZADOR/REPOSITORIO pelo teu repositório no GitHub -->
-[![Testes](https://github.com/UTILIZADOR/REPOSITORIO/actions/workflows/testes.yml/badge.svg)](https://github.com/UTILIZADOR/REPOSITORIO/actions/workflows/testes.yml)
+[![Testes](https://github.com/DanianeSouza/GameCat/actions/workflows/testes.yml/badge.svg)](https://github.com/DanianeSouza/GameCat/actions/workflows/testes.yml)
 
 Catálogo de jogos de **mobile, PC e consolas** (Android, iOS, PC, PlayStation, Xbox e Nintendo), com estúdios, editoras, lojas e reviews da comunidade, feito em Laravel.
 
